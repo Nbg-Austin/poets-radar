@@ -1,0 +1,2708 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>日本历代天皇领导人能力雷达图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f4f2; --panel:#ffffff; --panel2:#eceae4; --ink:#1a1d2e; --muted:#5f6472;
+  --line:#ddd9cf; --accent:#2e4470; --accent2:#bc002d; --accent-soft:#e8ecf4; --gold:#9a7418;
+  --shadow:0 10px 30px rgba(20,35,70,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#10121e;--panel:#181b2c;--panel2:#22263e;--ink:#eceaf2;--muted:#a3a8bd;--line:#2e3350;--accent:#93a9d8;--accent2:#e0657a;--accent-soft:#232840;--gold:#d9b45c;--shadow:0 10px 30px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans SC",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;cursor:pointer;min-height:40px}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 18px 56px}
+.tricolor{display:flex;height:8px;border-radius:99px;overflow:hidden;margin-bottom:22px}
+.tricolor i{flex:1}
+.tricolor i:nth-child(1){background:#2e4470}
+.tricolor i:nth-child(2){background:#bc002d}
+.tricolor i:nth-child(3){background:#e8b400}
+.hero{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;margin-bottom:8px}
+.hero h1{font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(32px,6vw,56px);line-height:1.1;margin:0 0 10px;letter-spacing:.02em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero h1 .r{color:var(--accent2)}
+.hero p{margin:0;color:var(--muted);line-height:1.7;max-width:660px}
+.seal{flex:0 0 auto;width:78px;height:78px;border:3px solid var(--accent);color:var(--accent);border-radius:8px;display:grid;place-items:center;font-family:"Noto Serif SC",serif;font-weight:900;font-size:24px;line-height:1.2;text-align:center;transform:rotate(3deg)}
+.search-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 4px}
+.search-box{flex:1 1 280px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 8px 0 16px;box-shadow:var(--shadow)}
+.search-box svg{flex:0 0 auto;color:var(--muted)}
+.search-box input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;min-height:48px;outline:none}
+.search-box input::placeholder{color:var(--muted)}
+.search-clear{border:0;background:var(--panel2);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700}
+.search-count{color:var(--muted);font-size:14px}
+.no-result{border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted);line-height:1.8;width:100%}
+.no-result b{color:var(--ink);font-family:"Noto Serif SC",serif;font-size:18px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 12px}
+.toolbar .label{font-size:13px;color:var(--muted);margin-right:2px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.leaders{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:20px}
+.leader-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:9px 14px;display:flex;align-items:center;gap:9px;text-align:left;transition:border-color .15s,transform .15s}
+.leader-btn:hover{transform:translateY(-1px)}
+.leader-btn .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+.leader-btn b{font-family:"Noto Serif SC",serif;font-size:16px}
+.leader-btn span{font-size:12px;color:var(--muted)}
+.leader-btn.active{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+.leader-btn.compare-active{border-style:dashed;box-shadow:inset 0 0 0 1px currentColor}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.card h2{font-family:"Noto Serif SC",serif;margin:0;font-size:24px}
+.radar-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#radar{width:100%;height:auto;display:block}
+.dim-note{color:var(--muted);font-size:13px;line-height:1.7;margin:4px 0 0}
+.grade-scale{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.grade-scale .gs-label{font-size:13px;color:var(--muted);margin-right:2px}
+.grade-scale .gs{font-family:"Noto Serif SC",serif;font-weight:900;font-size:15px;border:1px solid var(--line);border-radius:9px;padding:4px 10px;background:var(--panel2);line-height:1.3}
+.grade-scale .gs-arrow{color:var(--muted);font-size:12px}
+.grade-scale .gs-top{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.bar-row output,.rank-row output{font-family:"Noto Serif SC",serif;font-weight:900}
+.compare-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding-top:16px;border-top:1px solid var(--line)}
+.compare-row select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:6px 10px;font:inherit;max-width:100%}
+.toggle{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700}
+.toggle[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.detail-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.detail-top h2{font-size:36px;line-height:1.15}
+.meta{color:var(--muted);margin-top:6px;line-height:1.6;font-size:14px}
+.score-badge{text-align:center;background:var(--accent-soft);border-radius:16px;padding:10px 16px;flex:0 0 auto}
+.score-badge b{display:block;font-size:30px;line-height:1;color:var(--accent);font-family:"Noto Serif SC",serif}
+.score-badge span{font-size:12px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}
+.tag{font-size:13px;background:var(--panel2);border-radius:999px;padding:5px 11px}
+.quote{font-family:"Noto Serif SC",serif;font-size:19px;line-height:1.75;border-left:3px solid var(--accent2);padding:2px 0 2px 16px;margin:18px 0}
+.quote small{display:block;font-family:"Noto Sans SC",sans-serif;font-size:13px;color:var(--muted);margin-top:4px}
+.comment{line-height:1.8;color:var(--ink)}
+.deeds{background:var(--accent-soft);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:16px 0 4px}
+.deeds h3{margin:0 0 10px;font-family:"Noto Serif SC",serif;font-size:17px;color:var(--accent);letter-spacing:.06em}
+.deeds-list{display:flex;flex-wrap:wrap;gap:8px}
+.deed-chip{font-family:"Noto Serif SC",serif;font-weight:700;font-size:15px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 12px;line-height:1.5}
+.cmp-deeds{margin-top:14px;line-height:1.8;font-size:14px;color:var(--muted)}
+.cmp-deeds b{color:var(--ink);font-family:"Noto Serif SC",serif}
+.bars{margin-top:20px;display:grid;gap:11px}
+.bar-row{display:grid;grid-template-columns:76px 1fr 46px;gap:10px;align-items:center;font-size:14px}
+.bar-track{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:99px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.bar-cmp{position:absolute;top:0;height:100%;width:3px;background:var(--ink);opacity:.75;border-radius:2px;transition:left .6s}
+.bar-row output{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.verdict{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.verdict div{background:var(--panel2);border-radius:14px;padding:14px}
+.verdict h3{margin:0 0 6px;font-size:14px}
+.verdict p{margin:0;line-height:1.65;font-size:14px;color:var(--muted)}
+.section{margin-top:34px}
+.section h2{font-family:"Noto Serif SC",serif;font-size:28px;margin:0 0 6px}
+.section>p{color:var(--muted);margin:0 0 16px;line-height:1.7}
+.dim-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.rank{display:grid;gap:8px}
+.rank-row{display:grid;grid-template-columns:34px 140px 1fr 52px;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:10px 14px}
+.rank-row .no{font-family:"Noto Serif SC",serif;font-weight:900;color:var(--muted);font-size:18px}
+.rank-row:nth-child(1) .no{color:var(--gold)}
+.rank-row b{font-family:"Noto Serif SC",serif;font-size:16px}
+.rank-track{height:9px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.rank-fill{height:100%;border-radius:99px}
+.rank-row output{font-weight:700;text-align:right}
+.foot{margin-top:36px;color:var(--muted);font-size:13px;line-height:1.8;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:820px){
+  .grid{grid-template-columns:1fr}
+  .seal{display:none}
+  .wrap{padding:20px 14px 48px}
+  .card{padding:18px 16px}
+  .rank-row{grid-template-columns:28px 104px 1fr 46px;gap:8px;padding:10px 12px}
+  .rank-row b{font-size:14px}
+  .verdict{grid-template-columns:1fr}
+  .detail-top h2{font-size:30px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="tricolor" aria-hidden="true"><i></i><i></i><i></i></div>
+  <header class="hero">
+    <div>
+      <h1>日本历代天皇<em>领导人</em><span class="r">能力雷达图</span></h1>
+      <p>从传说中的神武天皇到现任令和天皇，74位日本领导人按年代排队：重要天皇45位，附实际掌权者（圣德太子、藤原道长、源赖朝、织田信长、德川家康等）与近现代首相。日本千年政治的真相是——天皇坐龙椅，实权常在别人手里，所以这张图把两边都请上台。六项能力，每项按 E、D、C、B、A、S、SS、SSS、EX 九档评级，越往后越厉害。搜姓名或成就找人，按类别与时期筛选，点一位看长短板，再拉一位来同台对比——明治天皇和德川家康，谁更强？</p>
+    </div>
+    <div class="seal" aria-hidden="true">万世<br>一系</div>
+  </header>
+
+  <div class="search-row">
+    <label class="search-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+      <input id="searchInput" type="search" placeholder="搜领导人：姓名或成就，如「明治」「信长」「大化改新」「安倍」" aria-label="搜索日本领导人">
+      <button class="search-clear" id="searchClear" type="button" hidden>清除</button>
+    </label>
+    <span class="search-count" id="searchCount" aria-live="polite"></span>
+  </div>
+
+  <div class="toolbar" role="group" aria-label="按身份类别筛选">
+    <span class="label">类别</span>
+    <button class="chip" data-cat="全部" aria-pressed="true">全部</button>
+    <button class="chip" data-cat="天皇" aria-pressed="false">天皇</button>
+    <button class="chip" data-cat="实际掌权者" aria-pressed="false">实际掌权者</button>
+    <button class="chip" data-cat="首相" aria-pressed="false">首相</button>
+  </div>
+  <div class="toolbar" role="group" aria-label="按时期筛选">
+    <span class="label">时期</span>
+    <button class="chip" data-period="全部" aria-pressed="true">全部</button>
+    <button class="chip" data-period="古代" aria-pressed="false">古代</button>
+    <button class="chip" data-period="中世" aria-pressed="false">中世</button>
+    <button class="chip" data-period="江户幕府" aria-pressed="false">江户幕府</button>
+    <button class="chip" data-period="近代" aria-pressed="false">近代</button>
+    <button class="chip" data-period="现代" aria-pressed="false">现代</button>
+  </div>
+  <div class="leaders" id="leaders" aria-label="选择领导人"></div>
+
+  <div class="grid">
+    <section class="card" aria-label="能力雷达图">
+      <div class="radar-head">
+        <h2>能力雷达</h2>
+        <div class="legend" id="legend"></div>
+      </div>
+      <svg id="radar" viewBox="0 0 520 460" role="img" aria-label="日本领导人六维能力雷达图"></svg>
+      <div class="grade-scale" id="gradeScale" aria-label="评级档位，从低到高"></div>
+      <p class="dim-note">六维：领导力 · 经济治理 · 外交军事 · 内政改革 · 演讲魅力 · 历史影响。每项分九档，雷达图一圈一档，最外圈是 EX。评级为趣味评议，不是学术定论——不服可以心里默默改档。侵略战争相关人物的「历史影响」指其罪行造成的灾难规模，不代表任何正面评价；神武等早期天皇事迹属传说，已在条目中注明。</p>
+      <div class="compare-row">
+        <button class="toggle" id="compareToggle" aria-pressed="false">＋ 拉一位来对比</button>
+        <label id="comparePick" hidden>对比对象
+          <select id="compareSelect" aria-label="选择对比领导人"></select>
+        </label>
+      </div>
+    </section>
+
+    <section class="card" id="detail" aria-live="polite"></section>
+  </div>
+
+  <section class="section">
+    <h2>单项排行榜</h2>
+    <p>换一个维度，看谁是这一项的日本第一。点任意一行，跳回上方看他的完整雷达。</p>
+    <div class="dim-tabs" id="dimTabs" role="group" aria-label="选择排行维度"></div>
+    <div class="rank" id="rank"></div>
+  </section>
+
+  <p class="foot">在位期、代表政策与历史成就均为通行说法；名言多为通行译法，个别为相传或大意，已在出处中注明。收录范围：历代重要天皇45位（神武、崇神等早期天皇属传说或半传说，已注明），实际掌权者15位（摄政、执权、幕府将军与天下人），近现代首相14位；名单截至2026年，现任天皇为令和天皇德仁，现任首相为高市早苗（2025年就任，日本首位女性首相）。日本发动侵华战争与太平洋战争的罪行如实呈现，东条英机为甲级战犯、综合E档，不作美化。能力评级（E 到 EX）是为方便比较而设的趣味评议，依据各人政绩与历史地位粗估，图一乐，也图一眼看清各人长短。</p>
+</main>
+
+<script>
+var DIMS = ["领导力","经济治理","外交军事","内政改革","演讲魅力","历史影响"];
+var LEADERS = [
+ {
+  "name": "神武天皇",
+  "years": "传说公元前660–前585年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "初代天皇（传说）",
+  "color": "#c73e3a",
+  "scores": [
+   72,
+   55,
+   78,
+   70,
+   66,
+   88
+  ],
+  "tags": [
+   "传说初代",
+   "东征",
+   "橿原宫"
+  ],
+  "deeds": [
+   "传说率军东征，平定大和",
+   "在橿原即位，建立大和政权（传说）",
+   "被尊为日本皇室始祖，建国纪念日源于此"
+  ],
+  "quote": "八纮一宇——传说中他定都橿原时的诏敕之语。",
+  "quoteFrom": "《日本书纪》所载（传说）",
+  "comment": "真实性无史料可证，学界多视为神话建构；但作为皇室万世一系叙事的源头，他的象征影响无人能及。评级按传说形象粗估。",
+  "strong": "开国象征，凝聚力源头。",
+  "weak": "史实无考，事迹皆出后世编纂。"
+ },
+ {
+  "name": "崇神天皇",
+  "years": "传说前97–前30年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第10代天皇（半传说）",
+  "color": "#2e5a88",
+  "scores": [
+   76,
+   66,
+   80,
+   78,
+   60,
+   82
+  ],
+  "tags": [
+   "御肇国天皇",
+   "四道将军",
+   "疫病平息"
+  ],
+  "deeds": [
+   "传说派四道将军征讨各地",
+   "整顿祭祀，平息疫病传说",
+   "被称「御肇国天皇」，或为大和政权扩张期君主"
+  ],
+  "quote": "他被后世称为「始驭天下之天皇」。",
+  "quoteFrom": "《古事记》评价（传说）",
+  "comment": "有学者认为他可能是真实存在的早期大王。派将军、定祭祀，传说里已是国家机器的雏形。",
+  "strong": "扩张与祭政并举，奠基气质。",
+  "weak": "年代与事迹仍属传说范畴。"
+ },
+ {
+  "name": "应神天皇",
+  "years": "传说270–310年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第15代天皇",
+  "color": "#2e7d6b",
+  "scores": [
+   78,
+   72,
+   82,
+   74,
+   62,
+   84
+  ],
+  "tags": [
+   "八幡神",
+   "渡来人",
+   "弓月君"
+  ],
+  "deeds": [
+   "接纳百济等渡来人，带来先进技术",
+   "传说征讨虾夷、熊袭",
+   "后被神格化为八幡大菩萨，武神信仰源头"
+  ],
+  "quote": "八幡神的原型——武士的守护神源于他。",
+  "quoteFrom": "后世信仰",
+  "comment": "渡来人带来的冶铁、养蚕、汉字，为大和政权升级。死后成神，影响远超生前。",
+  "strong": "开放接纳外来技术与人才。",
+  "weak": "生平多传说，年代不可靠。"
+ },
+ {
+  "name": "仁德天皇",
+  "years": "传说313–399年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第16代天皇",
+  "color": "#8a6b4a",
+  "scores": [
+   82,
+   78,
+   70,
+   84,
+   68,
+   86
+  ],
+  "tags": [
+   "仁德陵",
+   "民之炊烟",
+   "免税三年"
+  ],
+  "deeds": [
+   "传说见民家无炊烟，免税三年",
+   "修筑堤防、开凿运河治水",
+   "其陵墓大仙陵为世界最大陵墓之一"
+  ],
+  "quote": "高台望去不见炊烟，百姓贫穷——于是免去三年赋税。",
+  "quoteFrom": "《日本书纪》（传说大意）",
+  "comment": "仁政君主的模板：免税、治水、体恤民力。陵墓规模证明当时王权已相当强大。",
+  "strong": "仁政形象深入人心，民本标杆。",
+  "weak": "事迹传说色彩浓，难辨真伪。"
+ },
+ {
+  "name": "雄略天皇",
+  "years": "456–479年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第21代天皇 · 大泊濑幼武",
+  "color": "#7a4fa0",
+  "scores": [
+   84,
+   68,
+   88,
+   76,
+   64,
+   84
+  ],
+  "tags": [
+   "倭王武",
+   "宋书",
+   "大王"
+  ],
+  "deeds": [
+   "被比定为向刘宋上表的「倭王武」",
+   "以武力压制豪族，强化王权",
+   "对外遣使中国，争取册封"
+  ],
+  "quote": "臣虽下愚，忝胤先绪，驱率归崇，欲一举而廓清。",
+  "quoteFrom": "《宋书·倭国传》倭王武上表（节录）",
+  "comment": "五世纪倭五王之一的有力候选。铁腕集权，对外积极经营，是大王权强盛期的代表。",
+  "strong": "武力集权与外交并进。",
+  "weak": "性格暴烈记载多，屠杀豪族。"
+ },
+ {
+  "name": "继体天皇",
+  "years": "507–531年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第26代天皇",
+  "color": "#b8860b",
+  "scores": [
+   80,
+   70,
+   78,
+   76,
+   62,
+   82
+  ],
+  "tags": [
+   "王朝更替说",
+   "磐井之乱",
+   "越前出身"
+  ],
+  "deeds": [
+   "从越前迎立，平定筑紫磐井之乱",
+   "与百济外交，割让任那四县引争议",
+   "学界有「新王朝」之说，血统存疑"
+  ],
+  "quote": "他并非前代直系子孙，却被豪族推上王位。",
+  "quoteFrom": "历史定位",
+  "comment": "出身旁支、靠实力与豪族支持上位，开启新王统。任那割让是其外交污点。",
+  "strong": "乱局中稳住王权，武力平叛。",
+  "weak": "血统争议与割地外交。"
+ },
+ {
+  "name": "钦明天皇",
+  "years": "539–571年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第29代天皇",
+  "color": "#3f7f9e",
+  "scores": [
+   76,
+   68,
+   72,
+   74,
+   60,
+   84
+  ],
+  "tags": [
+   "佛教传入",
+   "苏我·物部之争",
+   "任那灭亡"
+  ],
+  "deeds": [
+   "佛教正式传入日本（552年说）",
+   "朝廷就崇佛与否分裂为两派",
+   "任那日本府灭亡，对朝鲜半岛影响力衰退"
+  ],
+  "quote": "佛教传入之争，开启了日本思想史的新篇章。",
+  "quoteFrom": "历史定位",
+  "comment": "在位最重大的事是佛教进来。从此崇佛派苏我氏与排佛派物部氏斗了几十年。",
+  "strong": "容纳新思想，国家开放。",
+  "weak": "半岛据点丧失，外交收缩。"
+ },
+ {
+  "name": "推古天皇",
+  "years": "592–628年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第33代天皇 · 首位女天皇",
+  "color": "#a04a6e",
+  "scores": [
+   84,
+   72,
+   76,
+   86,
+   70,
+   90
+  ],
+  "tags": [
+   "首位女天皇",
+   "圣德太子摄政",
+   "遣隋使"
+  ],
+  "deeds": [
+   "日本首位女天皇，在位36年",
+   "任用圣德太子与苏我马子推行改革",
+   "派遣遣隋使，对等外交隋朝"
+  ],
+  "quote": "日出处天子致书日没处天子，无恙。",
+  "quoteFrom": "遣隋使国书（《隋书》所载）",
+  "comment": "名义上是她治世，实际太子与马子操盘；但她稳坐36年、选对了人，本身就是领导力。",
+  "strong": "用人与定力俱佳，开启飞鸟改革。",
+  "weak": "实权在太子与苏我氏之手。"
+ },
+ {
+  "name": "圣德太子",
+  "years": "593–622年摄政",
+  "period": "古代",
+  "cat": "实际掌权者",
+  "title": "皇太子 · 摄政",
+  "color": "#5b8c3e",
+  "scores": [
+   92,
+   76,
+   78,
+   94,
+   84,
+   96
+  ],
+  "tags": [
+   "十七条宪法",
+   "冠位十二阶",
+   "法隆寺"
+  ],
+  "deeds": [
+   "制定冠位十二阶，打破氏姓世袭",
+   "颁布十七条宪法，确立政治伦理",
+   "遣隋使对等外交，建法隆寺、四天王寺"
+  ],
+  "quote": "以和为贵，无忤为宗。",
+  "quoteFrom": "十七条宪法第一条",
+  "comment": "日本政治思想的奠基人：宪法、官阶、外交、佛教，四线推进。传说成分不少，但改革实绩确凿。",
+  "strong": "制度与思想双奠基，远超时代。",
+  "weak": "改革未及深入便英年早逝。"
+ },
+ {
+  "name": "皇极·齐明天皇",
+  "years": "642–645年、655–661年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第35·37代天皇 · 女天皇",
+  "color": "#c0392b",
+  "scores": [
+   74,
+   64,
+   74,
+   70,
+   62,
+   78
+  ],
+  "tags": [
+   "两次即位",
+   "大化改新",
+   "白村江之战"
+  ],
+  "deeds": [
+   "两度即位，见证乙巳之变与大化改新",
+   "复位后经营朝鲜半岛事务",
+   "661年亲征途中病逝，白村江大败前夜"
+  ],
+  "quote": "她两度登基，第二次是为了亲征半岛。",
+  "quoteFrom": "历史定位",
+  "comment": "女天皇中少见的强势派，晚年亲自挂帅远征，可惜病死途中，日本在白村江惨败。",
+  "strong": "决断力强，敢于亲征。",
+  "weak": "远征计划冒进，国力不支。"
+ },
+ {
+  "name": "孝德天皇",
+  "years": "645–654年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第36代天皇",
+  "color": "#4a6fa5",
+  "scores": [
+   82,
+   74,
+   70,
+   90,
+   66,
+   88
+  ],
+  "tags": [
+   "大化改新",
+   "改元大化",
+   "迁都难波"
+  ],
+  "deeds": [
+   "乙巳之变后即位，颁布改新之诏",
+   "废除私有地民，推行公地公民",
+   "迁都难波，建中央集权雏形"
+  ],
+  "quote": "改新之诏：废旧制，立新政，天下为公。",
+  "quoteFrom": "大化改新诏（大意）",
+  "comment": "大化改新的台前主角，幕后是中臣镰足与中大兄皇子。改革方向对了，执行靠后人接力。",
+  "strong": "改革旗手，中央集权开端。",
+  "weak": "与皇太子失和，郁郁而终。"
+ },
+ {
+  "name": "中臣镰足",
+  "years": "645–669年掌权",
+  "period": "古代",
+  "cat": "实际掌权者",
+  "title": "内大臣 · 藤原氏始祖",
+  "color": "#96702e",
+  "scores": [
+   90,
+   78,
+   80,
+   92,
+   74,
+   94
+  ],
+  "tags": [
+   "乙巳之变",
+   "大化改新",
+   "藤原氏"
+  ],
+  "deeds": [
+   "策划乙巳之变，诛苏我入鹿",
+   "主导大化改新，推行公地公民",
+   "获赐藤原姓，开创藤原氏千年荣华"
+  ],
+  "quote": "他一手终结苏我专权，一手开启藤原时代。",
+  "quoteFrom": "历史定位",
+  "comment": "日本史上最成功的政变策划者兼改革家。子孙藤原氏此后掌权数百年，源头在他。",
+  "strong": "政变与改革无缝衔接，布局深远。",
+  "weak": "改革红利多归自家门第。"
+ },
+ {
+  "name": "天智天皇",
+  "years": "668–671年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第38代天皇 · 中大兄皇子",
+  "color": "#c73e3a",
+  "scores": [
+   88,
+   76,
+   80,
+   90,
+   72,
+   92
+  ],
+  "tags": [
+   "乙巳之变",
+   "近江令",
+   "漏刻"
+  ],
+  "deeds": [
+   "发动乙巳之变诛苏我入鹿",
+   "白村江败后整军备战、筑防垒",
+   "制定近江令、设漏刻（水钟）计时"
+  ],
+  "quote": "他亲手终结了苏我氏的专权。",
+  "quoteFrom": "历史定位",
+  "comment": "从政变少年到改革君主，日本律令国家的真正设计师之一。可惜在位仅三年多。",
+  "strong": "政变、改革、国防一手抓。",
+  "weak": "继嗣安排失当，引发壬申之乱。"
+ },
+ {
+  "name": "天武天皇",
+  "years": "673–686年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第40代天皇",
+  "color": "#2e5a88",
+  "scores": [
+   90,
+   78,
+   86,
+   92,
+   74,
+   94
+  ],
+  "tags": [
+   "壬申之乱",
+   "天皇称号",
+   "国史编纂"
+  ],
+  "deeds": [
+   "壬申之乱夺位，强化皇权至顶点",
+   "确立「天皇」称号与神格化",
+   "命编纂国史、制定律令、改革服制"
+  ],
+  "quote": "天皇之称与日本国号，都在他手中定型。",
+  "quoteFrom": "历史定位",
+  "comment": "古代天皇的权力巅峰：打赢内战、集权、造神、修史，律令国家在他手里成型。",
+  "strong": "文治武功与制度建设全能。",
+  "weak": "夺位手段强硬，清洗异己。"
+ },
+ {
+  "name": "持统天皇",
+  "years": "690–697年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第41代天皇 · 女天皇",
+  "color": "#2e7d6b",
+  "scores": [
+   86,
+   76,
+   74,
+   88,
+   76,
+   90
+  ],
+  "tags": [
+   "藤原京",
+   "大宝律令前夜",
+   "歌人天皇"
+  ],
+  "deeds": [
+   "迁都藤原京，日本首座正规都城",
+   "延续天武改革，整备律令体制",
+   "本身是《万叶集》著名歌人"
+  ],
+  "quote": "春過ぎて夏来るらし白妙の衣干したり天の香具山。",
+  "quoteFrom": "《万叶集》持统天皇和歌",
+  "comment": "天武的皇后兼接班人，政治手腕与文学才华兼备，藤原京是她留给日本的城市遗产。",
+  "strong": "守成有力，文采斐然。",
+  "weak": "皇位继承布局引发后世纷争。"
+ },
+ {
+  "name": "文武天皇",
+  "years": "697–707年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第42代天皇",
+  "color": "#8a6b4a",
+  "scores": [
+   74,
+   70,
+   66,
+   84,
+   64,
+   84
+  ],
+  "tags": [
+   "大宝律令",
+   "遣唐使再开",
+   "少年天皇"
+  ],
+  "deeds": [
+   "颁布大宝律令，律令国家完成",
+   "重启遣唐使（粟田真人）",
+   "15岁即位，母后与藤原不比等辅政"
+  ],
+  "quote": "大宝律令颁布，日本成为完整的律令国家。",
+  "quoteFrom": "历史定位",
+  "comment": "在位最大成就是大宝律令，但功劳多属辅政者。少年天皇，25岁早逝。",
+  "strong": "律令体制在他任内完成。",
+  "weak": "个人存在感弱，英年早逝。"
+ },
+ {
+  "name": "元明天皇",
+  "years": "707–715年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第43代天皇 · 女天皇",
+  "color": "#7a4fa0",
+  "scores": [
+   80,
+   76,
+   70,
+   84,
+   68,
+   86
+  ],
+  "tags": [
+   "平城京",
+   "和铜开珎",
+   "《古事记》"
+  ],
+  "deeds": [
+   "迁都平城京（奈良），开启奈良时代",
+   "发行日本首枚流通货币和铜开珎",
+   "命编纂《古事记》"
+  ],
+  "quote": "奈良的都城与日本最早的钱币，都出自她的治世。",
+  "quoteFrom": "历史定位",
+  "comment": "迁都、铸币、修史三件大事一任办完，奈良时代的开幕者，女天皇中的实干派。",
+  "strong": "实干守成，文化工程扎实。",
+  "weak": "铜钱流通有限，经济仍以实物为主。"
+ },
+ {
+  "name": "圣武天皇",
+  "years": "724–749年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第45代天皇",
+  "color": "#b8860b",
+  "scores": [
+   78,
+   70,
+   68,
+   80,
+   72,
+   90
+  ],
+  "tags": [
+   "东大寺大佛",
+   "国分寺",
+   "天平文化"
+  ],
+  "deeds": [
+   "发愿铸造东大寺卢舍那大佛",
+   "在全国建国分寺、国分尼寺",
+   "天平文化鼎盛，《万叶集》编纂期"
+  ],
+  "quote": "朕欲以铜铸佛，天下人人皆可参与。",
+  "quoteFrom": "大佛造立诏（大意）",
+  "comment": "虔诚的佛教君主，大佛是国家工程也是信仰工程。天灾疫病频发，迁都反复折腾国力。",
+  "strong": "文化与宗教影响力巨大。",
+  "weak": "大佛工程耗竭财政，迁都无常。"
+ },
+ {
+  "name": "孝谦·称德天皇",
+  "years": "749–758年、764–770年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第46·48代天皇 · 女天皇",
+  "color": "#3f7f9e",
+  "scores": [
+   72,
+   62,
+   66,
+   74,
+   66,
+   80
+  ],
+  "tags": [
+   "道镜事件",
+   "惠美押胜之乱",
+   "百万塔陀罗尼"
+  ],
+  "deeds": [
+   "两度即位，平定惠美押胜之乱",
+   "宠信僧道镜，险些让其登基",
+   "印制百万塔陀罗尼，世界最早印刷品之一"
+  ],
+  "quote": "道镜若登基，皇统险些改姓——和气清麻吕拼死进谏。",
+  "quoteFrom": "历史定位",
+  "comment": "政治生涯惊险：平叛果断，却差点把皇位让给宠僧。印刷史上的百万塔是她的意外遗产。",
+  "strong": "平叛果断，文化工程留名。",
+  "weak": "宠信道镜，皇统危机。"
+ },
+ {
+  "name": "桓武天皇",
+  "years": "781–806年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第50代天皇",
+  "color": "#a04a6e",
+  "scores": [
+   90,
+   80,
+   88,
+   92,
+   72,
+   94
+  ],
+  "tags": [
+   "平安京",
+   "征夷大将军",
+   "遣唐使最澄空海"
+  ],
+  "deeds": [
+   "迁都平安京（京都），定都千年",
+   "派坂上田村麻吕征讨虾夷，设征夷大将军",
+   "整顿律令、削减冗官，派遣最澄空海入唐"
+  ],
+  "quote": "京都一千年的都城史，从他迁都开始。",
+  "quoteFrom": "历史定位",
+  "comment": "古代最后一位强势改革天皇：迁都、征夷、整军、改革，样样落地。平安时代由他开启。",
+  "strong": "改革与扩张兼备，奠基千年京都。",
+  "weak": "征夷战争耗费巨大，民生承压。"
+ },
+ {
+  "name": "嵯峨天皇",
+  "years": "809–823年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第52代天皇",
+  "color": "#5b8c3e",
+  "scores": [
+   84,
+   76,
+   74,
+   86,
+   84,
+   88
+  ],
+  "tags": [
+   "弘仁文化",
+   "三笔",
+   "药子之变"
+  ],
+  "deeds": [
+   "平定药子之变，巩固皇权",
+   "设藏人所、检非违使，改革官制",
+   "书法与汉诗大家，与空海、橘逸势并称三笔"
+  ],
+  "quote": "他是天皇中书法与汉诗的顶尖高手。",
+  "quoteFrom": "历史定位",
+  "comment": "文人天皇的代表，政治上也不含糊：新设机构绕开旧贵族，弘仁文化在他手里开花。",
+  "strong": "文治与官制改革双优。",
+  "weak": "退位后皇位继承埋下承和之变。"
+ },
+ {
+  "name": "清和天皇",
+  "years": "858–876年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第56代天皇",
+  "color": "#c0392b",
+  "scores": [
+   66,
+   62,
+   68,
+   64,
+   58,
+   78
+  ],
+  "tags": [
+   "摄关政治开端",
+   "贞观地震",
+   "幼帝"
+  ],
+  "deeds": [
+   "9岁即位，外祖父藤原良房摄政",
+   "摄关政治由此成为常态",
+   "任内贞观大地震、海啸频发"
+  ],
+  "quote": "他即位之日，天皇亲政的时代开始落幕。",
+  "quoteFrom": "历史定位",
+  "comment": "本人无过，历史意义在于开了外戚摄政的先例——此后两百年，藤原氏说了算。",
+  "strong": "在位平稳，无大过失。",
+  "weak": "幼帝当政，皇权旁落的起点。"
+ },
+ {
+  "name": "宇多天皇",
+  "years": "887–897年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第59代天皇",
+  "color": "#4a6fa5",
+  "scores": [
+   82,
+   74,
+   72,
+   84,
+   70,
+   84
+  ],
+  "tags": [
+   "宽平之治",
+   "菅原道真",
+   "阿衡事件"
+  ],
+  "deeds": [
+   "起用菅原道真，抑制藤原氏",
+   "整顿财政、推行宽平改革",
+   "退位后出家，法皇干政先例"
+  ],
+  "quote": "宽平之治，是平安中期少有的清明政治。",
+  "quoteFrom": "历史定位",
+  "comment": "试图夺回亲政权的聪明天皇，提拔寒门菅原道真对抗藤原家，可惜儿子没接住。",
+  "strong": "识人用人，改革有声有色。",
+  "weak": "退位太早，改革人亡政息。"
+ },
+ {
+  "name": "醍醐天皇",
+  "years": "897–930年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第60代天皇",
+  "color": "#96702e",
+  "scores": [
+   80,
+   74,
+   72,
+   82,
+   74,
+   86
+  ],
+  "tags": [
+   "延喜之治",
+   "《古今和歌集》",
+   "遣唐使废止"
+  ],
+  "deeds": [
+   "延喜之治，整顿庄园与财政",
+   "命编《古今和歌集》，和歌成国风",
+   "菅原道真被贬死，后追赠平反"
+  ],
+  "quote": "延喜·天历之治，后世追慕的理想时代。",
+  "quoteFrom": "历史定位",
+  "comment": "前期励精图治，后期受藤原时平摆布贬死道真。延喜之治的招牌一半是他，一半是追慕。",
+  "strong": "治世前期清明，文化建树大。",
+  "weak": "贬杀道真，成政治污点。"
+ },
+ {
+  "name": "村上天皇",
+  "years": "946–967年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第62代天皇",
+  "color": "#c73e3a",
+  "scores": [
+   80,
+   74,
+   70,
+   82,
+   78,
+   84
+  ],
+  "tags": [
+   "天历之治",
+   "和歌御前赛",
+   "亲政"
+  ],
+  "deeds": [
+   "天历之治，与延喜并称理想治世",
+   "亲政勤勉，抑制藤原氏",
+   "举办天德内里歌合，和歌盛会"
+  ],
+  "quote": "天历之治的清明，后世念念不忘。",
+  "quoteFrom": "历史定位",
+  "comment": "平安中期难得的亲政天皇，政治清明、文化风雅，可惜儿子冷泉病弱，藤原氏卷土重来。",
+  "strong": "亲政勤勉，文治风雅。",
+  "weak": "继承人选失误，功亏一篑。"
+ },
+ {
+  "name": "一条天皇",
+  "years": "986–1011年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第66代天皇",
+  "color": "#2e5a88",
+  "scores": [
+   74,
+   70,
+   64,
+   72,
+   82,
+   86
+  ],
+  "tags": [
+   "源氏物语时代",
+   "藤原道长全盛",
+   "女房文学"
+  ],
+  "deeds": [
+   "在位期间《源氏物语》《枕草子》问世",
+   "藤原道长权倾朝野，摄关政治巅峰",
+   "宫廷文化极盛，女房文学黄金期"
+  ],
+  "quote": "紫式部与清少纳言，都在他宫中写下了不朽之作。",
+  "quoteFrom": "历史定位",
+  "comment": "本人温文尔雅，实权在道长。他的宫廷是日本文学的黄金现场，这也是领导力的一种。",
+  "strong": "文化品味与宫廷经营一流。",
+  "weak": "实权旁落，道长说了算。"
+ },
+ {
+  "name": "藤原道长",
+  "years": "995–1027年掌权",
+  "period": "古代",
+  "cat": "实际掌权者",
+  "title": "摄政 · 太政大臣",
+  "color": "#2e7d6b",
+  "scores": [
+   92,
+   84,
+   70,
+   86,
+   88,
+   94
+  ],
+  "tags": [
+   "摄关政治巅峰",
+   "望月之歌",
+   "四女入宫"
+  ],
+  "deeds": [
+   "将四个女儿送入宫中为后，权倾朝野",
+   "摄关政治推向极致，藤原氏全盛",
+   "主持营造法成寺，宫廷文化鼎盛"
+  ],
+  "quote": "此世即我世，如望月之圆满无缺。",
+  "quoteFrom": "藤原道长望月之歌",
+  "comment": "日本史上权势最盛的臣子之一，「望月之歌」狂得有底气。政治手腕与文化品味俱佳。",
+  "strong": "权谋与经营登峰造极。",
+  "weak": "外戚政治腐蚀律令体制。"
+ },
+ {
+  "name": "后三条天皇",
+  "years": "1068–1073年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第71代天皇",
+  "color": "#8a6b4a",
+  "scores": [
+   86,
+   80,
+   72,
+   90,
+   70,
+   88
+  ],
+  "tags": [
+   "延久庄园整理令",
+   "打破摄关",
+   "亲政复兴"
+  ],
+  "deeds": [
+   "170年来首位非藤原外戚血统天皇",
+   "颁布延久庄园整理令，打击庄园",
+   "整顿财政，恢复天皇亲政"
+  ],
+  "quote": "他一纸整理令，动了藤原家两百年的奶酪。",
+  "quoteFrom": "历史定位",
+  "comment": "摄关政治的掘墓人：清查庄园、充实国库，在位仅四年多，改革却刀刀见血。",
+  "strong": "改革魄力惊人，亲政复兴。",
+  "weak": "在位太短，英年退位早逝。"
+ },
+ {
+  "name": "白河天皇",
+  "years": "1072–1086年在位（后院政）",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第72代天皇 · 院政开创者",
+  "color": "#7a4fa0",
+  "scores": [
+   88,
+   78,
+   76,
+   88,
+   76,
+   92
+  ],
+  "tags": [
+   "院政",
+   "天下三不如意",
+   "治天之君"
+  ],
+  "deeds": [
+   "退位后以法皇身份开创院政，掌权43年",
+   "抑制摄关家，起用近臣与武士",
+   "大兴寺院建筑，白河院政时代"
+  ],
+  "quote": "天下有三不如意：贺茂河之水、双六之赛、山法师。",
+  "quoteFrom": "白河法皇语（相传）",
+  "comment": "发明了「退位继续掌权」的院政模式，日本政治从此多了一层。权谋老练，掌控欲极强。",
+  "strong": "制度创新，掌权半世纪。",
+  "weak": "大兴土木，寺院势力膨胀。"
+ },
+ {
+  "name": "崇德天皇",
+  "years": "1123–1141年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第75代天皇",
+  "color": "#b8860b",
+  "scores": [
+   70,
+   62,
+   72,
+   66,
+   78,
+   80
+  ],
+  "tags": [
+   "保元之乱",
+   "日本三大怨灵",
+   "歌人"
+  ],
+  "deeds": [
+   "被迫退位后发动保元之乱失败",
+   "流放赞岐，传说化为大怨灵",
+   "和歌造诣高，编《词花集》"
+  ],
+  "quote": "他死后被奉为日本三大怨灵之一。",
+  "quoteFrom": "历史定位",
+  "comment": "政治斗争的失败者，文学上的成功者。保元之乱开启武士登上政治舞台的时代。",
+  "strong": "文才出众，敢于一搏。",
+  "weak": "举兵失败，客死流放地。"
+ },
+ {
+  "name": "后白河天皇",
+  "years": "1155–1158年在位（后院政）",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第77代天皇 · 法皇",
+  "color": "#3f7f9e",
+  "scores": [
+   86,
+   72,
+   78,
+   82,
+   84,
+   92
+  ],
+  "tags": [
+   "源平争霸",
+   "今样歌谣",
+   "治天之君"
+  ],
+  "deeds": [
+   "院政掌权逾30年，周旋于源平之间",
+   "平治之乱、源平合战的幕后棋手",
+   "酷爱今样歌谣，编《梁尘秘抄》"
+  ],
+  "quote": "他是源赖朝口中「日本第一大天狗」。",
+  "quoteFrom": "源赖朝评价（相传）",
+  "comment": "乱世权谋大师：扶平压源、扶源压平，武士们打生打死，他稳坐钓鱼台。艺术造诣也高。",
+  "strong": "权谋与平衡术登峰造极。",
+  "weak": "玩火过头，武士政权终成气候。"
+ },
+ {
+  "name": "平清盛",
+  "years": "1167–1181年掌权",
+  "period": "古代",
+  "cat": "实际掌权者",
+  "title": "太政大臣 · 平家栋梁",
+  "color": "#a04a6e",
+  "scores": [
+   88,
+   84,
+   90,
+   82,
+   80,
+   92
+  ],
+  "tags": [
+   "平家政权",
+   "日宋贸易",
+   "严岛神社"
+  ],
+  "deeds": [
+   "保元、平治之乱后崛起，首位武士太政大臣",
+   "开辟日宋贸易，福原港繁荣",
+   "女儿德子为后，外孙安德即位"
+  ],
+  "quote": "非平家者非人——时人对平家权势的感叹。",
+  "quoteFrom": "《平家物语》所载（大意）",
+  "comment": "武士夺权第一人：贸易、联姻、官位全拿下。可惜平家树敌太多，他死后四年即灭亡。",
+  "strong": "商业眼光与政治手腕俱强。",
+  "weak": "专横跋扈，激起源氏反扑。"
+ },
+ {
+  "name": "安德天皇",
+  "years": "1180–1185年在位",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第81代天皇 · 幼帝",
+  "color": "#5b8c3e",
+  "scores": [
+   40,
+   38,
+   42,
+   40,
+   45,
+   72
+  ],
+  "tags": [
+   "坛之浦",
+   "平家灭亡",
+   "三神器"
+  ],
+  "deeds": [
+   "平家拥立的幼帝，随平家西逃",
+   "坛之浦海战中被抱着投海，年仅8岁",
+   "草薙剑随之沉海，三神器缺一"
+  ],
+  "quote": "波下也有都城——二位尼抱着他沉入海中。",
+  "quoteFrom": "《平家物语》（大意）",
+  "comment": "完全是平家的棋子，8岁殉国。他的死是平家物语最悲凉的一幕，评级只论象征意义。",
+  "strong": "悲剧象征，物语永恒主角。",
+  "weak": "幼帝无实权，身不由己。"
+ },
+ {
+  "name": "后鸟羽天皇",
+  "years": "1183–1198年在位（后院政）",
+  "period": "古代",
+  "cat": "天皇",
+  "title": "第82代天皇 · 上皇",
+  "color": "#c0392b",
+  "scores": [
+   84,
+   70,
+   80,
+   82,
+   86,
+   90
+  ],
+  "tags": [
+   "承久之乱",
+   "《新古今和歌集》",
+   "文武全才"
+  ],
+  "deeds": [
+   "院政掌权，试图夺回实权",
+   "发动承久之乱讨伐镰仓幕府，失败流放",
+   "主持编纂《新古今和歌集》，和歌宗师"
+  ],
+  "quote": "他文能编新古今，武敢向幕府宣战。",
+  "quoteFrom": "历史定位",
+  "comment": "文武全才的上皇，承久之乱赌上皇权一搏，输了。此后幕府对朝廷的压制再无顾忌。",
+  "strong": "才华横溢，敢与幕府决战。",
+  "weak": "军事冒进，皇权一蹶不振。"
+ },
+ {
+  "name": "源赖朝",
+  "years": "1185–1199年掌权",
+  "period": "中世",
+  "cat": "实际掌权者",
+  "title": "征夷大将军 · 镰仓幕府开创者",
+  "color": "#4a6fa5",
+  "scores": [
+   94,
+   82,
+   92,
+   90,
+   76,
+   96
+  ],
+  "tags": [
+   "镰仓幕府",
+   "守地头制",
+   "武家政权"
+  ],
+  "deeds": [
+   "源平合战后建立镰仓幕府",
+   "设守、地头，武家统治全国",
+   "1192年任征夷大将军，武家政权开端"
+  ],
+  "quote": "他开创了延续近700年的武家政治。",
+  "quoteFrom": "历史定位",
+  "comment": "日本政治的分水岭：从此天皇是象征、将军掌实权。制度设计极其耐用，冷酷也极其出名。",
+  "strong": "制度奠基，武家政权开创者。",
+  "weak": "猜忌成性，诛杀亲族功臣。"
+ },
+ {
+  "name": "北条义时",
+  "years": "1205–1224年掌权",
+  "period": "中世",
+  "cat": "实际掌权者",
+  "title": "镰仓幕府执权",
+  "color": "#96702e",
+  "scores": [
+   90,
+   80,
+   90,
+   88,
+   72,
+   90
+  ],
+  "tags": [
+   "承久之乱",
+   "执权政治",
+   "御成败式目奠基"
+  ],
+  "deeds": [
+   "承久之乱击败后鸟羽上皇军",
+   "确立北条氏执权统治",
+   "整顿幕府法制，为御成败式目奠基"
+  ],
+  "quote": "承久之乱一战，幕府对朝廷的优势再无悬念。",
+  "quoteFrom": "历史定位",
+  "comment": "把将军架空、自己掌权的执权政治完成者。承久之乱的胜利让武家彻底压过朝廷。",
+  "strong": "军事与制度双胜，稳固幕府。",
+  "weak": "架空将军，权臣政治开端。"
+ },
+ {
+  "name": "北条时宗",
+  "years": "1268–1284年掌权",
+  "period": "中世",
+  "cat": "实际掌权者",
+  "title": "镰仓幕府执权",
+  "color": "#c73e3a",
+  "scores": [
+   92,
+   76,
+   96,
+   84,
+   78,
+   94
+  ],
+  "tags": [
+   "元寇",
+   "文永弘安之役",
+   "神风"
+  ],
+  "deeds": [
+   "两度击退元朝（蒙古）大军入侵",
+   "斩杀元使，强硬拒绝招降",
+   "整军备战，筑石垒防海岸"
+  ],
+  "quote": "他斩了蒙古使者，赌上国运迎战元寇。",
+  "quoteFrom": "历史定位",
+  "comment": "面对当时世界最强帝国两次入侵，硬是守住了。神风有运气，备战与决断是他的本事。",
+  "strong": "国难当头，决断与组织力惊人。",
+  "weak": "战后赏赐不足，幕府财政透支。"
+ },
+ {
+  "name": "后醍醐天皇",
+  "years": "1318–1339年在位",
+  "period": "中世",
+  "cat": "天皇",
+  "title": "第96代天皇 · 建武新政",
+  "color": "#2e5a88",
+  "scores": [
+   88,
+   72,
+   84,
+   88,
+   80,
+   94
+  ],
+  "tags": [
+   "建武新政",
+   "倒幕",
+   "南北朝"
+  ],
+  "deeds": [
+   "倒幕成功，推行建武新政亲政",
+   "与足利尊氏决裂，南北朝分裂",
+   "吉野朝廷坚持正统至死"
+  ],
+  "quote": "朕之新政，当复延喜·天历之治。",
+  "quoteFrom": "后醍醐天皇志向（大意）",
+  "comment": "中世最后一位试图亲政的天皇：灭了镰仓幕府，却因赏罚不公逼反武士，天下再度分裂。",
+  "strong": "倒幕魄力与亲政理想俱佳。",
+  "weak": "不谙武士人心，新政崩盘。"
+ },
+ {
+  "name": "足利尊氏",
+  "years": "1336–1358年掌权",
+  "period": "中世",
+  "cat": "实际掌权者",
+  "title": "征夷大将军 · 室町幕府开创者",
+  "color": "#2e7d6b",
+  "scores": [
+   88,
+   76,
+   92,
+   82,
+   74,
+   92
+  ],
+  "tags": [
+   "室町幕府",
+   "南北朝",
+   "建武式目"
+  ],
+  "deeds": [
+   "倒戈后醍醐天皇，建立室町幕府",
+   "拥立北朝，南北朝分裂58年",
+   "颁布建武式目，整顿武家政治"
+  ],
+  "quote": "他先帮天皇倒幕，又反手把天皇赶到吉野。",
+  "quoteFrom": "历史定位",
+  "comment": "军事天才、政治机会主义者。室町幕府是他建的，南北朝的烂摊子也是他留的。",
+  "strong": "军事才能与号召力出众。",
+  "weak": "反复无常，天下分裂。"
+ },
+ {
+  "name": "足利义满",
+  "years": "1368–1408年掌权",
+  "period": "中世",
+  "cat": "实际掌权者",
+  "title": "征夷大将军 · 太政大臣",
+  "color": "#8a6b4a",
+  "scores": [
+   92,
+   90,
+   88,
+   90,
+   84,
+   94
+  ],
+  "tags": [
+   "南北朝统一",
+   "金阁寺",
+   "勘合贸易"
+  ],
+  "deeds": [
+   "促成南北朝统一",
+   "与明朝开展勘合贸易，自称日本国王",
+   "营造金阁寺，北山文化鼎盛"
+  ],
+  "quote": "金阁寺的金箔，是他权势与品味的注脚。",
+  "quoteFrom": "历史定位",
+  "comment": "室町幕府的全盛期：统一、贸易、文化三开花。对明称臣换贸易，务实得让后人吵了几百年。",
+  "strong": "外交、经济、文化全能。",
+  "weak": "僭越之议不断，皇位野心存疑。"
+ },
+ {
+  "name": "后小松天皇",
+  "years": "1382–1412年在位",
+  "period": "中世",
+  "cat": "天皇",
+  "title": "第100代天皇",
+  "color": "#7a4fa0",
+  "scores": [
+   72,
+   66,
+   62,
+   70,
+   66,
+   80
+  ],
+  "tags": [
+   "南北朝统一",
+   "足利义满",
+   "明德和约"
+  ],
+  "deeds": [
+   "南北朝合一，皇统归一",
+   "与足利义满合作，朝廷获经济支持",
+   "其后皇位继承承诺未被幕府履行"
+  ],
+  "quote": "南北朝分裂58年，在他任内画上句号。",
+  "quoteFrom": "历史定位",
+  "comment": "统一是义满谈成的，他是受益者。朝廷与幕府的蜜月期，皇室日子难得好过。",
+  "strong": "承平守成，南北归一。",
+  "weak": "实权在义满，承诺成空文。"
+ },
+ {
+  "name": "后花园天皇",
+  "years": "1428–1464年在位",
+  "period": "中世",
+  "cat": "天皇",
+  "title": "第102代天皇",
+  "color": "#b8860b",
+  "scores": [
+   74,
+   68,
+   64,
+   72,
+   76,
+   80
+  ],
+  "tags": [
+   "应仁之乱前夜",
+   "学问天皇",
+   "嘉吉之乱"
+  ],
+  "deeds": [
+   "在位36年，经历嘉吉之乱",
+   "学问渊博，著述颇丰",
+   "朝廷权威衰微中维持体面"
+  ],
+  "quote": "乱世之中，他以学问维持皇室体面。",
+  "quoteFrom": "历史定位",
+  "comment": "幕府将军被杀、朝廷无力回天的年代，他靠学识与威望撑住门面，已属不易。",
+  "strong": "学识与威望维持朝廷体面。",
+  "weak": "无力阻止武家内乱升级。"
+ },
+ {
+  "name": "正亲町天皇",
+  "years": "1557–1586年在位",
+  "period": "中世",
+  "cat": "天皇",
+  "title": "第106代天皇",
+  "color": "#3f7f9e",
+  "scores": [
+   76,
+   68,
+   70,
+   74,
+   70,
+   84
+  ],
+  "tags": [
+   "战国天皇",
+   "信长上洛",
+   "朝廷复兴"
+  ],
+  "deeds": [
+   "战国乱世中维持朝廷，调停大名纷争",
+   "织田信长上洛后朝廷财政复苏",
+   "主持即位礼等仪式，恢复中断的典礼"
+  ],
+  "quote": "信长上洛，朝廷终于有了像样的供奉。",
+  "quoteFrom": "历史定位",
+  "comment": "战国时代的天皇：没兵没钱，靠权威与调停周旋，熬到信长上洛，朝廷重新像个朝廷。",
+  "strong": "乱世周旋，保全皇统体面。",
+  "weak": "实权尽在武家之手。"
+ },
+ {
+  "name": "织田信长",
+  "years": "1568–1582年掌权",
+  "period": "中世",
+  "cat": "实际掌权者",
+  "title": "右大臣 · 天下人",
+  "color": "#a04a6e",
+  "scores": [
+   95,
+   90,
+   97,
+   94,
+   90,
+   97
+  ],
+  "tags": [
+   "桶狭间",
+   "乐市乐座",
+   "本能寺之变"
+  ],
+  "deeds": [
+   "桶狭间奇袭今川义元，上洛控制朝廷",
+   "乐市乐座、兵农分离，革新经济与军制",
+   "火绳枪战术革新，长篠大破武田骑兵"
+  ],
+  "quote": "人生五十年，如梦亦如幻。",
+  "quoteFrom": "信长所好敦盛之舞词",
+  "comment": "战国最耀眼的革命者：打仗、经商、用人、破旧立新全是顶级。本能寺一把火，天下未定而身先死。",
+  "strong": "军事与改革双绝，时代破局者。",
+  "weak": "残酷暴烈，树敌无数，死于部下之手。"
+ },
+ {
+  "name": "丰臣秀吉",
+  "years": "1585–1598年掌权",
+  "period": "中世",
+  "cat": "实际掌权者",
+  "title": "关白 · 太政大臣",
+  "color": "#5b8c3e",
+  "scores": [
+   94,
+   88,
+   93,
+   92,
+   92,
+   96
+  ],
+  "tags": [
+   "天下统一",
+   "太阁检地",
+   "文禄庆长之役"
+  ],
+  "deeds": [
+   "完成天下统一，结束战国乱世",
+   "太阁检地、刀狩令，整顿土地与兵农",
+   "两次出兵朝鲜，侵略战争惨败收场"
+  ],
+  "quote": "他从农家子弟爬到天下人，靠的是手腕与魅力。",
+  "quoteFrom": "历史定位",
+  "comment": "草根逆袭的天花板：统一日本、整顿内政是真本事；侵朝战争给朝鲜与明军造成惨重伤亡，也是他晚年的疯狂。",
+  "strong": "用人、谈判、统一全能，魅力惊人。",
+  "weak": "侵朝战争穷兵黩武，继承安排失败。"
+ },
+ {
+  "name": "后阳成天皇",
+  "years": "1586–1611年在位",
+  "period": "中世",
+  "cat": "天皇",
+  "title": "第107代天皇",
+  "color": "#c0392b",
+  "scores": [
+   74,
+   70,
+   68,
+   72,
+   74,
+   82
+  ],
+  "tags": [
+   "秀吉聚乐第",
+   "关白太政大臣",
+   "文禄庆长之役期"
+  ],
+  "deeds": [
+   "丰臣秀吉以关白身份辅政，朝廷获厚遇",
+   "聚乐第行幸，公武关系蜜月",
+   "关原之战后德川家康掌握实权"
+  ],
+  "quote": "秀吉的聚乐第行幸，是朝廷久违的荣光。",
+  "quoteFrom": "历史定位",
+  "comment": "秀吉把他捧得很高，家康则开始立规矩。公武关系由蜜月转入管束的转折点。",
+  "strong": "与强者相处得体，朝廷获益。",
+  "weak": "晚年受幕府约束日深。"
+ },
+ {
+  "name": "德川家康",
+  "years": "1603–1616年掌权",
+  "period": "江户幕府",
+  "cat": "实际掌权者",
+  "title": "征夷大将军 · 江户幕府开创者",
+  "color": "#4a6fa5",
+  "scores": [
+   96,
+   90,
+   94,
+   95,
+   80,
+   97
+  ],
+  "tags": [
+   "江户幕府",
+   "关原之战",
+   "参勤交代奠基"
+  ],
+  "deeds": [
+   "关原之战、大坂之阵消灭丰臣氏",
+   "建立江户幕府，奠定260年和平",
+   "整顿法度，构建幕藩体制"
+  ],
+  "quote": "忍耐是长久之基——他等了大半生才等到天下。",
+  "quoteFrom": "家康遗训（大意）",
+  "comment": "日本史上最耐心的政治家：制度设计让江户和平延续260年。忍字当头，算无遗策。",
+  "strong": "制度设计与耐心无人能及。",
+  "weak": "对丰臣氏赶尽杀绝，手段冷酷。"
+ },
+ {
+  "name": "后水尾天皇",
+  "years": "1611–1629年在位",
+  "period": "江户幕府",
+  "cat": "天皇",
+  "title": "第108代天皇",
+  "color": "#96702e",
+  "scores": [
+   72,
+   64,
+   60,
+   70,
+   78,
+   80
+  ],
+  "tags": [
+   "紫衣事件",
+   "禁中并公家诸法度",
+   "宽永文化"
+  ],
+  "deeds": [
+   "幕府颁布禁中并公家诸法度，朝廷被严格管束",
+   "紫衣事件抗议幕府，愤而退位",
+   "文化造诣高，宽永文化核心"
+  ],
+  "quote": "紫衣事件后他突然退位，以示抗议。",
+  "quoteFrom": "历史定位",
+  "comment": "被幕府规矩压得喘不过气，拿退位当武器。政治上憋屈，文化上是宽永沙龙的中心。",
+  "strong": "文化品味一流，敢于抗议。",
+  "weak": "朝廷实权被幕府锁死。"
+ },
+ {
+  "name": "德川家光",
+  "years": "1623–1651年掌权",
+  "period": "江户幕府",
+  "cat": "实际掌权者",
+  "title": "第三代征夷大将军",
+  "color": "#c73e3a",
+  "scores": [
+   90,
+   84,
+   86,
+   92,
+   76,
+   92
+  ],
+  "tags": [
+   "锁国",
+   "参勤交代",
+   "岛原之乱"
+  ],
+  "deeds": [
+   "确立参勤交代制度，控制大名",
+   "完成锁国体制，禁绝天主教",
+   "平定岛原之乱，整顿幕府机构"
+  ],
+  "quote": "生而为将军——他是第一位天生将军。",
+  "quoteFrom": "家光语（相传）",
+  "comment": "把祖父的体制钉死成铁桶：参勤交代、锁国、禁教。江户的稳定有他大半功劳，代价是封闭。",
+  "strong": "体制巩固，执行力强。",
+  "weak": "锁国与禁教代价沉重，镇压残酷。"
+ },
+ {
+  "name": "明正天皇",
+  "years": "1629–1643年在位",
+  "period": "江户幕府",
+  "cat": "天皇",
+  "title": "第109代天皇 · 女天皇",
+  "color": "#2e5a88",
+  "scores": [
+   68,
+   62,
+   58,
+   66,
+   70,
+   74
+  ],
+  "tags": [
+   "江户期女天皇",
+   "德川和子之女",
+   "锁国完成"
+  ],
+  "deeds": [
+   "后水尾与德川和子之女，幕府外孙女",
+   "在位期间锁国体制完成",
+   "朝廷与幕府关系趋于稳定"
+  ],
+  "quote": "她是德川家康的外曾孙女坐上皇位。",
+  "quoteFrom": "历史定位",
+  "comment": "血统上是公武融合的象征，政治上完全按幕府剧本走。平稳即是她的政绩。",
+  "strong": "公武融合象征，朝廷平稳。",
+  "weak": "无实权，幕府安排一切。"
+ },
+ {
+  "name": "灵元天皇",
+  "years": "1663–1687年在位",
+  "period": "江户幕府",
+  "cat": "天皇",
+  "title": "第112代天皇",
+  "color": "#2e7d6b",
+  "scores": [
+   74,
+   66,
+   62,
+   72,
+   74,
+   80
+  ],
+  "tags": [
+   "朝廷复兴",
+   "大尝祭复兴",
+   "院政"
+  ],
+  "deeds": [
+   "复兴中断多年的大尝祭等朝廷仪式",
+   "退位后院政，试图扩大朝廷影响",
+   "与幕府周旋，争取朝廷权益"
+  ],
+  "quote": "他把中断两百年的大尝祭重新办了起来。",
+  "quoteFrom": "历史定位",
+  "comment": "江户中期朝廷复兴的推手，在幕府眼皮底下一点点把仪式与体面挣回来。",
+  "strong": "文化复兴与权益争取有成。",
+  "weak": "与幕府摩擦不断，屡遭压制。"
+ },
+ {
+  "name": "德川吉宗",
+  "years": "1716–1745年掌权",
+  "period": "江户幕府",
+  "cat": "实际掌权者",
+  "title": "第八代征夷大将军",
+  "color": "#8a6b4a",
+  "scores": [
+   90,
+   92,
+   80,
+   94,
+   78,
+   92
+  ],
+  "tags": [
+   "享保改革",
+   "米将军",
+   "目安箱"
+  ],
+  "deeds": [
+   "享保改革整顿财政，幕府由亏转盈",
+   "设目安箱听取民意，改革司法",
+   "奖励实学，引进洋书"
+  ],
+  "quote": "他被称为「米将军」，把幕府财政从悬崖边拉回。",
+  "quoteFrom": "历史定位",
+  "comment": "江户中兴之主：财政、司法、人才全盘改革，是幕府将军里少有的实干改革家。",
+  "strong": "财政改革与制度创新扎实。",
+  "weak": "改革触动既得利益，后继乏力。"
+ },
+ {
+  "name": "光格天皇",
+  "years": "1779–1817年在位",
+  "period": "江户幕府",
+  "cat": "天皇",
+  "title": "第119代天皇",
+  "color": "#7a4fa0",
+  "scores": [
+   78,
+   68,
+   64,
+   76,
+   72,
+   84
+  ],
+  "tags": [
+   "尊号事件",
+   "朝廷权威回升",
+   "幕末伏笔"
+  ],
+  "deeds": [
+   "尊号事件与幕府正面交锋",
+   "整顿朝廷，皇室权威逐步回升",
+   "为幕末尊王思想埋下伏笔"
+  ],
+  "quote": "尊号事件，是朝廷对幕府的一次试探性反击。",
+  "quoteFrom": "历史定位",
+  "comment": "幕府由盛转衰时，他开始试探边界。尊王攘夷的火种，有他一份功劳。",
+  "strong": "审时度势，皇权悄然回升。",
+  "weak": "试探被幕府压回，未能突破。"
+ },
+ {
+  "name": "孝明天皇",
+  "years": "1846–1867年在位",
+  "period": "江户幕府",
+  "cat": "天皇",
+  "title": "第121代天皇",
+  "color": "#b8860b",
+  "scores": [
+   76,
+   62,
+   70,
+   72,
+   70,
+   86
+  ],
+  "tags": [
+   "攘夷",
+   "公武合体",
+   "幕末"
+  ],
+  "deeds": [
+   "黑船来航后坚持攘夷立场",
+   "妹妹和宫下嫁将军，公武合体",
+   "1867年骤逝，倒幕随即加速"
+  ],
+  "quote": "他至死反对开国，死后一年幕府就倒了。",
+  "quoteFrom": "历史定位",
+  "comment": "攘夷派的精神领袖，立场强硬却无力回天。他若多活几年，明治维新未必顺利。",
+  "strong": "立场坚定，威望足以号令诸藩。",
+  "weak": "攘夷不切实际，阻碍变革。"
+ },
+ {
+  "name": "德川庆喜",
+  "years": "1866–1867年掌权",
+  "period": "江户幕府",
+  "cat": "实际掌权者",
+  "title": "第十五代征夷大将军 · 末代将军",
+  "color": "#3f7f9e",
+  "scores": [
+   82,
+   74,
+   76,
+   84,
+   80,
+   90
+  ],
+  "tags": [
+   "大政奉还",
+   "鸟羽伏见之战",
+   "江户无血开城"
+  ],
+  "deeds": [
+   "推行幕政改革，试图挽救幕府",
+   "1867年大政奉还，交还政权于朝廷",
+   "鸟羽伏见败后退隐，避免全面内战"
+  ],
+  "quote": "他亲手把260年的幕府政权交了出去。",
+  "quoteFrom": "历史定位",
+  "comment": "末代将军，能力不差、时运不济。大政奉还与无血开城让日本避免了大规模内战，这份克制值得肯定。",
+  "strong": "识时务，交权避免生灵涂炭。",
+  "weak": "优柔寡断，改革与决战皆半途。"
+ },
+ {
+  "name": "明治天皇",
+  "years": "1867–1912年在位",
+  "period": "近代",
+  "cat": "天皇",
+  "title": "第122代天皇",
+  "color": "#a04a6e",
+  "scores": [
+   94,
+   86,
+   92,
+   94,
+   82,
+   97
+  ],
+  "tags": [
+   "明治维新",
+   "五条御誓文",
+   "日清日俄战争"
+  ],
+  "deeds": [
+   "明治维新名义领袖，发布五条御誓文",
+   "迁都东京，推行文明开化与富国强兵",
+   "在位期间日本赢得甲午、日俄战争，跻身列强"
+  ],
+  "quote": "广兴会议，万机决于公论；求知识于世界。",
+  "quoteFrom": "五条御誓文（大意）",
+  "comment": "日本近代化的人格化象征。实权在元老手中，但他的勤政与威望让维新有了旗帜。战争扩张的阴影也自此埋下。",
+  "strong": "维新旗帜，勤政威望无双。",
+  "weak": "对外扩张开启侵略之路。"
+ },
+ {
+  "name": "伊藤博文",
+  "years": "1885–1888年等四任首相",
+  "period": "近代",
+  "cat": "首相",
+  "title": "初代内阁总理大臣",
+  "color": "#5b8c3e",
+  "scores": [
+   92,
+   86,
+   88,
+   94,
+   84,
+   95
+  ],
+  "tags": [
+   "明治宪法",
+   "初代首相",
+   "韩国统监"
+  ],
+  "deeds": [
+   "日本首任首相，起草明治宪法",
+   "建立内阁制度与枢密院",
+   "任韩国统监，推进吞并朝鲜，1909年被安重根刺杀"
+  ],
+  "quote": "他是明治国家的总设计师之一。",
+  "quoteFrom": "历史定位",
+  "comment": "维新功臣、宪法之父，同时也是殖民朝鲜的推手。功过都极大，刺杀他的安重根在韩国是民族英雄。",
+  "strong": "制度设计与外交手腕顶级。",
+  "weak": "殖民扩张，吞并朝鲜的推手。"
+ },
+ {
+  "name": "山县有朋",
+  "years": "1889–1891年、1898–1900年首相",
+  "period": "近代",
+  "cat": "首相",
+  "title": "首相 · 陆军元老",
+  "color": "#c0392b",
+  "scores": [
+   88,
+   80,
+   92,
+   86,
+   72,
+   90
+  ],
+  "tags": [
+   "军制改革",
+   "征兵令",
+   "元老政治"
+  ],
+  "deeds": [
+   "建立近代陆军与征兵制",
+   "两任首相，幕后元老掌权数十年",
+   "主导甲午、日俄战争军政"
+  ],
+  "quote": "他是日本军国主义体制的重要奠基人。",
+  "quoteFrom": "历史定位",
+  "comment": "军队与官僚体制的塑造者，元老政治的代表。他的军部独立路线，为日后军部失控埋下祸根。",
+  "strong": "军制与官僚建设扎实。",
+  "weak": "军部特权化，埋下失控祸根。"
+ },
+ {
+  "name": "大正天皇",
+  "years": "1912–1926年在位",
+  "period": "近代",
+  "cat": "天皇",
+  "title": "第123代天皇",
+  "color": "#4a6fa5",
+  "scores": [
+   68,
+   66,
+   70,
+   66,
+   60,
+   76
+  ],
+  "tags": [
+   "大正民主",
+   "一战参战",
+   "病弱"
+  ],
+  "deeds": [
+   "在位期间大正民主运动兴起",
+   "日本参加一战，夺取德国在华权益",
+   "晚年病重，皇太子裕仁摄政"
+  ],
+  "quote": "大正民主的空气里，政党政治短暂开花。",
+  "quoteFrom": "历史定位",
+  "comment": "本人病弱少问政事，时代却相对开放。他的退场方式（摄政）为昭和的开局埋下伏笔。",
+  "strong": "治世相对开明，民主萌芽。",
+  "weak": "病弱无力亲政，军部坐大。"
+ },
+ {
+  "name": "原敬",
+  "years": "1918–1921年首相",
+  "period": "近代",
+  "cat": "首相",
+  "title": "首相 · 平民宰相",
+  "color": "#96702e",
+  "scores": [
+   88,
+   82,
+   80,
+   88,
+   86,
+   88
+  ],
+  "tags": [
+   "平民宰相",
+   "政党内阁",
+   "米骚动后"
+  ],
+  "deeds": [
+   "首位平民出身首相，组建政党内阁",
+   "扩大选举权，推进民主政治",
+   "1921年在东京站被刺杀"
+  ],
+  "quote": "平民宰相——他让政党政治真正登台。",
+  "quoteFrom": "历史定位",
+  "comment": "大正民主的代表人物，无爵位无军衔靠政党上台。被刺身亡，日本政党政治的好日子不长了。",
+  "strong": "政党政治与民主推进有力。",
+  "weak": "对殖民地政策并无根本改变。"
+ },
+ {
+  "name": "昭和天皇",
+  "years": "1926–1989年在位",
+  "period": "近代",
+  "cat": "天皇",
+  "title": "第124代天皇 · 裕仁",
+  "color": "#c73e3a",
+  "scores": [
+   66,
+   64,
+   58,
+   62,
+   64,
+   95
+  ],
+  "tags": [
+   "侵华战争",
+   "太平洋战争",
+   "终战诏书"
+  ],
+  "deeds": [
+   "在位期间日本发动全面侵华战争与太平洋战争，造成亚洲多国惨重伤亡",
+   "1945年发布终战诏书，接受波茨坦公告",
+   "战后以象征天皇身份在位至1989年"
+  ],
+  "quote": "朕深鉴于世界大势，欲开万世太平之路。",
+  "quoteFrom": "终战诏书（大意）",
+  "comment": "在位最长的天皇，也是争议最大的：战争决策中他的责任至今被史学界讨论，侵略战争给中国与亚洲人民带来深重灾难。终战决断避免了本土决战，但不能抵消战争罪行。历史影响分指灾难与转折的规模，非正面评价。",
+  "strong": "终战决断与战后象征转型。",
+  "weak": "侵略战争的最高责任争议，军部失控期未能阻止灾难。"
+ },
+ {
+  "name": "近卫文麿",
+  "years": "1937–1939年、1940–1941年首相",
+  "period": "近代",
+  "cat": "首相",
+  "title": "首相 · 公爵",
+  "color": "#2e5a88",
+  "scores": [
+   70,
+   62,
+   60,
+   66,
+   78,
+   84
+  ],
+  "tags": [
+   "卢沟桥事变期",
+   "大政翼赞会",
+   "日美谈判破裂"
+  ],
+  "deeds": [
+   "任内卢沟桥事变爆发，侵华战争全面扩大",
+   "组建大政翼赞会，推行新体制",
+   "日美谈判失败后辞职，东条内阁上台开战"
+  ],
+  "quote": "他三次组阁，把日本一步步推向全面战争。",
+  "quoteFrom": "历史定位",
+  "comment": "贵族出身、优柔寡断，在军部与战争之间节节退让。侵华战争扩大与太平洋战争前夜，他难辞其咎，战后自杀。",
+  "strong": "出身威望高，起初有民望。",
+  "weak": "软弱无能，纵容军部扩大侵略。"
+ },
+ {
+  "name": "东条英机",
+  "years": "1941–1944年首相",
+  "period": "近代",
+  "cat": "首相",
+  "title": "首相 · 陆军大将",
+  "color": "#2e7d6b",
+  "scores": [
+   52,
+   45,
+   50,
+   48,
+   55,
+   90
+  ],
+  "tags": [
+   "太平洋战争",
+   "甲级战犯",
+   "东京审判"
+  ],
+  "deeds": [
+   "任内发动太平洋战争，侵略战争扩大至全亚洲",
+   "推行战时统制，压制异见",
+   "战后被远东国际军事法庭判处绞刑"
+  ],
+  "quote": "他是甲级战犯，1948年被处以绞刑。",
+  "quoteFrom": "历史定位",
+  "comment": "侵略战争的主要决策者之一，给中国及亚洲各国人民带来深重灾难，战后被判绞刑。历史影响分指其罪行造成的灾难规模，综合评级为E，不作任何美化。",
+  "strong": "组织与执行力曾被军内认可。",
+  "weak": "发动侵略战争，甲级战犯，罪行深重。"
+ },
+ {
+  "name": "吉田茂",
+  "years": "1946–1947年、1948–1954年首相",
+  "period": "现代",
+  "cat": "首相",
+  "title": "首相 · 战后重建",
+  "color": "#8a6b4a",
+  "scores": [
+   92,
+   90,
+   88,
+   90,
+   84,
+   95
+  ],
+  "tags": [
+   "旧金山和约",
+   "吉田主义",
+   "战后重建"
+  ],
+  "deeds": [
+   "主导战后重建与旧金山和约签署",
+   "确立轻军备、重经济的吉田路线",
+   "奠定自民党长期执政基础"
+  ],
+  "quote": "轻军备、重经济——吉田路线塑造了战后日本。",
+  "quoteFrom": "历史定位",
+  "comment": "战后日本的总设计师：对美协调、专注经济，把废墟变成经济大国。保守本流的祖师爷。",
+  "strong": "外交与经济战略眼光卓越。",
+  "weak": "对战争责任的清算态度消极。"
+ },
+ {
+  "name": "池田勇人",
+  "years": "1960–1964年首相",
+  "period": "现代",
+  "cat": "首相",
+  "title": "首相 · 所得倍增",
+  "color": "#7a4fa0",
+  "scores": [
+   90,
+   96,
+   80,
+   90,
+   82,
+   92
+  ],
+  "tags": [
+   "所得倍增计划",
+   "东京奥运会",
+   "高速增长"
+  ],
+  "deeds": [
+   "提出国民收入倍增计划并超额完成",
+   "任内东京奥运会、新干线开通",
+   "日本进入高速经济增长期"
+  ],
+  "quote": "十年收入翻倍——他说到做到了。",
+  "quoteFrom": "历史定位",
+  "comment": "经济治理的教科书：倍增计划点燃了整个国家的干劲，日本奇迹的加速器。",
+  "strong": "经济政策与动员能力一流。",
+  "weak": "高速增长的公害与城乡差距。"
+ },
+ {
+  "name": "佐藤荣作",
+  "years": "1964–1972年首相",
+  "period": "现代",
+  "cat": "首相",
+  "title": "首相 · 冲绳返还",
+  "color": "#b8860b",
+  "scores": [
+   88,
+   90,
+   86,
+   86,
+   78,
+   90
+  ],
+  "tags": [
+   "冲绳返还",
+   "非核三原则",
+   "诺贝尔和平奖"
+  ],
+  "deeds": [
+   "实现冲绳返还日本",
+   "提出非核三原则，获诺贝尔和平奖",
+   "任期近八年，经济持续增长"
+  ],
+  "quote": "冲绳返还，是他任内最大的外交成果。",
+  "quoteFrom": "历史定位",
+  "comment": "吉田的弟子、安倍的外叔公。长期稳定执政，冲绳返还与非核三原则是他的招牌。",
+  "strong": "外交交涉与政局稳定能力强。",
+  "weak": "与美国核密约问题存争议。"
+ },
+ {
+  "name": "田中角荣",
+  "years": "1972–1974年首相",
+  "period": "现代",
+  "cat": "首相",
+  "title": "首相 · 日中邦交正常化",
+  "color": "#3f7f9e",
+  "scores": [
+   90,
+   88,
+   90,
+   86,
+   94,
+   92
+  ],
+  "tags": [
+   "日中邦交正常化",
+   "日本列岛改造论",
+   "洛克希德事件"
+  ],
+  "deeds": [
+   "1972年访华，实现中日邦交正常化",
+   "提出日本列岛改造论，大兴基建",
+   "因洛克希德受贿案下台被捕"
+  ],
+  "quote": "他飞到北京，结束了中日二十多年的不正常状态。",
+  "quoteFrom": "历史定位",
+  "comment": "平民政治家的巅峰：决断力与魅力拉满，中日邦交正常化是历史功绩；金权政治也毁了他。",
+  "strong": "决断力与政治魅力惊人。",
+  "weak": "金权政治，受贿下台。"
+ },
+ {
+  "name": "中曾根康弘",
+  "years": "1982–1987年首相",
+  "period": "现代",
+  "cat": "首相",
+  "title": "首相 · 战后政治总决算",
+  "color": "#a04a6e",
+  "scores": [
+   88,
+   88,
+   88,
+   90,
+   86,
+   90
+  ],
+  "tags": [
+   "国铁民营化",
+   "日美同盟",
+   "行政改革"
+  ],
+  "deeds": [
+   "推进国铁、电电公社民营化",
+   "强化日美同盟，与里根私交甚笃",
+   "提出战后政治总决算"
+  ],
+  "quote": "他把国铁拆了，把日美同盟焊牢了。",
+  "quoteFrom": "历史定位",
+  "comment": "改革派保守政治家，民营化与行政改革动真格。参拜靖国神社引发中韩强烈抗议。",
+  "strong": "改革魄力与外交经营俱佳。",
+  "weak": "靖国参拜伤害邻国感情。"
+ },
+ {
+  "name": "平成天皇（明仁）",
+  "years": "1989–2019年在位",
+  "period": "现代",
+  "cat": "天皇",
+  "title": "第125代天皇 · 上皇",
+  "color": "#5b8c3e",
+  "scores": [
+   82,
+   72,
+   74,
+   80,
+   84,
+   88
+  ],
+  "tags": [
+   "象征天皇",
+   "慰灵之旅",
+   "生前退位"
+  ],
+  "deeds": [
+   "走访二战战场慰灵，多次表达反省",
+   "深入灾区慰问，亲民形象深入人心",
+   "2019年生前退位，约200年来首例"
+  ],
+  "quote": "他把象征天皇做成了「与国民同在」的实践。",
+  "quoteFrom": "历史定位",
+  "comment": "用慰灵与慰问重新定义象征天皇，对战争历史的态度相对坦诚。生前退位为皇室制度开了先例。",
+  "strong": "亲民与反省姿态赢得尊重。",
+  "weak": "皇位继承问题悬而未决。"
+ },
+ {
+  "name": "小泉纯一郎",
+  "years": "2001–2006年首相",
+  "period": "现代",
+  "cat": "首相",
+  "title": "首相 · 结构改革",
+  "color": "#c0392b",
+  "scores": [
+   88,
+   86,
+   84,
+   90,
+   95,
+   90
+  ],
+  "tags": [
+   "邮政民营化",
+   "无派阀组阁",
+   "剧场政治"
+  ],
+  "deeds": [
+   "邮政民营化，解散众院刺客选举大胜",
+   "不良债权处理，经济走出低迷",
+   "高人气剧场型政治，支持率曾超80%"
+  ],
+  "quote": "没有自民党，就毁掉自民党——他的改革口号。",
+  "quoteFrom": "小泉纯一郎语（大意）",
+  "comment": "演讲魅力天花板：口号简单、决断果断，邮政改革硬闯成功。参拜靖国同样引发外交风波。",
+  "strong": "沟通与决断力极强，人气无敌。",
+  "weak": "改革扩大差距，靖国参拜伤外交。"
+ },
+ {
+  "name": "安倍晋三",
+  "years": "2006–2007年、2012–2020年首相",
+  "period": "现代",
+  "cat": "首相",
+  "title": "首相 · 任期最长",
+  "color": "#4a6fa5",
+  "scores": [
+   88,
+   86,
+   90,
+   88,
+   88,
+   93
+  ],
+  "tags": [
+   "安倍经济学",
+   "修宪推动",
+   "任期最长首相"
+  ],
+  "deeds": [
+   "日本任期最长首相，推行安倍经济学",
+   "解禁集体自卫权，推动修宪",
+   "任内中日关系经历低谷与回暖"
+  ],
+  "quote": "他是日本宪政史上任期最长的首相。",
+  "quoteFrom": "历史定位",
+  "comment": "强势长期政权：经济政策与外交存在感强，修宪与历史认识问题引发国内外争议。2022年遇刺身亡。",
+  "strong": "政局掌控与外交经营能力强。",
+  "weak": "历史认识与修宪争议大，森友加计丑闻。"
+ },
+ {
+  "name": "令和天皇（德仁）",
+  "years": "2019年–在位",
+  "period": "现代",
+  "cat": "天皇",
+  "title": "第126代天皇 · 现任",
+  "color": "#96702e",
+  "scores": [
+   80,
+   70,
+   74,
+   78,
+   82,
+   84
+  ],
+  "tags": [
+   "令和",
+   "水问题研究",
+   "国际亲善"
+  ],
+  "deeds": [
+   "2019年即位，年号令和",
+   "长期研究水问题，著述颇丰",
+   "出访多国，推动国际亲善"
+  ],
+  "quote": "令和——初春令月，气淑风和。",
+  "quoteFrom": "年号出典《万叶集》",
+  "comment": "现任天皇，学者气质浓厚，延续父亲的亲民路线。政绩仍在书写，评级暂估。",
+  "strong": "学识与亲和力兼备，形象稳健。",
+  "weak": "在位尚短，继承问题待解。"
+ },
+ {
+  "name": "岸田文雄",
+  "years": "2021–2024年首相",
+  "period": "现代",
+  "cat": "首相",
+  "title": "首相",
+  "color": "#c73e3a",
+  "scores": [
+   80,
+   78,
+   84,
+   80,
+   76,
+   82
+  ],
+  "tags": [
+   "新资本主义",
+   "防卫费增额",
+   "广岛峰会"
+  ],
+  "deeds": [
+   "提出新资本主义与分配政策",
+   "大幅增额防卫费，修订安保三文件",
+   "主持G7广岛峰会"
+  ],
+  "quote": "广岛出身的他，把核裁军写进峰会议程。",
+  "quoteFrom": "历史定位",
+  "comment": "稳健型首相：安保政策大转弯是他的大手笔，物价与政治资金丑闻拖垮了支持率。",
+  "strong": "政策推进稳健，外交场面经营好。",
+  "weak": "优柔寡断，支持率低迷下台。"
+ },
+ {
+  "name": "高市早苗",
+  "years": "2025年–首相（现任）",
+  "period": "现代",
+  "cat": "首相",
+  "title": "首相 · 首位女性首相",
+  "color": "#2e5a88",
+  "scores": [
+   84,
+   80,
+   86,
+   84,
+   88,
+   86
+  ],
+  "tags": [
+   "首位女性首相",
+   "保守派",
+   "经济安保"
+  ],
+  "deeds": [
+   "2025年成为日本首位女性首相",
+   "主张积极财政与经济安全保障",
+   "强化日美同盟与防卫能力"
+  ],
+  "quote": "她是日本宪政史上第一位女性首相。",
+  "quoteFrom": "历史定位",
+  "comment": "现任首相，保守派代表人物，任期刚起步。评级为暂估，政绩有待观察。",
+  "strong": "决断风格鲜明，沟通能力强。",
+  "weak": "历史认识立场引发邻国关切，任期尚短。"
+ }
+];
+
+var state = { main:"明治天皇", compareOn:false, compare:"德川家康", period:"全部", cat:"全部", dim:0, query:"" };
+function byName(n){ for(var i=0;i<LEADERS.length;i++) if(LEADERS[i].name===n) return LEADERS[i]; }
+function avg(p){ var s=0; p.scores.forEach(function(v){s+=v}); return Math.round(s/p.scores.length); }
+
+/* ---------- grades: E < D < C < B < A < S < SS < SSS < EX ---------- */
+var GRADES = ["E","D","C","B","A","S","SS","SSS","EX"];
+var GRADE_MIN = [0,65,70,75,80,85,90,94,97];
+var GRADE_COLORS = {E:"#8a9296",D:"#7d8a6a",C:"#5b8c3e",B:"#3f7f9e",A:"#2e6da4",S:"#7a4fa0",SS:"#a04a6e",SSS:"#c0392b",EX:"#d63a2f"};
+function gradeIdx(score){ var i=0; for(var k=0;k<GRADES.length;k++){ if(score>=GRADE_MIN[k]) i=k; } return i; }
+function gradeOf(score){ return GRADES[gradeIdx(score)]; }
+function tierVal(score){ return (gradeIdx(score)+1)/GRADES.length*100; }
+function gradeSpan(score){ var g=gradeOf(score); return '<span style="color:'+GRADE_COLORS[g]+'">'+g+'</span>'; }
+(function renderGradeScale(){
+  var html='<span class="gs-label">评级</span>';
+  GRADES.forEach(function(g,i){
+    if(i>0) html+='<span class="gs-arrow">→</span>';
+    html+='<span class="gs'+(g==="EX"?" gs-top":"")+'" style="'+(g==="EX"?"":"color:"+GRADE_COLORS[g])+'">'+g+'</span>';
+  });
+  html+='<span class="gs-label">越往后越厉害</span>';
+  document.getElementById("gradeScale").innerHTML=html;
+})();
+
+/* ---------- leader selector ---------- */
+var leadersEl = document.getElementById("leaders");
+function matchQuery(p){
+  var q = state.query.trim();
+  if(!q) return true;
+  var hay = [p.name, p.title, p.period, p.cat, p.years, p.deeds.join(" "), p.quote, p.tags.join(" ")].join(" ");
+  return hay.indexOf(q) !== -1;
+}
+function renderLeaders(){
+  leadersEl.innerHTML = "";
+  var list = LEADERS.filter(function(p){ return (state.period==="全部" || p.period===state.period) && (state.cat==="全部" || p.cat===state.cat) && matchQuery(p); });
+  document.getElementById("searchCount").textContent =
+    state.query.trim() ? "找到 "+list.length+" 位" : "共 "+LEADERS.length+" 位";
+  if(!list.length){
+    leadersEl.innerHTML = '<div class="no-result"><b>没找到这位领导人</b><br>换个姓名或成就试试，比如「明治」「信长」「大化改新」「幕府」；也可以先把类别和时期切回「全部」。</div>';
+    return;
+  }
+  list.forEach(function(p){
+    var b=document.createElement("button");
+    b.className="leader-btn"+(p.name===state.main?" active":"")+(state.compareOn&&p.name===state.compare?" compare-active":"");
+    b.style.color = (p.name===state.main||(state.compareOn&&p.name===state.compare)) ? p.color : "";
+    b.setAttribute("aria-pressed", p.name===state.main ? "true":"false");
+    b.innerHTML='<span class="dot" style="background:'+p.color+'"></span><b>'+p.name+'</b><span>'+p.cat+' · '+p.period+'</span>';
+    b.onclick=function(){ state.main=p.name; if(state.compare===p.name) state.compare = p.name==="明治天皇"?"德川家康":"明治天皇"; syncCompareSelect(); renderAll(); };
+    leadersEl.appendChild(b);
+  });
+}
+document.querySelectorAll("[data-period]").forEach(function(chip){
+  chip.onclick=function(){
+    state.period=chip.getAttribute("data-period");
+    document.querySelectorAll("[data-period]").forEach(function(c){c.setAttribute("aria-pressed", c===chip?"true":"false")});
+    renderLeaders();
+  };
+});
+document.querySelectorAll("[data-cat]").forEach(function(chip){
+  chip.onclick=function(){
+    state.cat=chip.getAttribute("data-cat");
+    document.querySelectorAll("[data-cat]").forEach(function(c){c.setAttribute("aria-pressed", c===chip?"true":"false")});
+    renderLeaders();
+  };
+});
+var searchInput=document.getElementById("searchInput"), searchClear=document.getElementById("searchClear");
+searchInput.addEventListener("input",function(){
+  state.query=searchInput.value;
+  searchClear.hidden=!searchInput.value;
+  renderLeaders();
+});
+searchClear.onclick=function(){
+  searchInput.value=""; state.query=""; searchClear.hidden=true;
+  renderLeaders(); searchInput.focus();
+};
+
+/* ---------- radar ---------- */
+var CX=260, CY=225, R=150;
+function point(i,val){
+  var a = -Math.PI/2 + i*Math.PI/3;
+  var r = R*val/100;
+  return [CX+r*Math.cos(a), CY+r*Math.sin(a)];
+}
+function polyPoints(scores){ return scores.map(function(v,i){ var p=point(i,v); return p[0].toFixed(1)+","+p[1].toFixed(1); }).join(" "); }
+var svg=document.getElementById("radar");
+var NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,text){ var e=document.createElementNS(NS,tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(text) e.textContent=text; return e; }
+var gridG=el("g",{}), labelG=el("g",{});
+GRADES.forEach(function(g,i){
+  var v=(i+1)/GRADES.length*100;
+  gridG.appendChild(el("polygon",{points:polyPoints([v,v,v,v,v,v]),fill:"none",stroke:g==="EX"?"var(--accent2)":"var(--line)","stroke-width":g==="EX"?1.6:1,opacity:g==="EX"?.55:1}));
+  var lp=point(0,v);
+  labelG.appendChild(el("text",{x:lp[0]+6,y:lp[1]+4,"font-size":11,"font-weight":700,fill:g==="EX"?"var(--accent2)":"var(--muted)"},g));
+});
+for(var i=0;i<6;i++){
+  var p=point(i,100);
+  gridG.appendChild(el("line",{x1:CX,y1:CY,x2:p[0],y2:p[1],stroke:"var(--line)"}));
+  var lp=point(i,118);
+  var anchor = Math.abs(lp[0]-CX)<12 ? "middle" : (lp[0]>CX ? "start" : "end");
+  labelG.appendChild(el("text",{x:lp[0],y:lp[1]+5,"text-anchor":anchor,"font-size":16,"font-weight":700,fill:"var(--ink)"},DIMS[i]));
+}
+var cmpPoly=el("polygon",{fill:"none","stroke-width":2.4,"stroke-dasharray":"6 4",opacity:0});
+var mainPoly=el("polygon",{fill:"none","stroke-width":2.6});
+var dotsG=el("g",{});
+svg.appendChild(gridG); svg.appendChild(cmpPoly); svg.appendChild(mainPoly); svg.appendChild(dotsG); svg.appendChild(labelG);
+
+var curMain=byName(state.main).scores.map(tierVal), curCmp=byName(state.compare).scores.map(tierVal), animId=null;
+function drawRadar(){
+  var m=byName(state.main), c=byName(state.compare);
+  mainPoly.setAttribute("points",polyPoints(curMain));
+  mainPoly.setAttribute("fill",m.color+"33"); mainPoly.setAttribute("stroke",m.color);
+  cmpPoly.setAttribute("points",polyPoints(curCmp));
+  cmpPoly.setAttribute("fill",c.color+"26"); cmpPoly.setAttribute("stroke",c.color);
+  cmpPoly.setAttribute("opacity",state.compareOn?1:0);
+  dotsG.innerHTML="";
+  curMain.forEach(function(v,i){ var p=point(i,v); dotsG.appendChild(el("circle",{cx:p[0],cy:p[1],r:4.5,fill:m.color,stroke:"var(--panel)","stroke-width":1.6})); });
+  if(state.compareOn) curCmp.forEach(function(v,i){ var p=point(i,v); dotsG.appendChild(el("circle",{cx:p[0],cy:p[1],r:4,fill:c.color,stroke:"var(--panel)","stroke-width":1.6})); });
+  var legend='<span><i style="background:'+m.color+'"></i>'+m.name+'（综合 '+gradeSpan(avg(m))+'）</span>';
+  if(state.compareOn) legend+='<span><i style="background:'+c.color+'"></i>'+c.name+'（综合 '+gradeSpan(avg(c))+'）</span>';
+  document.getElementById("legend").innerHTML=legend;
+}
+function animateRadar(){
+  var fromM=curMain.slice(), fromC=curCmp.slice();
+  var toM=byName(state.main).scores.map(tierVal), toC=byName(state.compare).scores.map(tierVal);
+  var t0=performance.now(), dur=550;
+  if(animId) cancelAnimationFrame(animId);
+  function step(t){
+    var k=Math.min(1,(t-t0)/dur); k=1-Math.pow(1-k,3);
+    curMain=fromM.map(function(v,i){return v+(toM[i]-v)*k});
+    curCmp=fromC.map(function(v,i){return v+(toC[i]-v)*k});
+    drawRadar();
+    if(k<1) animId=requestAnimationFrame(step);
+  }
+  animId=requestAnimationFrame(step);
+}
+
+/* ---------- detail ---------- */
+function renderDetail(){
+  var p=byName(state.main), c=byName(state.compare);
+  var maxI=p.scores.indexOf(Math.max.apply(null,p.scores));
+  var minI=p.scores.indexOf(Math.min.apply(null,p.scores));
+  var bars=DIMS.map(function(d,i){
+    var cmpMark = state.compareOn ? '<span class="bar-cmp" style="left:'+tierVal(c.scores[i])+'%" title="'+c.name+' '+gradeOf(c.scores[i])+'"></span>' : "";
+    return '<div class="bar-row"><span>'+d+'</span><span class="bar-track"><span class="bar-fill" style="display:block;width:'+tierVal(p.scores[i])+'%;background:'+p.color+'"></span>'+cmpMark+'</span><output>'+gradeSpan(p.scores[i])+'</output></div>';
+  }).join("");
+  var deedsHtml=p.deeds.map(function(d){ return '<span class="deed-chip">'+d+'</span>'; }).join("");
+  document.getElementById("detail").innerHTML =
+    '<div class="detail-top"><div><h2 style="color:'+p.color+'">'+p.name+'</h2>'+
+    '<div class="meta">'+p.years+' · '+p.cat+' · '+p.period+' · '+p.title+'</div></div>'+
+    '<div class="score-badge"><b style="color:'+GRADE_COLORS[gradeOf(avg(p))]+'">'+gradeOf(avg(p))+'</b><span>综合评级</span></div></div>'+
+    '<div class="tags">'+p.tags.map(function(t){return '<span class="tag">'+t+'</span>'}).join("")+'</div>'+
+    '<section class="deeds" aria-label="'+p.name+'的代表政策与历史成就"><h3>代表政策 / 历史成就</h3><div class="deeds-list">'+deedsHtml+'</div></section>'+
+    '<blockquote class="quote">'+p.quote+'<small>—— '+p.quoteFrom+'</small></blockquote>'+
+    '<p class="comment">'+p.comment+'</p>'+
+    (state.compareOn?'<p class="cmp-deeds"><b>'+c.name+'的代表政策 / 历史成就</b>　'+c.deeds.join("；")+'</p>':"")+
+    '<div class="bars">'+bars+'</div>'+
+    (state.compareOn?'<p class="dim-note">竖线为 '+c.name+' 的评级位置，条形为 '+p.name+'。</p>':"")+
+    '<div class="verdict"><div><h3>最强项 · '+DIMS[maxI]+' '+gradeSpan(p.scores[maxI])+'</h3><p>'+p.strong+'</p></div>'+
+    '<div><h3>相对短板 · '+DIMS[minI]+' '+gradeSpan(p.scores[minI])+'</h3><p>'+p.weak+'</p></div></div>';
+}
+
+/* ---------- compare ---------- */
+var toggle=document.getElementById("compareToggle"), pick=document.getElementById("comparePick"), sel=document.getElementById("compareSelect");
+function syncCompareSelect(){
+  sel.innerHTML="";
+  LEADERS.forEach(function(p){
+    if(p.name===state.main) return;
+    var o=document.createElement("option"); o.value=p.name; o.textContent=p.name+"（"+p.period+"）";
+    if(p.name===state.compare) o.selected=true;
+    sel.appendChild(o);
+  });
+}
+toggle.onclick=function(){
+  state.compareOn=!state.compareOn;
+  toggle.setAttribute("aria-pressed",state.compareOn?"true":"false");
+  toggle.textContent=state.compareOn?"✕ 关闭对比":"＋ 拉一位来对比";
+  pick.hidden=!state.compareOn;
+  renderAll();
+};
+sel.onchange=function(){ state.compare=sel.value; renderAll(); };
+
+/* ---------- ranking ---------- */
+var dimTabs=document.getElementById("dimTabs");
+DIMS.concat(["综合评级"]).forEach(function(d,i){
+  var b=document.createElement("button");
+  b.className="chip"; b.textContent=d;
+  b.setAttribute("aria-pressed", i===state.dim?"true":"false");
+  b.onclick=function(){ state.dim=i; renderRank(); };
+  dimTabs.appendChild(b);
+});
+function renderRank(){
+  dimTabs.querySelectorAll(".chip").forEach(function(c,i){ c.setAttribute("aria-pressed", i===state.dim?"true":"false"); });
+  var val=function(p){ return state.dim<6 ? p.scores[state.dim] : avg(p); };
+  var sorted=LEADERS.slice().sort(function(a,b){ return val(b)-val(a); });
+  var rank=document.getElementById("rank"); rank.innerHTML="";
+  sorted.forEach(function(p,i){
+    var b=document.createElement("button"); b.className="rank-row";
+    b.innerHTML='<span class="no">'+(i+1)+'</span><b>'+p.name+'</b><span class="rank-track"><span class="rank-fill" style="display:block;width:'+tierVal(val(p))+'%;background:'+p.color+'"></span></span><output>'+gradeSpan(val(p))+'</output>';
+    b.onclick=function(){
+      state.main=p.name;
+      if(state.compare===p.name) state.compare=p.name==="明治天皇"?"德川家康":"明治天皇";
+      syncCompareSelect(); renderAll();
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+    rank.appendChild(b);
+  });
+}
+
+function renderAll(){ renderLeaders(); animateRadar(); renderDetail(); }
+syncCompareSelect();
+renderAll();
+renderRank();
+</script>
+</body>
+</html>

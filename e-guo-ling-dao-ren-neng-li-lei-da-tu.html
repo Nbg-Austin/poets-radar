@@ -1,0 +1,2141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>俄国领导人能力雷达图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f4f6; --panel:#ffffff; --panel2:#e8ebf0; --ink:#141a26; --muted:#5c6675;
+  --line:#d7dce4; --accent:#1c4f9c; --accent2:#c8102e; --accent-soft:#e3ebf7; --gold:#9a7418;
+  --shadow:0 10px 30px rgba(20,35,70,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f131c;--panel:#171e2b;--panel2:#212b3d;--ink:#eceaf2;--muted:#a3adbd;--line:#2c3850;--accent:#d9b45c;--accent2:#e0654f;--accent-soft:#2c2a1d;--gold:#d9b45c;--shadow:0 10px 30px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans SC",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;cursor:pointer;min-height:40px}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 18px 56px}
+.tricolor{display:flex;height:8px;border-radius:99px;overflow:hidden;margin-bottom:22px}
+.tricolor i{flex:1}
+.tricolor i:nth-child(1){background:#dfe3ea}
+.tricolor i:nth-child(2){background:#0039a6}
+.tricolor i:nth-child(3){background:#d52b1e}
+.hero{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;margin-bottom:8px}
+.hero h1{font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(32px,6vw,56px);line-height:1.1;margin:0 0 10px;letter-spacing:.02em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero h1 .r{color:var(--accent2)}
+.hero p{margin:0;color:var(--muted);line-height:1.7;max-width:660px}
+.seal{flex:0 0 auto;width:78px;height:78px;border:3px solid var(--accent);color:var(--accent);border-radius:8px;display:grid;place-items:center;font-family:"Noto Serif SC",serif;font-weight:900;font-size:24px;line-height:1.2;text-align:center;transform:rotate(3deg)}
+.search-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 4px}
+.search-box{flex:1 1 280px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 8px 0 16px;box-shadow:var(--shadow)}
+.search-box svg{flex:0 0 auto;color:var(--muted)}
+.search-box input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;min-height:48px;outline:none}
+.search-box input::placeholder{color:var(--muted)}
+.search-clear{border:0;background:var(--panel2);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700}
+.search-count{color:var(--muted);font-size:14px}
+.no-result{border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted);line-height:1.8;width:100%}
+.no-result b{color:var(--ink);font-family:"Noto Serif SC",serif;font-size:18px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 12px}
+.toolbar .label{font-size:13px;color:var(--muted);margin-right:2px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.leaders{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:20px}
+.leader-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:9px 14px;display:flex;align-items:center;gap:9px;text-align:left;transition:border-color .15s,transform .15s}
+.leader-btn:hover{transform:translateY(-1px)}
+.leader-btn .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+.leader-btn b{font-family:"Noto Serif SC",serif;font-size:16px}
+.leader-btn span{font-size:12px;color:var(--muted)}
+.leader-btn.active{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+.leader-btn.compare-active{border-style:dashed;box-shadow:inset 0 0 0 1px currentColor}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.card h2{font-family:"Noto Serif SC",serif;margin:0;font-size:24px}
+.radar-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#radar{width:100%;height:auto;display:block}
+.dim-note{color:var(--muted);font-size:13px;line-height:1.7;margin:4px 0 0}
+.grade-scale{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.grade-scale .gs-label{font-size:13px;color:var(--muted);margin-right:2px}
+.grade-scale .gs{font-family:"Noto Serif SC",serif;font-weight:900;font-size:15px;border:1px solid var(--line);border-radius:9px;padding:4px 10px;background:var(--panel2);line-height:1.3}
+.grade-scale .gs-arrow{color:var(--muted);font-size:12px}
+.grade-scale .gs-top{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.bar-row output,.rank-row output{font-family:"Noto Serif SC",serif;font-weight:900}
+.compare-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding-top:16px;border-top:1px solid var(--line)}
+.compare-row select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:6px 10px;font:inherit;max-width:100%}
+.toggle{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700}
+.toggle[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.detail-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.detail-top h2{font-size:36px;line-height:1.15}
+.meta{color:var(--muted);margin-top:6px;line-height:1.6;font-size:14px}
+.score-badge{text-align:center;background:var(--accent-soft);border-radius:16px;padding:10px 16px;flex:0 0 auto}
+.score-badge b{display:block;font-size:30px;line-height:1;color:var(--accent);font-family:"Noto Serif SC",serif}
+.score-badge span{font-size:12px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}
+.tag{font-size:13px;background:var(--panel2);border-radius:999px;padding:5px 11px}
+.quote{font-family:"Noto Serif SC",serif;font-size:19px;line-height:1.75;border-left:3px solid var(--accent2);padding:2px 0 2px 16px;margin:18px 0}
+.quote small{display:block;font-family:"Noto Sans SC",sans-serif;font-size:13px;color:var(--muted);margin-top:4px}
+.comment{line-height:1.8;color:var(--ink)}
+.deeds{background:var(--accent-soft);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:16px 0 4px}
+.deeds h3{margin:0 0 10px;font-family:"Noto Serif SC",serif;font-size:17px;color:var(--accent);letter-spacing:.06em}
+.deeds-list{display:flex;flex-wrap:wrap;gap:8px}
+.deed-chip{font-family:"Noto Serif SC",serif;font-weight:700;font-size:15px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 12px;line-height:1.5}
+.cmp-deeds{margin-top:14px;line-height:1.8;font-size:14px;color:var(--muted)}
+.cmp-deeds b{color:var(--ink);font-family:"Noto Serif SC",serif}
+.bars{margin-top:20px;display:grid;gap:11px}
+.bar-row{display:grid;grid-template-columns:76px 1fr 46px;gap:10px;align-items:center;font-size:14px}
+.bar-track{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:99px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.bar-cmp{position:absolute;top:0;height:100%;width:3px;background:var(--ink);opacity:.75;border-radius:2px;transition:left .6s}
+.bar-row output{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.verdict{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.verdict div{background:var(--panel2);border-radius:14px;padding:14px}
+.verdict h3{margin:0 0 6px;font-size:14px}
+.verdict p{margin:0;line-height:1.65;font-size:14px;color:var(--muted)}
+.section{margin-top:34px}
+.section h2{font-family:"Noto Serif SC",serif;font-size:28px;margin:0 0 6px}
+.section>p{color:var(--muted);margin:0 0 16px;line-height:1.7}
+.dim-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.rank{display:grid;gap:8px}
+.rank-row{display:grid;grid-template-columns:34px 140px 1fr 52px;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:10px 14px}
+.rank-row .no{font-family:"Noto Serif SC",serif;font-weight:900;color:var(--muted);font-size:18px}
+.rank-row:nth-child(1) .no{color:var(--gold)}
+.rank-row b{font-family:"Noto Serif SC",serif;font-size:16px}
+.rank-track{height:9px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.rank-fill{height:100%;border-radius:99px}
+.rank-row output{font-weight:700;text-align:right}
+.foot{margin-top:36px;color:var(--muted);font-size:13px;line-height:1.8;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:820px){
+  .grid{grid-template-columns:1fr}
+  .seal{display:none}
+  .wrap{padding:20px 14px 48px}
+  .card{padding:18px 16px}
+  .rank-row{grid-template-columns:28px 104px 1fr 46px;gap:8px;padding:10px 12px}
+  .rank-row b{font-size:14px}
+  .verdict{grid-template-columns:1fr}
+  .detail-top h2{font-size:30px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="tricolor" aria-hidden="true"><i></i><i></i><i></i></div>
+  <header class="hero">
+    <div>
+      <h1>俄国领导人<em>能力</em><span class="r">雷达图</span></h1>
+      <p>从留里克到普京，58位俄国领导人按年代排队：基辅罗斯大公、莫斯科大公、沙皇、俄罗斯帝国皇帝、苏联领导人、俄罗斯联邦总统与总理。六项能力，每项按 E、D、C、B、A、S、SS、SSS、EX 九档评级，越往后越厉害。搜姓名或成就找人，点一位看长短板，再拉一位来同台对比——彼得大帝和叶卡捷琳娜大帝，谁更强？</p>
+    </div>
+    <div class="seal" aria-hidden="true">俄国<br>品鉴</div>
+  </header>
+
+  <div class="search-row">
+    <label class="search-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+      <input id="searchInput" type="search" placeholder="搜领导人：姓名或成就，如「彼得大帝」「农奴制」「普京」" aria-label="搜索俄国领导人">
+      <button class="search-clear" id="searchClear" type="button" hidden>清除</button>
+    </label>
+    <span class="search-count" id="searchCount" aria-live="polite"></span>
+  </div>
+
+  <div class="toolbar" role="group" aria-label="按时期筛选">
+    <span class="label">时期</span>
+    <button class="chip" data-period="全部" aria-pressed="true">全部</button>
+    <button class="chip" data-period="基辅罗斯" aria-pressed="false">基辅罗斯</button>
+    <button class="chip" data-period="莫斯科公国" aria-pressed="false">莫斯科公国</button>
+    <button class="chip" data-period="沙皇俄国" aria-pressed="false">沙皇俄国</button>
+    <button class="chip" data-period="俄罗斯帝国" aria-pressed="false">俄罗斯帝国</button>
+    <button class="chip" data-period="革命与苏联" aria-pressed="false">革命与苏联</button>
+    <button class="chip" data-period="俄罗斯联邦" aria-pressed="false">俄罗斯联邦</button>
+  </div>
+  <div class="leaders" id="leaders" aria-label="选择领导人"></div>
+
+  <div class="grid">
+    <section class="card" aria-label="能力雷达图">
+      <div class="radar-head">
+        <h2>能力雷达</h2>
+        <div class="legend" id="legend"></div>
+      </div>
+      <svg id="radar" viewBox="0 0 520 460" role="img" aria-label="俄国领导人六维能力雷达图"></svg>
+      <div class="grade-scale" id="gradeScale" aria-label="评级档位，从低到高"></div>
+      <p class="dim-note">六维：领导力 · 经济治理 · 外交军事 · 内政改革 · 演讲魅力 · 历史影响。每项分九档，雷达图一圈一档，最外圈是 EX。评级为趣味评议，不是学术定论——不服可以心里默默改档。暴君与独裁者的「历史影响」指其统治造成的后果规模，不代表任何正面评价；其罪行在点评中如实写明。</p>
+      <div class="compare-row">
+        <button class="toggle" id="compareToggle" aria-pressed="false">＋ 拉一位来对比</button>
+        <label id="comparePick" hidden>对比对象
+          <select id="compareSelect" aria-label="选择对比领导人"></select>
+        </label>
+      </div>
+    </section>
+
+    <section class="card" id="detail" aria-live="polite"></section>
+  </div>
+
+  <section class="section">
+    <h2>单项排行榜</h2>
+    <p>换一个维度，看谁是这一项的俄国第一。点任意一行，跳回上方看他的完整雷达。</p>
+    <div class="dim-tabs" id="dimTabs" role="group" aria-label="选择排行维度"></div>
+    <div class="rank" id="rank"></div>
+  </section>
+
+  <p class="foot">任期、代表政策与历史成就均为通行说法；名言多为通行译法，个别为相传或大意，已在出处中注明。收录范围：基辅罗斯与诸公国重要大公、莫斯科大公、沙皇俄国历代沙皇、俄罗斯帝国历代皇帝、革命与苏联时期主要领导人、俄罗斯联邦历任总统与重要总理；名单截至2026年，现任总统为普京，现任总理为米舒斯京。暴君与独裁者如实呈现其镇压与战争罪行，评级只评能力与影响规模，不作美化。能力评级（E 到 EX）是为方便比较而设的趣味评议，依据各人政绩与历史地位粗估，图一乐，也图一眼看清各人长短。</p>
+</main>
+
+<script>
+var DIMS = ["领导力","经济治理","外交军事","内政改革","演讲魅力","历史影响"];
+var LEADERS = [
+ {
+  "name": "留里克",
+  "years": "862–879年在位",
+  "period": "基辅罗斯",
+  "title": "诺夫哥罗德王公",
+  "color": "#b7372a",
+  "scores": [
+   82,
+   64,
+   84,
+   76,
+   60,
+   92
+  ],
+  "tags": [
+   "留里克王朝",
+   "罗斯源头",
+   "瓦良格人"
+  ],
+  "deeds": [
+   "862年应邀至诺夫哥罗德统治",
+   "开创留里克王朝，延续七百余年",
+   "奠定罗斯国家雏形"
+  ],
+  "quote": "862年，斯拉夫人「邀请」瓦良格人来统治——俄国史书就是这样开篇的。",
+  "quoteFrom": "《往年纪事》记载",
+  "comment": "俄国历史的起点人物。无论「邀请说」真假如何，他的名字成了统治罗斯七个多世纪的王朝名号。",
+  "strong": "开国立朝，王朝绵延七百年。",
+  "weak": "事迹半属传说，史料极少。"
+ },
+ {
+  "name": "奥列格",
+  "years": "879–912年在位",
+  "period": "基辅罗斯",
+  "title": "基辅大公",
+  "color": "#2e6da4",
+  "scores": [
+   88,
+   72,
+   90,
+   84,
+   66,
+   90
+  ],
+  "tags": [
+   "攻占基辅",
+   "罗斯统一",
+   "远征君士坦丁堡"
+  ],
+  "deeds": [
+   "882年攻占基辅，定都于此",
+   "统一第聂伯河沿岸诸部落",
+   "907年远征君士坦丁堡，迫拜占庭签约"
+  ],
+  "quote": "他把盾牌钉在君士坦丁堡的城门上——相传如此。",
+  "quoteFrom": "传说",
+  "comment": "真正的罗斯国家奠基者：把诺夫哥罗德与基辅连成一条「瓦良格到希腊之路」，基辅罗斯由此成型。",
+  "strong": "南征北战，建都基辅，眼光毒辣。",
+  "weak": "统治靠武力与贡赋，制度尚粗糙。"
+ },
+ {
+  "name": "伊戈尔一世",
+  "years": "912–945年在位",
+  "period": "基辅罗斯",
+  "title": "基辅大公",
+  "color": "#2e7d6b",
+  "scores": [
+   74,
+   66,
+   78,
+   62,
+   58,
+   72
+  ],
+  "tags": [
+   "远征拜占庭",
+   "德列夫利安人",
+   "贡赋之死"
+  ],
+  "deeds": [
+   "两次远征君士坦丁堡",
+   "扩大罗斯版图与贸易",
+   "945年索贡时被德列夫利安人杀死"
+  ],
+  "quote": "他死于贪索贡赋——收过一次，又回头再收。",
+  "quoteFrom": "《往年纪事》记载",
+  "comment": "奥列格的继承人，军事上不弱，却因贪得无厌被属部落杀死，留下遗孀奥尔加收拾残局。",
+  "strong": "维持扩张势头，贸易网络扩大。",
+  "weak": "贪婪冒进，死于自己人的刀下。"
+ },
+ {
+  "name": "奥尔加",
+  "years": "945–964年摄政",
+  "period": "基辅罗斯",
+  "title": "基辅女大公（摄政）",
+  "color": "#7a4fa0",
+  "scores": [
+   90,
+   80,
+   82,
+   92,
+   74,
+   90
+  ],
+  "tags": [
+   "复仇女王",
+   "贡赋改革",
+   "首位基督徒统治者"
+  ],
+  "deeds": [
+   "为夫复仇，血洗德列夫利安人",
+   "改革贡赋制度，设固定征收点",
+   "955年赴君士坦丁堡受洗入教"
+  ],
+  "quote": "她是罗斯第一位基督徒统治者，后被东正教会封为圣徒。",
+  "quoteFrom": "历史定位",
+  "comment": "俄国史上第一位杰出女性统治者。复仇手段酷烈，但贡赋改革是罗斯走向国家治理的关键一步。",
+  "strong": "铁腕与制度建设兼备，远见过人。",
+  "weak": "复仇屠杀酷烈，皈依未获国内响应。"
+ },
+ {
+  "name": "斯维亚托斯拉夫一世",
+  "years": "964–972年在位",
+  "period": "基辅罗斯",
+  "title": "基辅大公",
+  "color": "#c0392b",
+  "scores": [
+   84,
+   58,
+   94,
+   60,
+   70,
+   84
+  ],
+  "tags": [
+   "战士大公",
+   "灭可萨汗国",
+   "巴尔干远征"
+  ],
+  "deeds": [
+   "965年灭可萨汗国",
+   "两度远征保加利亚，兵临拜占庭",
+   "972年归途遭佩切涅格人伏击身亡"
+  ],
+  "quote": "「我要向你们进攻！」——他打仗前先下战书。",
+  "quoteFrom": "《往年纪事》记载（大意）",
+  "comment": "纯粹的战士君主，一生在马背上。版图打到最大，却无心治理，死后罗斯险些崩盘。",
+  "strong": "军事天才，横扫东欧草原。",
+  "weak": "只打不管，国家根基被掏空。"
+ },
+ {
+  "name": "弗拉基米尔一世",
+  "years": "980–1015年在位",
+  "period": "基辅罗斯",
+  "title": "基辅大公 · 圣弗拉基米尔",
+  "color": "#1f7a8c",
+  "scores": [
+   92,
+   78,
+   86,
+   94,
+   76,
+   96
+  ],
+  "tags": [
+   "罗斯受洗",
+   "红太阳",
+   "东正教立国"
+  ],
+  "deeds": [
+   "988年罗斯受洗，定东正教为国教",
+   "统一各部落，建防御长城防游牧民",
+   "兴办学校、铸币、立法"
+  ],
+  "quote": "他为罗斯选择了东正教——这一选，定了一千年的文明走向。",
+  "quoteFrom": "历史定位",
+  "comment": "基辅罗斯的巅峰缔造者之一。受洗不只是宗教选择，更是把罗斯绑进拜占庭文明圈的战略决策。",
+  "strong": "文明抉择的眼光千年难遇。",
+  "weak": "晚年诸子争位，埋下内战祸根。"
+ },
+ {
+  "name": "雅罗斯拉夫一世",
+  "years": "1019–1054年在位",
+  "period": "基辅罗斯",
+  "title": "基辅大公 · 智者",
+  "color": "#a04a6e",
+  "scores": [
+   92,
+   86,
+   84,
+   94,
+   80,
+   94
+  ],
+  "tags": [
+   "智者",
+   "《罗斯法典》",
+   "基辅黄金时代"
+  ],
+  "deeds": [
+   "颁布《罗斯法典》，罗斯首部成文法",
+   "大兴土木：圣索菲亚大教堂、金门",
+   "联姻欧洲王室，女儿嫁遍各国"
+  ],
+  "quote": "他的女儿们嫁给了法兰西、匈牙利、挪威的国王。",
+  "quoteFrom": "历史记载",
+  "comment": "基辅罗斯的黄金时代。立法、建城、联姻外交样样出色，基辅当时是欧洲数得着的大都市。",
+  "strong": "文治巅峰，法典与外交双绝。",
+  "weak": "分封诸子，亲手埋下分裂种子。"
+ },
+ {
+  "name": "弗拉基米尔·莫诺马赫",
+  "years": "1113–1125年在位",
+  "period": "基辅罗斯",
+  "title": "基辅大公",
+  "color": "#5b8c3e",
+  "scores": [
+   88,
+   80,
+   88,
+   86,
+   82,
+   86
+  ],
+  "tags": [
+   "《训诫书》",
+   "抗击波洛韦茨人",
+   "最后的统一"
+  ],
+  "deeds": [
+   "多次大败波洛韦茨人，保境安民",
+   "著《训诫书》教子治国修身",
+   "短暂恢复基辅罗斯的统一与秩序"
+  ],
+  "quote": "「不要懒惰，不要酗酒，不要说谎。」——他在《训诫书》里这样教儿子。",
+  "quoteFrom": "《训诫书》（大意）",
+  "comment": "分裂时代的定海神针。文武双全，《训诫书》是古罗斯文学名篇；他一死，罗斯彻底碎成诸公国。",
+  "strong": "以德服人，乱世中重聚人心。",
+  "weak": "统一靠个人威望，人亡政息。"
+ },
+ {
+  "name": "尤里·多尔戈鲁基",
+  "years": "1149–1157年在位",
+  "period": "基辅罗斯",
+  "title": "基辅大公 · 莫斯科建城者",
+  "color": "#8a6d1a",
+  "scores": [
+   78,
+   68,
+   80,
+   70,
+   60,
+   86
+  ],
+  "tags": [
+   "莫斯科建城",
+   "长臂尤里",
+   "苏兹达尔公"
+  ],
+  "deeds": [
+   "1147年史书首提莫斯科，相传由他建城",
+   "经营东北罗斯，奠定弗拉基米尔-苏兹达尔根基",
+   "两度夺取基辅大公之位"
+  ],
+  "quote": "1147年，他在莫斯科河畔宴请盟友——莫斯科自此登上史册。",
+  "quoteFrom": "《伊帕季耶夫编年史》记载",
+  "comment": "「长臂」指的是他伸手够基辅的野心。生前没坐稳基辅，却无意中种下了莫斯科这棵千年大树。",
+  "strong": "东北经营有方，莫斯科由此发迹。",
+  "weak": "贪恋基辅，南北两头不讨好。"
+ },
+ {
+  "name": "安德烈·博戈柳布斯基",
+  "years": "1157–1174年在位",
+  "period": "基辅罗斯",
+  "title": "弗拉基米尔大公",
+  "color": "#3f5f9e",
+  "scores": [
+   84,
+   74,
+   86,
+   80,
+   62,
+   84
+  ],
+  "tags": [
+   "迁都弗拉基米尔",
+   "攻陷基辅",
+   "集权先驱"
+  ],
+  "deeds": [
+   "定都弗拉基米尔，经营东北",
+   "1169年攻陷并洗劫基辅",
+   "压制贵族，强化大公权力"
+  ],
+  "quote": "他攻下基辅却不去住——权力的中心，从此北移。",
+  "quoteFrom": "历史定位",
+  "comment": "第一个看清基辅已是过去式的人。把权力中心搬到东北，莫斯科的崛起正是沿着这条路。",
+  "strong": "战略转移果断，集权意识超前。",
+  "weak": "专横残暴，1174年被近臣刺杀。"
+ },
+ {
+  "name": "弗谢沃洛德三世",
+  "years": "1176–1212年在位",
+  "period": "基辅罗斯",
+  "title": "弗拉基米尔大公 · 大窝",
+  "color": "#b7372a",
+  "scores": [
+   86,
+   78,
+   84,
+   82,
+   64,
+   82
+  ],
+  "tags": [
+   "大窝",
+   "东北霸主",
+   "子孙遍天下"
+  ],
+  "deeds": [
+   "统治弗拉基米尔三十余年，国力强盛",
+   "压服周边公国，确立东北霸权",
+   "子女众多，后代遍布罗斯诸公国"
+  ],
+  "quote": "他绰号「大窝」，因为儿子实在太多。",
+  "quoteFrom": "历史记载",
+  "comment": "蒙古入侵前东北罗斯最强的统治者。他的子孙后来分别统治莫斯科、特维尔等公国，内斗不休。",
+  "strong": "长治久安，霸权稳固。",
+  "weak": "分封诸子，子孙内斗百年。"
+ },
+ {
+  "name": "亚历山大·涅夫斯基",
+  "years": "1252–1263年在位",
+  "period": "基辅罗斯",
+  "title": "弗拉基米尔大公",
+  "color": "#2e6da4",
+  "scores": [
+   90,
+   70,
+   94,
+   78,
+   72,
+   94
+  ],
+  "tags": [
+   "涅瓦河之战",
+   "冰上之战",
+   "民族英雄"
+  ],
+  "deeds": [
+   "1240年涅瓦河大败瑞典人",
+   "1242年冰湖之战击溃条顿骑士团",
+   "对蒙古汗国采取臣服外交，保全罗斯"
+  ],
+  "quote": "「谁持剑而来，必死于剑下。」",
+  "quoteFrom": "相传名言",
+  "comment": "俄国民族英雄的原型。西抗天主教骑士团、东对蒙古低头——在绝境中保住罗斯的信仰与人口。",
+  "strong": "以弱胜强，外交隐忍，保全文明火种。",
+  "weak": "对蒙古臣服亦镇压反蒙起义，争议至今。"
+ },
+ {
+  "name": "丹尼尔·亚历山德罗维奇",
+  "years": "1276–1303年在位",
+  "period": "莫斯科公国",
+  "title": "莫斯科公",
+  "color": "#2e7d6b",
+  "scores": [
+   80,
+   74,
+   78,
+   78,
+   58,
+   84
+  ],
+  "tags": [
+   "莫斯科公国开创者",
+   "涅夫斯基幼子",
+   "低调扩张"
+  ],
+  "deeds": [
+   "受封莫斯科，开启莫斯科公国",
+   "以联姻与购买和平扩张领地",
+   "临终前出家，葬于丹尼尔修道院"
+  ],
+  "quote": "他是涅夫斯基最小的儿子，分到的是最不起眼的莫斯科。",
+  "quoteFrom": "历史定位",
+  "comment": "莫斯科公国的真正起点。不声不响攒地盘的风格，成了莫斯科历代君主的家传本事。",
+  "strong": "闷声发财，扩张不树敌。",
+  "weak": "地盘小、名气低，全靠后人争气。"
+ },
+ {
+  "name": "伊凡一世",
+  "years": "1325–1340年在位",
+  "period": "莫斯科公国",
+  "title": "莫斯科大公 · 钱袋",
+  "color": "#7a4fa0",
+  "scores": [
+   88,
+   92,
+   76,
+   86,
+   62,
+   90
+  ],
+  "tags": [
+   "钱袋伊凡",
+   "代收贡赋",
+   "迁都莫斯科"
+  ],
+  "deeds": [
+   "取得代金帐汗国征收贡赋之权",
+   "将东正教都主教驻地迁至莫斯科",
+   "以金钱赎买、兼并周边公国土地"
+  ],
+  "quote": "他的绰号是「钱袋」——莫斯科的崛起，一半靠钱。",
+  "quoteFrom": "历史记载",
+  "comment": "把莫斯科做成罗斯的钱袋子与宗教中心。替蒙古人收税听着不光彩，却让莫斯科富得流油。",
+  "strong": "财政外交双绝，借势生财。",
+  "weak": "为蒙古征税，名声在同胞中不好。"
+ },
+ {
+  "name": "德米特里·顿斯科伊",
+  "years": "1359–1389年在位",
+  "period": "莫斯科公国",
+  "title": "莫斯科大公",
+  "color": "#c0392b",
+  "scores": [
+   90,
+   76,
+   92,
+   84,
+   74,
+   92
+  ],
+  "tags": [
+   "库利科沃战役",
+   "顿河英雄",
+   "抗蒙第一人"
+  ],
+  "deeds": [
+   "1380年库利科沃战役大败蒙古军",
+   "联合诸公国共同抗蒙",
+   "扩建莫斯科克里姆林石墙"
+  ],
+  "quote": "1380年库利科沃一战，罗斯人第一次正面打赢蒙古大军。",
+  "quoteFrom": "历史定位",
+  "comment": "民族解放的象征。库利科沃之战虽未终结蒙古统治，却打碎了「蒙古不可战胜」的神话。",
+  "strong": "敢为天下先，凝聚诸公国抗蒙。",
+  "weak": "两年后莫斯科仍被蒙古攻陷焚毁。"
+ },
+ {
+  "name": "瓦西里一世",
+  "years": "1389–1425年在位",
+  "period": "莫斯科公国",
+  "title": "莫斯科大公",
+  "color": "#1f7a8c",
+  "scores": [
+   82,
+   78,
+   80,
+   80,
+   60,
+   78
+  ],
+  "tags": [
+   "稳健扩张",
+   "联姻立陶宛",
+   "传位之争源头"
+  ],
+  "deeds": [
+   "和平兼并下诺夫哥罗德等地",
+   "与立陶宛联姻结盟",
+   "临终改立幼子继位，埋下内战祸根"
+  ],
+  "quote": "他统治三十多年，莫斯科稳稳变大——麻烦留给了儿子。",
+  "quoteFrom": "历史定位",
+  "comment": "稳健的守成扩张者。可惜遗嘱改立幼子，引发下一代长达二十多年的内战。",
+  "strong": "稳扎稳打，版图持续扩大。",
+  "weak": "继承安排失误，祸及子孙。"
+ },
+ {
+  "name": "瓦西里二世",
+  "years": "1425–1462年在位",
+  "period": "莫斯科公国",
+  "title": "莫斯科大公 · 失明者",
+  "color": "#a04a6e",
+  "scores": [
+   80,
+   70,
+   78,
+   76,
+   58,
+   80
+  ],
+  "tags": [
+   "失明者",
+   "内战幸存者",
+   "教会自主"
+  ],
+  "deeds": [
+   "在内战中被刺瞎双眼仍复位",
+   "1448年罗斯教会自主选出都主教",
+   "击败篡位者，保住莫斯科大公之位"
+  ],
+  "quote": "他被刺瞎了眼睛，却仍然坐回了大公的宝座。",
+  "quoteFrom": "历史记载",
+  "comment": "俄国史上最惨烈的内战主角。瞎了眼还把江山夺回来，为儿子伊凡三世的统一扫清了障碍。",
+  "strong": "坚韧惊人，绝境翻盘。",
+  "weak": "内战耗尽国力，蒙古与立陶宛趁火打劫。"
+ },
+ {
+  "name": "伊凡三世",
+  "years": "1462–1505年在位",
+  "period": "莫斯科公国",
+  "title": "莫斯科大公 · 大帝",
+  "color": "#5b8c3e",
+  "scores": [
+   94,
+   86,
+   92,
+   92,
+   72,
+   96
+  ],
+  "tags": [
+   "全罗斯君主",
+   "摆脱蒙古",
+   "双头鹰国徽"
+  ],
+  "deeds": [
+   "1480年摆脱金帐汗国统治，罗斯独立",
+   "兼并诺夫哥罗德、特维尔，统一东北罗斯",
+   "娶拜占庭公主，引入双头鹰徽与宫廷礼仪"
+  ],
+  "quote": "他自称「全罗斯君主」，莫斯科开始自比「第三罗马」。",
+  "quoteFrom": "历史定位",
+  "comment": "俄国国家的真正缔造者：独立、统一、定都莫斯科、确立君主专制雏形，功业直追彼得大帝。",
+  "strong": "统一与独立双完成，立国之君。",
+  "weak": "手段冷酷，吞并诺夫哥罗德血腥镇压。"
+ },
+ {
+  "name": "瓦西里三世",
+  "years": "1505–1533年在位",
+  "period": "莫斯科公国",
+  "title": "莫斯科大公",
+  "color": "#8a6d1a",
+  "scores": [
+   84,
+   78,
+   86,
+   82,
+   60,
+   82
+  ],
+  "tags": [
+   "统一收尾",
+   "兼并普斯科夫",
+   "伊凡雷帝之父"
+  ],
+  "deeds": [
+   "兼并普斯科夫、梁赞，完成统一收尾",
+   "与立陶宛、克里米亚周旋保境",
+   "晚年得子伊凡，即后来的雷帝"
+  ],
+  "quote": "他把父亲未竟的统一大业收了尾。",
+  "quoteFrom": "历史定位",
+  "comment": "承上启下的君主，统一版图基本成型。最大的「政绩」是生了伊凡雷帝——是福是祸，后人自有评说。",
+  "strong": "守成有方，版图完整。",
+  "weak": "离婚再娶触怒教会，留下争议。"
+ },
+ {
+  "name": "伊凡四世",
+  "years": "1533–1584年在位",
+  "period": "沙皇俄国",
+  "title": "沙皇 · 雷帝",
+  "color": "#3f5f9e",
+  "scores": [
+   90,
+   62,
+   88,
+   78,
+   84,
+   95
+  ],
+  "tags": [
+   "雷帝",
+   "特辖制",
+   "征服喀山"
+  ],
+  "deeds": [
+   "1547年加冕为首位沙皇",
+   "征服喀山、阿斯特拉罕汗国，版图大扩",
+   "推行特辖制恐怖统治，屠杀贵族与诺夫哥罗德市民"
+  ],
+  "quote": "他亲手打死自己的儿子，晚年活在恐惧与悔恨里。",
+  "quoteFrom": "历史记载",
+  "comment": "功罪极端的一代暴君：开疆拓土、确立沙皇制是真功；特辖制恐怖、屠城、杀子也是真罪，俄国为此付出了惨重代价。",
+  "strong": "意志与军事扩张力惊人。",
+  "weak": "偏执残暴，恐怖统治摧残国家根基。"
+ },
+ {
+  "name": "费奥多尔一世",
+  "years": "1584–1598年在位",
+  "period": "沙皇俄国",
+  "title": "沙皇",
+  "color": "#b7372a",
+  "scores": [
+   58,
+   64,
+   66,
+   60,
+   52,
+   66
+  ],
+  "tags": [
+   "虔诚的费奥多尔",
+   "戈东诺夫摄政",
+   "王朝绝嗣"
+  ],
+  "deeds": [
+   "在位期间由戈东诺夫实际理政",
+   "设立莫斯科牧首区，教会地位提升",
+   "死后留里克王朝绝嗣，乱世将至"
+  ],
+  "quote": "他以虔诚闻名，政务全靠内兄戈东诺夫。",
+  "quoteFrom": "历史记载",
+  "comment": "留里克王朝最后一位沙皇。本人温和虔诚却无力理政，他的死直接引爆了「混乱时期」。",
+  "strong": "性情温和，教会建设有成。",
+  "weak": "无力掌权，王朝断嗣。"
+ },
+ {
+  "name": "鲍里斯·戈东诺夫",
+  "years": "1598–1605年在位",
+  "period": "沙皇俄国",
+  "title": "沙皇",
+  "color": "#2e6da4",
+  "scores": [
+   82,
+   80,
+   78,
+   84,
+   76,
+   80
+  ],
+  "tags": [
+   "平民沙皇",
+   "大饥荒",
+   "伪德米特里"
+  ],
+  "deeds": [
+   "以摄政之功被推举为沙皇",
+   "推行改革、引进外国人才",
+   "1601–1603年大饥荒，民怨沸腾"
+  ],
+  "quote": "他是俄国史上第一位非王室出身的沙皇。",
+  "quoteFrom": "历史定位",
+  "comment": "能力出众的改革者，却撞上小冰期大饥荒与伪皇子入侵。普希金的戏剧让他以「弑君者」形象流传后世，史实并无定论。",
+  "strong": "治国手腕老练，改革有远见。",
+  "weak": "合法性不足，饥荒中失尽民心。"
+ },
+ {
+  "name": "伪德米特里一世",
+  "years": "1605–1606年在位",
+  "period": "沙皇俄国",
+  "title": "沙皇（冒名者）",
+  "color": "#2e7d6b",
+  "scores": [
+   70,
+   58,
+   74,
+   62,
+   80,
+   70
+  ],
+  "tags": [
+   "冒名皇子",
+   "波兰支持",
+   "十一月皇帝"
+  ],
+  "deeds": [
+   "冒充伊凡雷帝幼子德米特里夺位",
+   "在波兰支持下攻入莫斯科加冕",
+   "在位仅十一个月被推翻杀死"
+  ],
+  "quote": "他究竟是谁，至今仍是俄国史最大谜团之一。",
+  "quoteFrom": "历史定位",
+  "comment": "混乱时期的标志性人物。冒名夺位成功本身说明当时民心思变；尸体被焚、骨灰塞进大炮射向波兰方向。",
+  "strong": "煽动力强，敢赌敢闯。",
+  "weak": "靠外国势力，根基全无。"
+ },
+ {
+  "name": "瓦西里·舒伊斯基",
+  "years": "1606–1610年在位",
+  "period": "沙皇俄国",
+  "title": "沙皇",
+  "color": "#7a4fa0",
+  "scores": [
+   62,
+   56,
+   64,
+   58,
+   54,
+   62
+  ],
+  "tags": [
+   "贵族沙皇",
+   "内外交困",
+   "被废黜"
+  ],
+  "deeds": [
+   "贵族推举登基，立誓限制君权",
+   "内有起义、外有波兰瑞典入侵",
+   "1610年被废黜，死于波兰囚禁"
+  ],
+  "quote": "他是俄国史上唯一一位留里克王朝旁支出身的沙皇。",
+  "quoteFrom": "历史定位",
+  "comment": "混乱时期最无力的沙皇。签了限制君权的誓约却两头不讨好，最终被自家贵族废掉。",
+  "strong": "试图以契约约束君权，想法超前。",
+  "weak": "威望与实力俱缺，局面完全失控。"
+ },
+ {
+  "name": "米哈伊尔一世",
+  "years": "1613–1645年在位",
+  "period": "沙皇俄国",
+  "title": "沙皇 · 罗曼诺夫王朝开创者",
+  "color": "#c0392b",
+  "scores": [
+   82,
+   76,
+   80,
+   80,
+   62,
+   88
+  ],
+  "tags": [
+   "罗曼诺夫王朝",
+   "混乱时期终结",
+   "缙绅会议"
+  ],
+  "deeds": [
+   "1613年被缙绅会议推举为沙皇",
+   "与波兰、瑞典议和，收复失地",
+   "恢复秩序，重建国家机器"
+  ],
+  "quote": "十六岁的他被推上皇位，开创了统治俄国三百年的王朝。",
+  "quoteFrom": "历史定位",
+  "comment": "罗曼诺夫王朝开创者。性格温和，靠父亲菲拉列特与缙绅会议辅政，把俄国从混乱时期拉回正轨。",
+  "strong": "终结乱世，王朝延续三百年。",
+  "weak": "个人魄力有限，多靠辅臣。"
+ },
+ {
+  "name": "阿列克谢一世",
+  "years": "1645–1676年在位",
+  "period": "沙皇俄国",
+  "title": "沙皇",
+  "color": "#1f7a8c",
+  "scores": [
+   86,
+   80,
+   88,
+   86,
+   68,
+   90
+  ],
+  "tags": [
+   "《1649年法典》",
+   "乌克兰合并",
+   "教会分裂"
+  ],
+  "deeds": [
+   "颁布《1649年法典》，农奴制完全确立",
+   "1654年乌克兰哥萨克归附俄国",
+   "尼康教会改革引发旧礼仪派分裂"
+  ],
+  "quote": "他治下俄国版图大扩，农奴制也被钉死在法典里。",
+  "quoteFrom": "历史定位",
+  "comment": "强势的扩张君主：收乌克兰、战波兰瑞典。代价是农奴制法典化与教会大分裂，两道裂痕延续数百年。",
+  "strong": "开疆与立法双强。",
+  "weak": "农奴制锁死社会，教会分裂流血。"
+ },
+ {
+  "name": "费奥多尔三世",
+  "years": "1676–1682年在位",
+  "period": "沙皇俄国",
+  "title": "沙皇",
+  "color": "#a04a6e",
+  "scores": [
+   74,
+   72,
+   74,
+   82,
+   60,
+   72
+  ],
+  "tags": [
+   "改革先声",
+   "废除门第制",
+   "英年早逝"
+  ],
+  "deeds": [
+   "1682年废除门第制（论资排辈）",
+   "推行税务与军事改革",
+   "与奥斯曼、波兰议和保境"
+  ],
+  "quote": "他废除了按出身排官位的门第制，比彼得大帝早了一步。",
+  "quoteFrom": "历史定位",
+  "comment": "被低估的改革者。体弱多病、在位仅六年，却做了废除门第制这样的大事，为弟弟彼得铺了路。",
+  "strong": "改革眼光超前。",
+  "weak": "体弱早逝，改革未能展开。"
+ },
+ {
+  "name": "索菲娅",
+  "years": "1682–1689年摄政",
+  "period": "沙皇俄国",
+  "title": "摄政公主",
+  "color": "#5b8c3e",
+  "scores": [
+   84,
+   74,
+   80,
+   82,
+   82,
+   82
+  ],
+  "tags": [
+   "女摄政",
+   "克里米亚远征",
+   "彼得的姐姐"
+  ],
+  "deeds": [
+   "以摄政身份实际统治俄国七年",
+   "两次远征克里米亚汗国",
+   "与波兰议和，取得基辅等地"
+  ],
+  "quote": "她是俄国史上少有的实际掌权女性，直到弟弟彼得长大。",
+  "quoteFrom": "历史定位",
+  "comment": "才干出众的摄政者，治国不输历代沙皇。可惜对手是彼得大帝，1689年政变后被囚修道院终老。",
+  "strong": "理政有方，外交有成。",
+  "weak": "与彼得争权失败，终身幽禁。"
+ },
+ {
+  "name": "彼得一世",
+  "years": "1682–1725年在位",
+  "period": "俄罗斯帝国",
+  "title": "皇帝 · 彼得大帝",
+  "color": "#8a6d1a",
+  "scores": [
+   96,
+   88,
+   95,
+   96,
+   86,
+   98
+  ],
+  "tags": [
+   "彼得大帝",
+   "圣彼得堡",
+   "北方大战"
+  ],
+  "deeds": [
+   "1703年建圣彼得堡，迁都波罗的海",
+   "北方大战击败瑞典，夺得波罗的海出海口",
+   "全面西化改革：军队、行政、教育、历法"
+  ],
+  "quote": "「我要为俄国打开一扇通向欧洲的窗户。」",
+  "quoteFrom": "相传名言（大意）",
+  "comment": "俄国现代化之父。把一个内陆农奴制国家硬生生拽进欧洲列强行列，手段酷烈、代价巨大，影响却无人能及。",
+  "strong": "雄才大略，改造国家的意志无与伦比。",
+  "weak": "改革靠强迫与人命堆，农奴负担更重。"
+ },
+ {
+  "name": "叶卡捷琳娜一世",
+  "years": "1725–1727年在位",
+  "period": "俄罗斯帝国",
+  "title": "女皇",
+  "color": "#3f5f9e",
+  "scores": [
+   70,
+   68,
+   66,
+   64,
+   66,
+   70
+  ],
+  "tags": [
+   "彼得遗孀",
+   "最高枢密院",
+   "平民出身的女皇"
+  ],
+  "deeds": [
+   "以彼得遗孀身份继位",
+   "设立最高枢密院辅政",
+   "维持彼得改革路线不坠"
+  ],
+  "quote": "她出身农家，是俄国史上出身最低的君主之一。",
+  "quoteFrom": "历史定位",
+  "comment": "彼得大帝的妻子，从洗衣妇到女皇。在位仅两年，主要作用是平稳过渡，实权在缅什科夫手中。",
+  "strong": "过渡平稳，未出大乱。",
+  "weak": "实权旁落，朝政被权臣把持。"
+ },
+ {
+  "name": "彼得二世",
+  "years": "1727–1730年在位",
+  "period": "俄罗斯帝国",
+  "title": "皇帝",
+  "color": "#b7372a",
+  "scores": [
+   56,
+   58,
+   56,
+   52,
+   54,
+   56
+  ],
+  "tags": [
+   "少年皇帝",
+   "迁都莫斯科",
+   "天花早逝"
+  ],
+  "deeds": [
+   "十二岁继位，迁都回莫斯科",
+   "权臣多尔戈鲁基家族专权",
+   "十四岁死于天花，男系绝嗣"
+  ],
+  "quote": "他十四岁就病逝，罗曼诺夫家族男系就此断绝。",
+  "quoteFrom": "历史记载",
+  "comment": "少年傀儡皇帝。他的早死让皇位继承陷入长期混乱，开启了宫廷政变频发的时代。",
+  "strong": "无甚过恶，只是年少。",
+  "weak": "完全被权臣操纵，改革倒退。"
+ },
+ {
+  "name": "安娜·伊万诺夫娜",
+  "years": "1730–1740年在位",
+  "period": "俄罗斯帝国",
+  "title": "女皇",
+  "color": "#2e6da4",
+  "scores": [
+   72,
+   70,
+   78,
+   66,
+   60,
+   72
+  ],
+  "tags": [
+   "比伦专权",
+   "对土战争",
+   "贵族特权"
+  ],
+  "deeds": [
+   "击败奥斯曼，夺得亚速等地",
+   "给予贵族更多特权以换支持",
+   "宠臣比伦专权，秘密警察横行"
+  ],
+  "quote": "她在位十年，俄国人记住的主要是宠臣比伦的恐怖。",
+  "quoteFrom": "历史定位",
+  "comment": "靠贵族拥立上台，还以特权与纵容。军事上对土有功，内政却是宠臣政治与告密之风盛行。",
+  "strong": "对土战争有收获。",
+  "weak": "宠臣专权，朝政腐败。"
+ },
+ {
+  "name": "伊丽莎白·彼得罗夫娜",
+  "years": "1741–1762年在位",
+  "period": "俄罗斯帝国",
+  "title": "女皇",
+  "color": "#2e7d6b",
+  "scores": [
+   84,
+   80,
+   86,
+   80,
+   84,
+   86
+  ],
+  "tags": [
+   "彼得之女",
+   "七年战争",
+   "莫斯科大学"
+  ],
+  "deeds": [
+   "政变夺位，恢复彼得路线",
+   "七年战争中俄军攻入柏林",
+   "创办莫斯科大学与艺术学院"
+  ],
+  "quote": "她治下俄军一度占领柏林——普鲁士差点亡国。",
+  "quoteFrom": "历史定位",
+  "comment": "彼得大帝之女，魅力与手腕兼备。废除死刑、兴办教育、打赢七年战争前期，俄国国势蒸蒸日上。",
+  "strong": "文治武功均衡，宫廷文化繁荣。",
+  "weak": "生活奢靡，财政吃紧。"
+ },
+ {
+  "name": "彼得三世",
+  "years": "1762年在位",
+  "period": "俄罗斯帝国",
+  "title": "皇帝",
+  "color": "#7a4fa0",
+  "scores": [
+   60,
+   62,
+   58,
+   70,
+   52,
+   62
+  ],
+  "tags": [
+   "186天皇帝",
+   "崇拜普鲁士",
+   "被妻推翻"
+  ],
+  "deeds": [
+   "在位186天即被妻子叶卡捷琳娜推翻",
+   "与普鲁士停战结盟，归还占领地",
+   "颁布解放贵族兵役等改革法令"
+  ],
+  "quote": "他崇拜腓特烈大帝到把打下的土地全还了回去。",
+  "quoteFrom": "历史记载",
+  "comment": "在位半年的倒霉皇帝。改革法令其实不差，却因亲普鲁士得罪军方与贵族，被妻子政变推翻后死于囚禁。",
+  "strong": "部分改革有进步意义。",
+  "weak": "政治嗅觉全无，自掘坟墓。"
+ },
+ {
+  "name": "叶卡捷琳娜二世",
+  "years": "1762–1796年在位",
+  "period": "俄罗斯帝国",
+  "title": "女皇 · 叶卡捷琳娜大帝",
+  "color": "#c0392b",
+  "scores": [
+   94,
+   90,
+   94,
+   90,
+   90,
+   96
+  ],
+  "tags": [
+   "叶卡捷琳娜大帝",
+   "瓜分波兰",
+   "开明专制"
+  ],
+  "deeds": [
+   "三次瓜分波兰，夺得黑海北岸与克里米亚",
+   "推行开明专制：立法委员会、教育改革",
+   "与伏尔泰通信，引进启蒙思想"
+  ],
+  "quote": "「我愿意做俄国人的母亲。」",
+  "quoteFrom": "相传名言（大意）",
+  "comment": "德国公主出身的俄国大帝。版图扩张、文化繁荣、与启蒙思想家谈笑风生——代价是农奴制空前强化，普加乔夫起义血流成河。",
+  "strong": "外交扩张与文化治理双巅峰。",
+  "weak": "农奴制登峰造极，底层苦难深重。"
+ },
+ {
+  "name": "保罗一世",
+  "years": "1796–1801年在位",
+  "period": "俄罗斯帝国",
+  "title": "皇帝",
+  "color": "#1f7a8c",
+  "scores": [
+   72,
+   68,
+   80,
+   74,
+   62,
+   72
+  ],
+  "tags": [
+   "骑士皇帝",
+   "苏沃洛夫远征",
+   "被刺身亡"
+  ],
+  "deeds": [
+   "派苏沃洛夫远征意大利，威震欧洲",
+   "整顿军纪、限制贵族特权",
+   "1801年被近臣政变刺杀"
+  ],
+  "quote": "他想做中世纪骑士式的皇帝，却死于自家宫廷政变。",
+  "quoteFrom": "历史定位",
+  "comment": "性格偏执却并非昏君：反腐、整军、护农奴都有动作。可惜朝令夕改、树敌太多，四年半就被勒死在寝宫。",
+  "strong": "有整顿朝纲的意愿与行动。",
+  "weak": "偏执多疑，众叛亲离。"
+ },
+ {
+  "name": "亚历山大一世",
+  "years": "1801–1825年在位",
+  "period": "俄罗斯帝国",
+  "title": "皇帝",
+  "color": "#a04a6e",
+  "scores": [
+   88,
+   80,
+   92,
+   82,
+   84,
+   94
+  ],
+  "tags": [
+   "打败拿破仑",
+   "神圣同盟",
+   "1812年卫国战争"
+  ],
+  "deeds": [
+   "1812年击退拿破仑入侵，俄军打进巴黎",
+   "组建神圣同盟，主导欧洲秩序",
+   "早期推行自由主义改革"
+  ],
+  "quote": "「拿破仑以为我会求和——他错了。」",
+  "quoteFrom": "相传名言（大意）",
+  "comment": "打败拿破仑的沙皇，俄国声望达至巅峰。早年开明、晚年保守神秘，死因与「假死出家」传说至今成谜。",
+  "strong": "欧洲霸主地位的缔造者。",
+  "weak": "晚年转向反动，改革半途而废。"
+ },
+ {
+  "name": "尼古拉一世",
+  "years": "1825–1855年在位",
+  "period": "俄罗斯帝国",
+  "title": "皇帝",
+  "color": "#5b8c3e",
+  "scores": [
+   84,
+   72,
+   84,
+   70,
+   76,
+   84
+  ],
+  "tags": [
+   "欧洲宪兵",
+   "十二月党人",
+   "克里米亚战争"
+  ],
+  "deeds": [
+   "镇压十二月党人起义，强化警察统治",
+   "镇压欧洲革命，自封「欧洲宪兵」",
+   "克里米亚战争惨败，暴露落后"
+  ],
+  "quote": "他把俄国变成一座兵营，克里米亚一战原形毕露。",
+  "quoteFrom": "历史定位",
+  "comment": "铁腕维护专制的典型。秩序井然却扼杀一切变革，克里米亚战争的失败证明农奴制帝国已跟不上时代。",
+  "strong": "统治力强，国家机器高效运转。",
+  "weak": "拒绝改革，落后挨打。"
+ },
+ {
+  "name": "亚历山大二世",
+  "years": "1855–1881年在位",
+  "period": "俄罗斯帝国",
+  "title": "皇帝 · 解放者",
+  "color": "#8a6d1a",
+  "scores": [
+   90,
+   84,
+   86,
+   95,
+   80,
+   94
+  ],
+  "tags": [
+   "解放者",
+   "农奴制改革",
+   "被刺身亡"
+  ],
+  "deeds": [
+   "1861年废除农奴制，解放两千多万农奴",
+   "司法、地方自治、军事全面改革",
+   "俄土战争获胜，收复黑海权益"
+  ],
+  "quote": "他解放了农奴，却死于革命者的炸弹。",
+  "quoteFrom": "历史定位",
+  "comment": "俄国最伟大的改革君主。废农奴、改司法、设地方自治，几乎把俄国推上现代化轨道——1881年被民意党人炸死，改革随之停滞。",
+  "strong": "改革魄力冠绝罗曼诺夫王朝。",
+  "weak": "改革不彻底，土地问题悬而未决。"
+ },
+ {
+  "name": "亚历山大三世",
+  "years": "1881–1894年在位",
+  "period": "俄罗斯帝国",
+  "title": "皇帝",
+  "color": "#3f5f9e",
+  "scores": [
+   84,
+   86,
+   84,
+   72,
+   72,
+   84
+  ],
+  "tags": [
+   "反改革",
+   "工业化起步",
+   "和平沙皇"
+  ],
+  "deeds": [
+   "推行反改革，强化专制与俄化政策",
+   "维特主持下工业化与西伯利亚大铁路起步",
+   "在位期间未打大仗，休养生息"
+  ],
+  "quote": "他治下没有战争，俄国闷头修铁路、办工厂。",
+  "quoteFrom": "历史定位",
+  "comment": "保守的守成者。政治上开倒车，经济上却放手让维特搞工业化，为俄国资本主义打下基础。",
+  "strong": "财政与工业建设扎实。",
+  "weak": "民族压迫与政治反动加剧矛盾。"
+ },
+ {
+  "name": "尼古拉二世",
+  "years": "1894–1917年在位",
+  "period": "俄罗斯帝国",
+  "title": "末代沙皇",
+  "color": "#b7372a",
+  "scores": [
+   62,
+   66,
+   60,
+   56,
+   66,
+   80
+  ],
+  "tags": [
+   "末代沙皇",
+   "日俄战争",
+   "二月革命"
+  ],
+  "deeds": [
+   "日俄战争惨败，引发1905年革命",
+   "一战中亲自统帅，军队接连溃败",
+   "1917年二月革命中被迫退位，次年全家被杀"
+  ],
+  "quote": "他退位时，王朝三百零四年；一年后，全家死于叶卡捷琳堡的地下室。",
+  "quoteFrom": "历史记载",
+  "comment": "罗曼诺夫王朝的末代沙皇。性情温和却优柔寡断，拒绝改革、宠信拉斯普京，最终把帝国带进革命的深渊。",
+  "strong": "个人品行不坏，工业化延续。",
+  "weak": "无力应对时代危机，亡国之君。"
+ },
+ {
+  "name": "克伦斯基",
+  "years": "1917年在位",
+  "period": "革命与苏联",
+  "title": "临时政府总理",
+  "color": "#2e6da4",
+  "scores": [
+   66,
+   54,
+   58,
+   64,
+   86,
+   72
+  ],
+  "tags": [
+   "二月革命",
+   "临时政府",
+   "十月革命"
+  ],
+  "deeds": [
+   "二月革命后出任临时政府总理",
+   "坚持继续一战，失尽民心",
+   "十月革命中被布尔什维克推翻流亡"
+  ],
+  "quote": "他是出色的演说家，却在1917年说服不了任何人。",
+  "quoteFrom": "历史定位",
+  "comment": "二月革命与十月革命之间的过渡人物。口才一流、决断全无，既不结束战争也不解决土地问题，八个月就被列宁取代。",
+  "strong": "演讲煽动力强，民主理想真诚。",
+  "weak": "优柔寡断，错失一切时机。"
+ },
+ {
+  "name": "列宁",
+  "years": "1917–1924年在位",
+  "period": "革命与苏联",
+  "title": "苏俄/苏联领导人",
+  "color": "#2e7d6b",
+  "scores": [
+   94,
+   72,
+   88,
+   90,
+   92,
+   98
+  ],
+  "tags": [
+   "十月革命",
+   "苏联缔造者",
+   "新经济政策"
+  ],
+  "deeds": [
+   "领导十月革命，建立苏维埃政权",
+   "赢得内战，1922年成立苏联",
+   "推行新经济政策，恢复市场与小农经济"
+  ],
+  "quote": "「学习，学习，再学习。」",
+  "quoteFrom": "名言",
+  "comment": "二十世纪影响最深远的革命家之一。缔造苏联、改变世界格局；同时开创一党专政与红色恐怖，镇压异见毫不手软，功罪都极大。",
+  "strong": "理论、组织与决断力俱为顶级。",
+  "weak": "专政与恐怖的开创者，异见无容身之地。"
+ },
+ {
+  "name": "斯大林",
+  "years": "1924–1953年在位",
+  "period": "革命与苏联",
+  "title": "苏联领导人",
+  "color": "#7a4fa0",
+  "scores": [
+   92,
+   78,
+   94,
+   84,
+   74,
+   98
+  ],
+  "tags": [
+   "工业化",
+   "卫国战争",
+   "大清洗"
+  ],
+  "deeds": [
+   "推行工业化与农业集体化，苏联成工业强国",
+   "领导卫国战争击败纳粹德国",
+   "大清洗与古拉格，数百万人死于镇压与饥荒"
+  ],
+  "quote": "他把苏联带成超级大国，代价是数以百万计的人命。",
+  "quoteFrom": "历史定位",
+  "comment": "功罪必须分开写：工业化与打赢卫国战争是事实；大清洗、古拉格、乌克兰大饥荒等造成数百万人死亡也是事实。评级评的是能力与影响规模，不是对其罪行的任何美化。",
+  "strong": "意志、组织与战略眼光极强。",
+  "weak": "暴政与恐怖统治，罪行深重。"
+ },
+ {
+  "name": "马林科夫",
+  "years": "1953年在位",
+  "period": "革命与苏联",
+  "title": "苏联领导人（部长会议主席）",
+  "color": "#c0392b",
+  "scores": [
+   68,
+   72,
+   64,
+   70,
+   56,
+   62
+  ],
+  "tags": [
+   "斯大林之后",
+   "短暂掌权",
+   "被赫鲁晓夫取代"
+  ],
+  "deeds": [
+   "斯大林死后短暂成为最高领导人",
+   "提出缓和国际紧张、重视消费品",
+   "党内斗争中败给赫鲁晓夫，逐步被边缘化"
+  ],
+  "quote": "他站在权力顶峰的时间，只有几个月。",
+  "quoteFrom": "历史定位",
+  "comment": "斯大林的接班人选之一，政策其实不差，却在权斗中输给赫鲁晓夫，最终被开除党籍、流放哈萨克斯坦。",
+  "strong": "经济思路务实，重视民生。",
+  "weak": "权斗手腕不及对手，昙花一现。"
+ },
+ {
+  "name": "赫鲁晓夫",
+  "years": "1953–1964年在位",
+  "period": "革命与苏联",
+  "title": "苏联领导人",
+  "color": "#1f7a8c",
+  "scores": [
+   84,
+   78,
+   82,
+   88,
+   86,
+   90
+  ],
+  "tags": [
+   "秘密报告",
+   "去斯大林化",
+   "古巴导弹危机"
+  ],
+  "deeds": [
+   "1956年秘密报告批判斯大林，平反大批冤案",
+   "推动太空竞赛，加加林首飞太空",
+   "古巴导弹危机中与美国对峙后撤退"
+  ],
+  "quote": "他用鞋子敲桌子，也亲手敲碎了斯大林的神话。",
+  "quoteFrom": "历史记载",
+  "comment": "苏联的「解冻」推手。去斯大林化、太空成就、改善民生都是真功；莽撞外交与农业瞎指挥也让他最终被自己人赶下台。",
+  "strong": "敢于纠错，改革有魄力。",
+  "weak": "行事莽撞，决策朝令夕改。"
+ },
+ {
+  "name": "柯西金",
+  "years": "1964–1980年在位",
+  "period": "革命与苏联",
+  "title": "苏联部长会议主席",
+  "color": "#a04a6e",
+  "scores": [
+   80,
+   86,
+   76,
+   82,
+   60,
+   78
+  ],
+  "tags": [
+   "经济改革",
+   "新经济体制",
+   "勃列日涅夫搭档"
+  ],
+  "deeds": [
+   "推行「新经济体制」改革，企业扩权",
+   "主持苏联经济十六年，民生改善",
+   "与勃列日涅夫搭档，偏重务实治理"
+  ],
+  "quote": "他是苏联少有的懂经济的最高层领导人。",
+  "quoteFrom": "历史定位",
+  "comment": "苏联的「总管家」。经济改革一度见效，可惜被体制与勃列日涅夫的保守派磨掉，苏联错过最后的改革窗口。",
+  "strong": "经济治理专业务实。",
+  "weak": "改革被体制吞没，无力回天。"
+ },
+ {
+  "name": "勃列日涅夫",
+  "years": "1964–1982年在位",
+  "period": "革命与苏联",
+  "title": "苏联领导人",
+  "color": "#5b8c3e",
+  "scores": [
+   78,
+   70,
+   86,
+   62,
+   58,
+   88
+  ],
+  "tags": [
+   "停滞年代",
+   "军备竞赛",
+   "入侵阿富汗"
+  ],
+  "deeds": [
+   "苏联军力达至巅峰，与美国平起平坐",
+   "1979年入侵阿富汗，陷入泥潭",
+   "晚年停滞腐败，干部终身制僵化"
+  ],
+  "quote": "他治下的苏联看似最强，实则开始从内部腐烂。",
+  "quoteFrom": "历史定位",
+  "comment": "「停滞年代」的代名词。前期国力鼎盛、生活稳定；后期拒绝改革、入侵阿富汗、腐败蔓延，为苏联解体埋下伏笔。",
+  "strong": "维持大国地位，政局长期稳定。",
+  "weak": "拒绝改革，停滞与腐败积重难返。"
+ },
+ {
+  "name": "安德罗波夫",
+  "years": "1982–1984年在位",
+  "period": "革命与苏联",
+  "title": "苏联领导人",
+  "color": "#8a6d1a",
+  "scores": [
+   82,
+   74,
+   80,
+   84,
+   64,
+   78
+  ],
+  "tags": [
+   "克格勃主席",
+   "反腐整顿",
+   "改革先声"
+  ],
+  "deeds": [
+   "以克格勃主席身份接班，铁腕反腐",
+   "整顿纪律，打击贪腐与怠工",
+   "提拔戈尔巴乔夫等改革派"
+  ],
+  "quote": "他只干了十五个月，却让所有人知道：老办法不行了。",
+  "quoteFrom": "历史定位",
+  "comment": "短命的整顿者。反腐与纪律整顿雷厉风行，可惜体弱早逝；他提拔的戈尔巴乔夫后来亲手终结了苏联。",
+  "strong": "看问题准，下手狠。",
+  "weak": "任期太短，整顿未及深入。"
+ },
+ {
+  "name": "契尔年科",
+  "years": "1984–1985年在位",
+  "period": "革命与苏联",
+  "title": "苏联领导人",
+  "color": "#3f5f9e",
+  "scores": [
+   58,
+   56,
+   58,
+   52,
+   48,
+   56
+  ],
+  "tags": [
+   "老人政治",
+   "过渡人物",
+   "病重接班"
+  ],
+  "deeds": [
+   "73岁带病接班，在位仅十三个月",
+   "基本维持勃列日涅夫路线",
+   "其死终结了苏联「老人政治」循环"
+  ],
+  "quote": "他接班时已病入膏肓，苏联的衰老肉眼可见。",
+  "quoteFrom": "历史定位",
+  "comment": "苏联体制僵化的象征。三年内三位最高领导人相继病逝，契尔年科是最后一个「老人政治」产物。",
+  "strong": "无大过，平稳过渡。",
+  "weak": "无力改革，体制病入膏肓。"
+ },
+ {
+  "name": "戈尔巴乔夫",
+  "years": "1985–1991年在位",
+  "period": "革命与苏联",
+  "title": "苏联领导人",
+  "color": "#b7372a",
+  "scores": [
+   80,
+   60,
+   84,
+   90,
+   84,
+   95
+  ],
+  "tags": [
+   "改革与新思维",
+   "公开性",
+   "苏联解体"
+  ],
+  "deeds": [
+   "推行改革与公开性，结束冷战对抗",
+   "与美国签署裁军条约，撤军阿富汗",
+   "改革失控，1991年苏联解体"
+  ],
+  "quote": "他想改革苏联，结果亲手送走了苏联。",
+  "quoteFrom": "历史定位",
+  "comment": "二十世纪最具争议的领导人之一。结束冷战、给社会自由是真功；经济改革失败、国家解体、民众生活崩塌也是真过。诺贝尔和平奖与国内骂名并存。",
+  "strong": "结束冷战的勇气与远见。",
+  "weak": "改革无章法，国家在其手中解体。"
+ },
+ {
+  "name": "叶利钦",
+  "years": "1991–1999年在位",
+  "period": "俄罗斯联邦",
+  "title": "俄罗斯联邦总统",
+  "color": "#2e6da4",
+  "scores": [
+   80,
+   56,
+   72,
+   78,
+   88,
+   90
+  ],
+  "tags": [
+   "俄罗斯联邦首任总统",
+   "休克疗法",
+   "炮打白宫"
+  ],
+  "deeds": [
+   "领导俄罗斯脱离苏联独立",
+   "推行休克疗法，经济崩溃、寡头崛起",
+   "1993年炮打议会大厦，确立总统制"
+  ],
+  "quote": "他站在坦克上演讲，也曾在醉酒中指挥乐队。",
+  "quoteFrom": "历史记载",
+  "comment": "俄罗斯联邦的缔造者。带来民主选举与市场经济，也带来经济崩塌、寡头政治与车臣战争。1999年主动辞职，指定普京接班。",
+  "strong": "关键时刻敢担当，民主转型奠基。",
+  "weak": "经济治理灾难性，酗酒误事。"
+ },
+ {
+  "name": "盖达尔",
+  "years": "1992年在位",
+  "period": "俄罗斯联邦",
+  "title": "代总理 · 休克疗法设计者",
+  "color": "#2e7d6b",
+  "scores": [
+   72,
+   62,
+   52,
+   84,
+   70,
+   76
+  ],
+  "tags": [
+   "休克疗法",
+   "价格放开",
+   "年轻改革派"
+  ],
+  "deeds": [
+   "主持价格放开与私有化改革",
+   "数月内把计划经济推向市场",
+   "改革引发恶性通胀，被迫下台"
+  ],
+  "quote": "他三十多岁就主持了一个大国的经济转轨。",
+  "quoteFrom": "历史定位",
+  "comment": "休克疗法的设计者。理论果断、执行仓促，价格放开让货架有了商品，也让百姓存款一夜蒸发，至今争议极大。",
+  "strong": "改革决断力强，理论功底深。",
+  "weak": "脱离国情，民生代价惨重。"
+ },
+ {
+  "name": "切尔诺梅尔金",
+  "years": "1992–1998年在位",
+  "period": "俄罗斯联邦",
+  "title": "俄罗斯总理",
+  "color": "#7a4fa0",
+  "scores": [
+   76,
+   70,
+   66,
+   68,
+   62,
+   70
+  ],
+  "tags": [
+   "天然气总理",
+   "稳定局面",
+   "名言制造机"
+  ],
+  "deeds": [
+   "主持政府六年，稳住转轨局面",
+   "推动天然气工业股份化",
+   "以口误名言著称：「我们本想更好，结果照旧」"
+  ],
+  "quote": "「我们本想更好，结果和往常一样。」——他的名言成了俄语谚语。",
+  "quoteFrom": "名言",
+  "comment": "务实派总理。在叶利钦多病、政局动荡的年代稳住政府，经济虽未复苏，至少没让国家散架。",
+  "strong": "稳重务实，善于平衡各方。",
+  "weak": "改革推进迟缓，寡头坐大。"
+ },
+ {
+  "name": "普里马科夫",
+  "years": "1998–1999年在位",
+  "period": "俄罗斯联邦",
+  "title": "俄罗斯总理",
+  "color": "#c0392b",
+  "scores": [
+   82,
+   76,
+   84,
+   76,
+   72,
+   78
+  ],
+  "tags": [
+   "外交家总理",
+   "卢布危机后",
+   "普京前任"
+  ],
+  "deeds": [
+   "1998年金融危机后出任总理，稳住经济",
+   "外交强硬，反对北约轰炸南联盟",
+   "因声望过高被叶利钦撤换"
+  ],
+  "quote": "他是叶利钦时代最受尊敬的总理，也因此被撤了职。",
+  "quoteFrom": "历史定位",
+  "comment": "学者型外交家。临危受命稳住危机后的俄罗斯，声望直逼总统——这正是他被撤换的原因。",
+  "strong": "外交与经济双料行家，威望高。",
+  "weak": "功高震主，任期短暂。"
+ },
+ {
+  "name": "普京",
+  "years": "2000–2008、2012年至今在位",
+  "period": "俄罗斯联邦",
+  "title": "俄罗斯联邦总统",
+  "color": "#1f7a8c",
+  "scores": [
+   88,
+   72,
+   78,
+   70,
+   84,
+   94
+  ],
+  "tags": [
+   "现任总统",
+   "强力政府",
+   "乌克兰战争"
+  ],
+  "deeds": [
+   "整顿寡头与地方分离势力，恢复中央权威",
+   "2000年代借油价上涨实现经济复苏",
+   "2022年发动对乌克兰全面入侵，遭国际制裁与通缉"
+  ],
+  "quote": "他把俄罗斯从1990年代的混乱中拉出，也把国家带进与西方的全面对抗。",
+  "quoteFrom": "历史定位",
+  "comment": "现任总统，执政逾二十年。恢复秩序与国力是事实；权力高度集中、2022年入侵乌克兰造成大量伤亡与国际孤立也是事实。历史评价仍在书写中。",
+  "strong": "统治力与意志力极强，善于抓机会。",
+  "weak": "对外扩张引发战争与制裁，国内自由收缩。"
+ },
+ {
+  "name": "梅德韦杰夫",
+  "years": "2008–2012年在位",
+  "period": "俄罗斯联邦",
+  "title": "俄罗斯联邦总统",
+  "color": "#a04a6e",
+  "scores": [
+   74,
+   72,
+   74,
+   76,
+   74,
+   74
+  ],
+  "tags": [
+   "现代化口号",
+   "俄格战争",
+   "与普京轮换"
+  ],
+  "deeds": [
+   "与普京「王车易位」出任总统",
+   "2008年俄格战争，承认南奥塞梯独立",
+   "提出现代化与反腐口号，成效有限"
+  ],
+  "quote": "他当了四年总统，世人却总觉得真正掌权的是普京。",
+  "quoteFrom": "历史定位",
+  "comment": "过渡型总统。形象开明、爱用社交媒体，现代化口号响亮却落地有限；任满后与普京换位，任总理多年。",
+  "strong": "形象现代，重视科技与法制话语。",
+  "weak": "实权有限，改革虎头蛇尾。"
+ },
+ {
+  "name": "米舒斯京",
+  "years": "2020年至今在位",
+  "period": "俄罗斯联邦",
+  "title": "俄罗斯总理",
+  "color": "#5b8c3e",
+  "scores": [
+   78,
+   82,
+   62,
+   80,
+   64,
+   70
+  ],
+  "tags": [
+   "现任总理",
+   "税务专家",
+   "数字化政府"
+  ],
+  "deeds": [
+   "税务局长出身，2020年出任总理",
+   "推动政府数字化与税收征管现代化",
+   "制裁背景下主持经济韧性政策"
+  ],
+  "quote": "他是技术官僚的代表：低调、高效、懂数据。",
+  "quoteFrom": "历史定位",
+  "comment": "现任总理。疫情与制裁双重压力下维持经济运转，数字化治理是其招牌；政治上低调，专注经济行政。",
+  "strong": "行政与数字化能力突出。",
+  "weak": "政治影响力有限，大政方针不由他定。"
+ }
+];
+
+var state = { main:"彼得一世", compareOn:false, compare:"叶卡捷琳娜二世", period:"全部", dim:0, query:"" };
+function byName(n){ for(var i=0;i<LEADERS.length;i++) if(LEADERS[i].name===n) return LEADERS[i]; }
+function avg(p){ var s=0; p.scores.forEach(function(v){s+=v}); return Math.round(s/p.scores.length); }
+
+/* ---------- grades: E < D < C < B < A < S < SS < SSS < EX ---------- */
+var GRADES = ["E","D","C","B","A","S","SS","SSS","EX"];
+var GRADE_MIN = [0,65,70,75,80,85,90,94,97];
+var GRADE_COLORS = {E:"#8a9296",D:"#7d8a6a",C:"#5b8c3e",B:"#3f7f9e",A:"#2e6da4",S:"#7a4fa0",SS:"#a04a6e",SSS:"#c0392b",EX:"#d63a2f"};
+function gradeIdx(score){ var i=0; for(var k=0;k<GRADES.length;k++){ if(score>=GRADE_MIN[k]) i=k; } return i; }
+function gradeOf(score){ return GRADES[gradeIdx(score)]; }
+function tierVal(score){ return (gradeIdx(score)+1)/GRADES.length*100; }
+function gradeSpan(score){ var g=gradeOf(score); return '<span style="color:'+GRADE_COLORS[g]+'">'+g+'</span>'; }
+(function renderGradeScale(){
+  var html='<span class="gs-label">评级</span>';
+  GRADES.forEach(function(g,i){
+    if(i>0) html+='<span class="gs-arrow">→</span>';
+    html+='<span class="gs'+(g==="EX"?" gs-top":"")+'" style="'+(g==="EX"?"":"color:"+GRADE_COLORS[g])+'">'+g+'</span>';
+  });
+  html+='<span class="gs-label">越往后越厉害</span>';
+  document.getElementById("gradeScale").innerHTML=html;
+})();
+
+/* ---------- leader selector ---------- */
+var leadersEl = document.getElementById("leaders");
+function matchQuery(p){
+  var q = state.query.trim();
+  if(!q) return true;
+  var hay = [p.name, p.title, p.period, p.years, p.deeds.join(" "), p.quote, p.tags.join(" ")].join(" ");
+  return hay.indexOf(q) !== -1;
+}
+function renderLeaders(){
+  leadersEl.innerHTML = "";
+  var list = LEADERS.filter(function(p){ return (state.period==="全部" || p.period===state.period) && matchQuery(p); });
+  document.getElementById("searchCount").textContent =
+    state.query.trim() ? "找到 "+list.length+" 位" : "共 "+LEADERS.length+" 位";
+  if(!list.length){
+    leadersEl.innerHTML = '<div class="no-result"><b>没找到这位领导人</b><br>换个姓名或成就试试，比如「彼得大帝」「农奴制」「普京」「雷帝」；也可以先把时期切回「全部」。</div>';
+    return;
+  }
+  list.forEach(function(p){
+    var b=document.createElement("button");
+    b.className="leader-btn"+(p.name===state.main?" active":"")+(state.compareOn&&p.name===state.compare?" compare-active":"");
+    b.style.color = (p.name===state.main||(state.compareOn&&p.name===state.compare)) ? p.color : "";
+    b.setAttribute("aria-pressed", p.name===state.main ? "true":"false");
+    b.innerHTML='<span class="dot" style="background:'+p.color+'"></span><b>'+p.name+'</b><span>'+p.period+' · '+p.title+'</span>';
+    b.onclick=function(){ state.main=p.name; if(state.compare===p.name) state.compare = p.name==="叶卡捷琳娜二世"?"彼得一世":"叶卡捷琳娜二世"; syncCompareSelect(); renderAll(); };
+    leadersEl.appendChild(b);
+  });
+}
+document.querySelectorAll("[data-period]").forEach(function(chip){
+  chip.onclick=function(){
+    state.period=chip.getAttribute("data-period");
+    document.querySelectorAll("[data-period]").forEach(function(c){c.setAttribute("aria-pressed", c===chip?"true":"false")});
+    renderLeaders();
+  };
+});
+var searchInput=document.getElementById("searchInput"), searchClear=document.getElementById("searchClear");
+searchInput.addEventListener("input",function(){
+  state.query=searchInput.value;
+  searchClear.hidden=!searchInput.value;
+  renderLeaders();
+});
+searchClear.onclick=function(){
+  searchInput.value=""; state.query=""; searchClear.hidden=true;
+  renderLeaders(); searchInput.focus();
+};
+
+/* ---------- radar ---------- */
+var CX=260, CY=225, R=150;
+function point(i,val){
+  var a = -Math.PI/2 + i*Math.PI/3;
+  var r = R*val/100;
+  return [CX+r*Math.cos(a), CY+r*Math.sin(a)];
+}
+function polyPoints(scores){ return scores.map(function(v,i){ var p=point(i,v); return p[0].toFixed(1)+","+p[1].toFixed(1); }).join(" "); }
+var svg=document.getElementById("radar");
+var NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,text){ var e=document.createElementNS(NS,tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(text) e.textContent=text; return e; }
+var gridG=el("g",{}), labelG=el("g",{});
+GRADES.forEach(function(g,i){
+  var v=(i+1)/GRADES.length*100;
+  gridG.appendChild(el("polygon",{points:polyPoints([v,v,v,v,v,v]),fill:"none",stroke:g==="EX"?"var(--accent2)":"var(--line)","stroke-width":g==="EX"?1.6:1,opacity:g==="EX"?.55:1}));
+  var lp=point(0,v);
+  labelG.appendChild(el("text",{x:lp[0]+6,y:lp[1]+4,"font-size":11,"font-weight":700,fill:g==="EX"?"var(--accent2)":"var(--muted)"},g));
+});
+for(var i=0;i<6;i++){
+  var p=point(i,100);
+  gridG.appendChild(el("line",{x1:CX,y1:CY,x2:p[0],y2:p[1],stroke:"var(--line)"}));
+  var lp=point(i,118);
+  var anchor = Math.abs(lp[0]-CX)<12 ? "middle" : (lp[0]>CX ? "start" : "end");
+  labelG.appendChild(el("text",{x:lp[0],y:lp[1]+5,"text-anchor":anchor,"font-size":16,"font-weight":700,fill:"var(--ink)"},DIMS[i]));
+}
+var cmpPoly=el("polygon",{fill:"none","stroke-width":2.4,"stroke-dasharray":"6 4",opacity:0});
+var mainPoly=el("polygon",{fill:"none","stroke-width":2.6});
+var dotsG=el("g",{});
+svg.appendChild(gridG); svg.appendChild(cmpPoly); svg.appendChild(mainPoly); svg.appendChild(dotsG); svg.appendChild(labelG);
+
+var curMain=byName(state.main).scores.map(tierVal), curCmp=byName(state.compare).scores.map(tierVal), animId=null;
+function drawRadar(){
+  var m=byName(state.main), c=byName(state.compare);
+  mainPoly.setAttribute("points",polyPoints(curMain));
+  mainPoly.setAttribute("fill",m.color+"33"); mainPoly.setAttribute("stroke",m.color);
+  cmpPoly.setAttribute("points",polyPoints(curCmp));
+  cmpPoly.setAttribute("fill",c.color+"26"); cmpPoly.setAttribute("stroke",c.color);
+  cmpPoly.setAttribute("opacity",state.compareOn?1:0);
+  dotsG.innerHTML="";
+  curMain.forEach(function(v,i){ var p=point(i,v); dotsG.appendChild(el("circle",{cx:p[0],cy:p[1],r:4.5,fill:m.color,stroke:"var(--panel)","stroke-width":1.6})); });
+  if(state.compareOn) curCmp.forEach(function(v,i){ var p=point(i,v); dotsG.appendChild(el("circle",{cx:p[0],cy:p[1],r:4,fill:c.color,stroke:"var(--panel)","stroke-width":1.6})); });
+  var legend='<span><i style="background:'+m.color+'"></i>'+m.name+'（综合 '+gradeSpan(avg(m))+'）</span>';
+  if(state.compareOn) legend+='<span><i style="background:'+c.color+'"></i>'+c.name+'（综合 '+gradeSpan(avg(c))+'）</span>';
+  document.getElementById("legend").innerHTML=legend;
+}
+function animateRadar(){
+  var fromM=curMain.slice(), fromC=curCmp.slice();
+  var toM=byName(state.main).scores.map(tierVal), toC=byName(state.compare).scores.map(tierVal);
+  var t0=performance.now(), dur=550;
+  if(animId) cancelAnimationFrame(animId);
+  function step(t){
+    var k=Math.min(1,(t-t0)/dur); k=1-Math.pow(1-k,3);
+    curMain=fromM.map(function(v,i){return v+(toM[i]-v)*k});
+    curCmp=fromC.map(function(v,i){return v+(toC[i]-v)*k});
+    drawRadar();
+    if(k<1) animId=requestAnimationFrame(step);
+  }
+  animId=requestAnimationFrame(step);
+}
+
+/* ---------- detail ---------- */
+function renderDetail(){
+  var p=byName(state.main), c=byName(state.compare);
+  var maxI=p.scores.indexOf(Math.max.apply(null,p.scores));
+  var minI=p.scores.indexOf(Math.min.apply(null,p.scores));
+  var bars=DIMS.map(function(d,i){
+    var cmpMark = state.compareOn ? '<span class="bar-cmp" style="left:'+tierVal(c.scores[i])+'%" title="'+c.name+' '+gradeOf(c.scores[i])+'"></span>' : "";
+    return '<div class="bar-row"><span>'+d+'</span><span class="bar-track"><span class="bar-fill" style="display:block;width:'+tierVal(p.scores[i])+'%;background:'+p.color+'"></span>'+cmpMark+'</span><output>'+gradeSpan(p.scores[i])+'</output></div>';
+  }).join("");
+  var deedsHtml=p.deeds.map(function(d){ return '<span class="deed-chip">'+d+'</span>'; }).join("");
+  document.getElementById("detail").innerHTML =
+    '<div class="detail-top"><div><h2 style="color:'+p.color+'">'+p.name+'</h2>'+
+    '<div class="meta">任期 '+p.years+' · '+p.period+' · '+p.title+'</div></div>'+
+    '<div class="score-badge"><b style="color:'+GRADE_COLORS[gradeOf(avg(p))]+'">'+gradeOf(avg(p))+'</b><span>综合评级</span></div></div>'+
+    '<div class="tags">'+p.tags.map(function(t){return '<span class="tag">'+t+'</span>'}).join("")+'</div>'+
+    '<section class="deeds" aria-label="'+p.name+'的代表政策与历史成就"><h3>代表政策 / 历史成就</h3><div class="deeds-list">'+deedsHtml+'</div></section>'+
+    '<blockquote class="quote">'+p.quote+'<small>—— '+p.quoteFrom+'</small></blockquote>'+
+    '<p class="comment">'+p.comment+'</p>'+
+    (state.compareOn?'<p class="cmp-deeds"><b>'+c.name+'的代表政策 / 历史成就</b>　'+c.deeds.join("；")+'</p>':"")+
+    '<div class="bars">'+bars+'</div>'+
+    (state.compareOn?'<p class="dim-note">竖线为 '+c.name+' 的评级位置，条形为 '+p.name+'。</p>':"")+
+    '<div class="verdict"><div><h3>最强项 · '+DIMS[maxI]+' '+gradeSpan(p.scores[maxI])+'</h3><p>'+p.strong+'</p></div>'+
+    '<div><h3>相对短板 · '+DIMS[minI]+' '+gradeSpan(p.scores[minI])+'</h3><p>'+p.weak+'</p></div></div>';
+}
+
+/* ---------- compare ---------- */
+var toggle=document.getElementById("compareToggle"), pick=document.getElementById("comparePick"), sel=document.getElementById("compareSelect");
+function syncCompareSelect(){
+  sel.innerHTML="";
+  LEADERS.forEach(function(p){
+    if(p.name===state.main) return;
+    var o=document.createElement("option"); o.value=p.name; o.textContent=p.name+"（"+p.period+"）";
+    if(p.name===state.compare) o.selected=true;
+    sel.appendChild(o);
+  });
+}
+toggle.onclick=function(){
+  state.compareOn=!state.compareOn;
+  toggle.setAttribute("aria-pressed",state.compareOn?"true":"false");
+  toggle.textContent=state.compareOn?"✕ 关闭对比":"＋ 拉一位来对比";
+  pick.hidden=!state.compareOn;
+  renderAll();
+};
+sel.onchange=function(){ state.compare=sel.value; renderAll(); };
+
+/* ---------- ranking ---------- */
+var dimTabs=document.getElementById("dimTabs");
+DIMS.concat(["综合评级"]).forEach(function(d,i){
+  var b=document.createElement("button");
+  b.className="chip"; b.textContent=d;
+  b.setAttribute("aria-pressed", i===state.dim?"true":"false");
+  b.onclick=function(){ state.dim=i; renderRank(); };
+  dimTabs.appendChild(b);
+});
+function renderRank(){
+  dimTabs.querySelectorAll(".chip").forEach(function(c,i){ c.setAttribute("aria-pressed", i===state.dim?"true":"false"); });
+  var val=function(p){ return state.dim<6 ? p.scores[state.dim] : avg(p); };
+  var sorted=LEADERS.slice().sort(function(a,b){ return val(b)-val(a); });
+  var rank=document.getElementById("rank"); rank.innerHTML="";
+  sorted.forEach(function(p,i){
+    var b=document.createElement("button"); b.className="rank-row";
+    b.innerHTML='<span class="no">'+(i+1)+'</span><b>'+p.name+'</b><span class="rank-track"><span class="rank-fill" style="display:block;width:'+tierVal(val(p))+'%;background:'+p.color+'"></span></span><output>'+gradeSpan(val(p))+'</output>';
+    b.onclick=function(){
+      state.main=p.name;
+      if(state.compare===p.name) state.compare=p.name==="叶卡捷琳娜二世"?"彼得一世":"叶卡捷琳娜二世";
+      syncCompareSelect(); renderAll();
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+    rank.appendChild(b);
+  });
+}
+
+function renderAll(){ renderLeaders(); animateRadar(); renderDetail(); }
+syncCompareSelect();
+renderAll();
+renderRank();
+</script>
+</body>
+</html>

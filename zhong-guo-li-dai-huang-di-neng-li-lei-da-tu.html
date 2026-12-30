@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>中国历代皇帝领导能力雷达图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f1ea;--panel:#fffdf8;--panel2:#efe7d8;--ink:#241a12;--muted:#6f6152;--line:#ddd2bf;--accent:#a83226;--gold:#9a7418;--accent-soft:#f7e8e2;--shadow:0 10px 30px rgba(90,50,20,.09)}
+@media (prefers-color-scheme:dark){:root{--bg:#171310;--panel:#221c17;--panel2:#2d251e;--ink:#f0e7da;--muted:#b3a48f;--line:#3d332a;--accent:#e0684f;--gold:#d9b45c;--accent-soft:#35231d;--shadow:0 10px 30px rgba(0,0,0,.4)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans SC",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;cursor:pointer;min-height:40px}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 18px 56px}
+.band{display:flex;height:8px;border-radius:99px;overflow:hidden;margin-bottom:22px}
+.band i{flex:1}.band i:nth-child(1){background:#a83226}.band i:nth-child(2){background:#c9a227}.band i:nth-child(3){background:#2e4a3f}
+.hero{display:flex;justify-content:space-between;gap:24px;align-items:flex-end}
+.hero h1{font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(30px,6vw,54px);line-height:1.12;margin:0 0 10px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{margin:0;color:var(--muted);line-height:1.7;max-width:680px}
+.seal{flex:0 0 auto;width:78px;height:78px;border:3px solid var(--accent);color:var(--accent);border-radius:8px;display:grid;place-items:center;font-family:"Noto Serif SC",serif;font-weight:900;font-size:24px;line-height:1.2;text-align:center;transform:rotate(3deg)}
+.search-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 4px}
+.search-box{flex:1 1 280px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 8px 0 16px;box-shadow:var(--shadow)}
+.search-box input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;min-height:48px;outline:none}
+.search-clear{border:0;background:var(--panel2);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700}
+.search-count{color:var(--muted);font-size:14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 12px}
+.toolbar .label{font-size:13px;color:var(--muted)}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 15px}
+.chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.leaders{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:20px;max-height:300px;overflow-y:auto;padding:2px}
+.leader-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:9px 14px;display:flex;align-items:center;gap:9px;text-align:left}
+.leader-btn .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+.leader-btn b{font-family:"Noto Serif SC",serif;font-size:16px}
+.leader-btn span{font-size:12px;color:var(--muted)}
+.leader-btn.active{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.leader-btn.compare-active{border-style:dashed;box-shadow:inset 0 0 0 1px var(--gold)}
+.no-result{border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted);line-height:1.8;width:100%}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.card h2{font-family:"Noto Serif SC",serif;margin:0;font-size:24px}
+.radar-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#radar{width:100%;height:auto;display:block}
+.dim-note{color:var(--muted);font-size:13px;line-height:1.7;margin:4px 0 0}
+.grade-scale{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.grade-scale .gs-label{font-size:13px;color:var(--muted)}
+.grade-scale .gs{font-family:"Noto Serif SC",serif;font-weight:900;font-size:15px;border:1px solid var(--line);border-radius:9px;padding:4px 10px;background:var(--panel2)}
+.grade-scale .gs-top{background:var(--accent);border-color:var(--accent);color:#fff}
+.compare-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding-top:16px;border-top:1px solid var(--line)}
+.compare-row select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:6px 10px;font:inherit;max-width:100%}
+.toggle{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700}
+.toggle[aria-pressed="true"]{background:var(--gold);color:#fff;border-color:var(--gold)}
+.detail-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.detail-top .meta{color:var(--muted);font-size:14px;margin-top:5px;line-height:1.6}
+.overall{text-align:center;background:var(--accent-soft);border:1px solid var(--line);border-radius:16px;padding:10px 18px;flex:0 0 auto}
+.overall b{font-family:"Noto Serif SC",serif;font-size:34px;color:var(--accent);display:block;line-height:1.1}
+.overall span{font-size:12px;color:var(--muted)}
+.bars{margin:18px 0 4px;display:grid;gap:10px}
+.bar-row{display:grid;grid-template-columns:76px 1fr 44px;gap:10px;align-items:center;font-size:14px}
+.bar-track{height:12px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px}
+.bar-row output{font-family:"Noto Serif SC",serif;font-weight:900;text-align:right}
+.section-label{font-family:"Noto Serif SC",serif;font-weight:900;font-size:17px;margin:20px 0 10px}
+.policies{display:grid;gap:9px}
+.policy{background:var(--accent-soft);border:1px solid var(--line);border-radius:13px;padding:12px 15px;line-height:1.65;font-weight:500}
+.quote{font-family:"Noto Serif SC",serif;font-size:18px;line-height:1.75;margin:0}
+.comment{line-height:1.8;margin:0}
+.strengths{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.strengths div{background:var(--panel2);border-radius:13px;padding:12px 15px;line-height:1.65;font-size:14px}
+.strengths b{display:block;margin-bottom:4px}
+.rank-card{margin-top:18px}
+.rank-row{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);width:100%;background:none;border-top:0;border-left:0;border-right:0;color:var(--ink);text-align:left}
+.rank-row:last-child{border-bottom:0}
+.rank-row .no{font-family:"Noto Serif SC",serif;font-weight:900;color:var(--gold);font-size:18px}
+.rank-row b{font-family:"Noto Serif SC",serif}
+.rank-row span{color:var(--muted);font-size:13px}
+.rank-row output{font-family:"Noto Serif SC",serif;font-weight:900;color:var(--accent);font-size:18px}
+.foot{color:var(--muted);font-size:13px;line-height:1.8;margin-top:22px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.seal{display:none}.strengths{grid-template-columns:1fr}.leaders{max-height:240px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="band"><i></i><i></i><i></i></div>
+<header class="hero">
+<div>
+<h1>中国历代皇帝<br><em>领导能力</em>雷达图</h1>
+<p id="heroText">从秦始皇到溥仪，收录秦汉三国、两晋南北朝、隋唐五代、宋辽金夏、元明清各朝重要皇帝（含武则天与辽、金、西夏君主），按年代顺序排列。六个维度、九档评级，点一位皇帝看他的雷达图、代表政策与名言。</p>
+</div>
+<div class="seal">受命<br>于天</div>
+</header>
+<div class="search-row">
+<label class="search-box">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<input id="search" type="search" placeholder="搜姓名、庙号或成就，如：李世民、康熙、科举、长城" aria-label="搜索皇帝">
+<button class="search-clear" id="searchClear" type="button">清空</button>
+</label>
+<span class="search-count" id="searchCount"></span>
+</div>
+<div class="toolbar" id="dynastyBar"><span class="label">朝代</span></div>
+<div class="leaders" id="leaderList"></div>
+<div class="grid">
+<section class="card">
+<div class="radar-head"><h2>能力雷达</h2><div class="legend" id="legend"></div></div>
+<svg id="radar" viewBox="0 0 520 460" role="img" aria-label="皇帝能力雷达图"></svg>
+<p class="dim-note">六维：领导力 · 经济治理 · 外交军事 · 内政改革 · 演讲魅力（号召力与个人魅力）· 历史影响。评级由低到高共九档：</p>
+<div class="grade-scale" id="gradeScale"></div>
+<div class="compare-row">
+<label for="compareSelect"><b>双人对比</b></label>
+<select id="compareSelect"></select>
+<button class="toggle" id="compareToggle" type="button" aria-pressed="false">开启对比</button>
+</div>
+</section>
+<section class="card" id="detail"></section>
+</div>
+<section class="card rank-card">
+<h2>单项排行榜</h2>
+<div class="toolbar" id="rankBar"><span class="label">维度</span></div>
+<div id="rankList"></div>
+</section>
+<p class="foot">说明：评级为趣味评议，综合史学界常见评价与个人判断，不是学术定论；暴君与昏君如实标注其暴政与后果，不做美化。名言栏含本人原话与史书评语，已注明出处性质。在位年份为约数，辽、金、西夏、元等政权与中原王朝并列收录。</p>
+</div>
+<script>
+var DIMS=["领导力","经济治理","外交军事","内政改革","演讲魅力","历史影响"];
+var GRADES=["E","D","C","B","A","S","SS","SSS","EX"];
+var DC={"秦":"#3a3a3a","西汉":"#a83226","新":"#7a5c2e","东汉":"#b3542e","三国":"#2e6b6b","晋":"#5b7a99","南北朝":"#7a6ba8","隋":"#8a4a7a","唐":"#c0392b","五代":"#6b7a3a","宋":"#2e5a8a","辽":"#8a6d3b","西夏":"#a85a2e","金":"#7a3b2e","元":"#2e7a5a","明":"#a83226","清":"#b8860b"};
+var LEADERS=[
+["嬴政","秦始皇","秦","前221—前210",[9,7,9,9,8,9],"统一六国、书同文车同轨；郡县制与中央集权；修长城、灵渠与驰道","朕为始皇帝，后世以计数，二世三世至于万世，传之无穷。","千古一帝。制度奠基无可匹敌，但焚书坑儒、徭役无度，秦二世而亡也有他一份。"],
+["胡亥","秦二世","秦","前210—前207",[2,1,2,1,2,4],"沙丘政变夺位；重用赵高、残杀宗室大臣；加重赋役激化民变","（史评）二世皇帝，赵高专权，指鹿为马。","被赵高玩弄于股掌的傀儡，秦朝三年崩盘，他难辞其咎。"],
+["刘邦","汉高祖","西汉","前202—前195",[9,6,8,7,9,9],"约法三章、休养生息；分封与郡国并行；白登之围后和亲匈奴","大风起兮云飞扬，威加海内兮归故乡，安得猛士兮守四方！","布衣天子，知人善任是顶级领导力；晚年诛杀功臣则显刻薄。"],
+["刘盈","汉惠帝","西汉","前195—前188",[4,6,4,5,4,4],"无为而治、轻徭薄赋；废除挟书律；修筑长安城墙","（史评）惠帝仁弱，吕后专制。","仁厚但压不住吕后，实际是太后临朝的过渡皇帝。"],
+["刘恒","汉文帝","西汉","前180—前157",[8,9,6,8,7,8],"轻徭薄赋、三十税一；废除肉刑；以德服人、和亲安边","（史评）文帝即位二十三年，宫室苑囿无所增益。","文景之治的开创者，节俭爱民，古代仁君模板。"],
+["刘启","汉景帝","西汉","前157—前141",[7,8,7,7,6,7],"平定七国之乱；继续轻徭薄赋；削藩集权","（史评）景帝遵业，守文之君。","棋盘砸死吴王世子是污点，但平叛削藩为武帝铺平了路。"],
+["刘彻","汉武帝","西汉","前141—前87",[9,6,9,9,8,9],"北击匈奴、开拓西域；推恩令削藩；罢黜百家、独尊儒术","寇可往，我亦可往。","雄才大略，版图与制度双丰收；晚年穷兵黩武、巫蛊之祸代价惨重。"],
+["刘弗陵","汉昭帝","西汉","前87—前74",[6,7,6,6,5,5],"霍光辅政、盐铁会议；轻徭薄赋恢复民生","（史评）昭帝年少，霍光秉政，海内安定。","少年天子，政绩多归霍光，但盐铁会议影响深远。"],
+["刘询","汉宣帝","西汉","前74—前49",[8,8,8,8,7,8],"整顿吏治、平反冤狱；降服匈奴、设西域都护府；霸王道杂之","汉家自有制度，本以霸王道杂之。","民间长大的皇帝最懂民生，西汉国力在他手里达峰。"],
+["刘奭","汉元帝","西汉","前49—前33",[4,5,5,4,5,5],"重用儒生、宽政；昭君出塞和亲；外戚宦官势力抬头","（史评）元帝多材艺，善史书，然柔仁好儒。","文艺青年当皇帝，柔仁误国，西汉由盛转衰的拐点。"],
+["刘骜","汉成帝","西汉","前33—前7",[3,4,4,3,5,4],"外戚王氏专权；赵飞燕专宠；荒废朝政","（史评）成帝荒于酒色，王氏日盛。","沉迷酒色，王莽篡汉的土壤就是他浇灌的。"],
+["刘欣","汉哀帝","西汉","前7—前1",[3,3,3,4,4,4],"限田限奴失败；宠信董贤；短命早逝","（史评）哀帝即位，欲有所为，然惑于佞臣。","有改革心没改革命，断袖之癖比政绩出名。"],
+["王莽","新朝皇帝","新","9—23",[6,3,4,6,6,7],"王田制、五均六筦；托古改制；对外挑衅匈奴与高句丽","（史评）莽性躁扰，不能无为。","穿越者式改革家，想法超前、执行灾难，十五年亡国。"],
+["刘秀","汉光武帝","东汉","25—57",[9,8,9,8,8,9],"平定群雄、统一天下；退功臣进文吏；度田与释放奴婢","有志者事竟成。","位面之子，打仗治国都一流，还难得善待功臣。"],
+["刘庄","汉明帝","东汉","57—75",[7,7,7,7,6,7],"派班超出使西域；白马驮经、佛教传入；整顿吏治","（史评）明帝善刑理，法令分明。","严苛但能干，佛教入华与西域经营都记他账上。"],
+["刘炟","汉章帝","东汉","75—88",[7,7,6,7,6,6],"宽厚治国、轻徭薄赋；白虎观会议定儒学；窦宪北击匈奴","（史评）章帝长者，事从宽厚。","明章之治的下半程，宽仁有余、决断不足。"],
+["刘肇","汉和帝","东汉","88—106",[6,6,7,6,5,6],"诛窦宪夺回权力；班超定西域；蔡伦改进造纸术","（史评）和帝即位，窦氏专权，后亲政有为。","十岁登基、十四岁扳倒外戚，造纸术在他朝诞生。"],
+["刘祜","汉安帝","东汉","106—125",[3,4,4,3,3,3],"邓太后临朝后亲政昏聩；宠信宦官外戚；羌乱频仍","（史评）安帝不亲政事，委任阉竖。","东汉衰败加速器，宦官干政自此成势。"],
+["刘保","汉顺帝","东汉","125—144",[4,5,4,4,4,4],"宦官拥立登基；梁冀专权萌芽；太学兴盛","（史评）顺帝宽仁，然政出宦官。","人不错，但皇位是宦官给的，还债还了一辈子。"],
+["刘志","汉桓帝","东汉","146—168",[2,3,4,2,3,4],"诛梁冀后宦官专权；党锢之祸；卖官鬻爵","（史评）桓帝好音乐，善琴笙，政事日非。","艺术家皇帝，党锢之祸把东汉士人逼上绝路。"],
+["刘宏","汉灵帝","东汉","168—189",[2,2,3,1,4,5],"公开卖官、西园敛财；黄巾起义爆发；十常侍乱政","（史评）灵帝即位，宦官专权，天下大乱。","卖官卖出黄巾军，东汉亡国他要负大半责任。"],
+["刘协","汉献帝","东汉","189—220",[3,2,2,2,4,5],"董卓、曹操挟持下辗转；衣带诏失败；禅让曹丕","（史评）献帝聪明仁智，然生不逢时。","聪明但生不逢时，一生是别人手里的招牌。"],
+["曹丕","魏文帝","三国","220—226",[7,6,6,7,7,7],"代汉称帝、九品中正制；《典论·论文》开文学批评；伐吴无功","盖文章，经国之大业，不朽之盛事。","政治家兼文学家，九品中正影响中国选官四百年。"],
+["刘备","蜀汉昭烈帝","三国","221—223",[8,5,7,6,9,8],"三顾茅庐、联吴抗曹；入川取汉中；夷陵之战惨败托孤","勿以恶小而为之，勿以善小而不为。","仁义魅力拉满，靠人格魅力攒出一支队伍；晚年意气用事。"],
+["孙权","吴大帝","三国","229—252",[8,7,8,7,8,8],"赤壁联刘抗曹；开发江南、设郡县；晚年二宫之争","生子当如孙仲谋。","曹操亲口认证，守江东半个世纪，晚年昏聩毁了大半。"],
+["孙皓","吴末帝","三国","264—280",[1,1,2,1,2,3],"暴虐嗜杀、剥人面皮；穷兵黩武；降晋亡国","（史评）皓凶顽暴虐，吴人苦之。","三国第一暴君，亡国不冤。"],
+["司马炎","晋武帝","晋","266—290",[7,7,7,6,6,7],"代魏灭吴统一；占田制、户调式；分封诸王埋祸根","（史评）武帝平吴之后，怠于政事，耽于游宴。","统一全国是真本事，分封诸王加羊车选妃也是真糊涂。"],
+["司马衷","晋惠帝","晋","290—307",[1,2,1,1,1,5],"八王之乱爆发；贾后专权；永嘉之祸前奏","何不食肉糜？","智力缺陷的皇帝被各方当棋子，八王之乱的导火索。"],
+["司马睿","晋元帝","晋","318—323",[6,5,5,6,6,7],"衣冠南渡、建立东晋；王与马共天下；王敦之乱","（史评）元帝恭俭有余，而明断不足。","在江南续命晋朝百年，但门阀共治他说了不算。"],
+["司马绍","晋明帝","晋","323—326",[7,6,7,6,7,6],"平定王敦之乱；整顿吏治；英年早逝","（史评）明帝聪明有机断，尤精物理。","东晋少有的明君，可惜只活了二十七岁。"],
+["刘裕","宋武帝","南北朝","420—422",[9,7,9,8,7,8],"北伐灭南燕后秦；代晋建宋；寒门掌权、整顿吏治","（史评）裕起自布衣，雄杰有大度。","气吞万里如虎，南朝第一强人，晚年称帝只两年。"],
+["刘义隆","宋文帝","南北朝","424—453",[7,8,6,7,6,7],"元嘉之治、劝农兴学；三次北伐失败；被太子弑杀","（史评）文帝勤于政事，元嘉之治，民有所安。","治国一流、打仗三流，元嘉草草封狼居胥。"],
+["萧道成","齐高帝","南北朝","479—482",[7,6,7,6,6,6],"代宋建齐；检籍整顿户籍；节俭治国","（史评）高帝宽严清俭，临财能让。","篡位干净利落，在位太短，南齐也没撑多久。"],
+["萧衍","梁武帝","南北朝","502—549",[7,7,5,6,8,8],"天监之治、兴学重文；四次舍身同泰寺；侯景之乱饿死台城","（史评）武帝溺于释教，侯景之乱，社稷倾覆。","前半生明君、后半生佛系亡国，活了八十六岁。"],
+["陈霸先","陈武帝","南北朝","557—559",[8,6,8,6,6,6],"平侯景、代梁建陈；收复江南；英年早逝","（史评）霸先沉雄有远略。","南朝最后的硬汉，陈朝靠他和侄子撑了三十年。"],
+["拓跋珪","北魏道武帝","南北朝","386—409",[8,6,9,7,6,8],"重建代国、称帝建魏；参合陂大破后燕；离散部落定居农耕","（史评）道武皇帝，雄才大略，定鼎平城。","鲜卑拓跋的开国之君，北魏百年基业他打下。"],
+["拓跋焘","北魏太武帝","南北朝","423—452",[8,6,9,6,6,8],"统一北方、灭夏灭北燕北凉；灭佛运动；被宦官弑杀","（史评）太武帝雄毅非常，拓定四方。","打遍北方无敌手，灭佛与晚年猜忌是污点。"],
+["元宏","北魏孝文帝","南北朝","471—499",[8,8,7,9,7,9],"迁都洛阳、全面汉化；均田制三长制；改姓元、禁鲜卑语","（史评）孝文帝雅好读书，手不释卷。","民族融合的总设计师，改革魄力历代罕见。"],
+["高洋","北齐文宣帝","南北朝","550—559",[6,5,8,5,4,6],"代东魏建北齐；北击柔然契丹；晚年暴虐嗜酒杀人","（史评）文宣帝初政清明，后渐荒暴。","前期英主后期暴君，北齐禽兽王朝的源头。"],
+["宇文邕","北周武帝","南北朝","560—578",[8,7,9,8,6,8],"诛宇文护亲政；灭佛富国强兵；灭北齐统一北方","（史评）武帝沉毅有远识，克平齐国。","闷声干大事的典范，可惜三十六岁早逝。"],
+["杨坚","隋文帝","隋","581—604",[9,9,8,9,7,9],"统一南北、结束近三百年分裂；开皇之治、创三省六部与科举雏形；开凿广通渠","（史评）文帝励精图治，海内殷实，户口滋盛。","被低估的千古一帝，制度遗产养活了整个唐朝。"],
+["杨广","隋炀帝","隋","604—618",[6,4,6,7,7,8],"开大运河、创进士科；三征高句丽耗尽国力；江都兵变被弑","（史评）炀帝自负才学，穷奢极欲，天下叛之。","运河与科举功在千秋，但步子太大把隋朝扯没了。"],
+["李渊","唐高祖","唐","618—626",[8,7,8,7,6,8],"太原起兵、建立唐朝；统一全国；玄武门之变后退位","（史评）高祖起义晋阳，奄有天下。","开国功劳常被儿子盖住，其实布局用人都不差。"],
+["李世民","唐太宗","唐","626—649",[9,9,9,9,9,9],"贞观之治、纳谏如流；灭东突厥称天可汗；完善三省六部与科举","以铜为镜，可以正衣冠；以人为镜，可以明得失。","文治武功双满分，古代帝王天花板，玄武门是唯一阴影。"],
+["李治","唐高宗","唐","649—683",[7,7,8,7,6,7],"永徽之治、灭西突厥高句丽百济；版图达唐朝极盛；武后参政","（史评）高宗宽仁，然多疾病，政出武后。","被低估的皇帝，唐朝疆域最大时在他手里。"],
+["武则天","则天大圣皇帝","唐","690—705",[9,7,7,8,9,9],"改唐为周、中国唯一女皇帝；发展科举殿试武举；打击门阀提拔寒门","（无字碑）功过是非，留待后人评说。","从才人到皇帝，政治手腕顶级，酷吏政治是代价。"],
+["李隆基","唐玄宗","唐","712—756",[8,8,8,7,9,9],"开元盛世、整顿吏治；重用李林甫杨国忠；安史之乱仓皇幸蜀","（史评）玄宗开元之治，几致太平；天宝之乱，社稷几倾。","前半生开元盛世、后半生安史之乱，一人演完盛衰。"],
+["李亨","唐肃宗","唐","756—762",[6,5,7,5,6,6],"灵武即位、收复两京；借回纥兵平叛；宦官李辅国专权","（史评）肃宗收复两京，然宦官之祸自此始。","力挽狂澜但引狼入室，宦官专权从他开始。"],
+["李适","唐德宗","唐","779—805",[6,6,6,7,6,6],"推行两税法；削藩引发泾原兵变；晚年宠信宦官聚敛","（史评）德宗初政清明，后猜忌刻薄。","两税法影响千年，本人却越当越抠越猜忌。"],
+["李纯","唐宪宗","唐","805—820",[8,7,8,8,6,8],"元和中兴、削平藩镇；整顿吏治；晚年服丹被宦官弑杀","（史评）宪宗英武果断，元和中兴，藩镇畏服。","唐朝最后的强势皇帝，中兴功业真实打实。"],
+["李忱","唐宣宗","唐","846—859",[7,7,7,7,6,7],"大中之治、整顿吏治；收复河湟失地；勤政爱民","（史评）宣宗明察沉断，小太宗之称。","装傻十三年上位，号称小太宗，唐朝回光返照。"],
+["李儇","唐僖宗","唐","873—888",[2,2,2,1,3,4],"黄巢起义、两度出逃；宦官田令孜专权；玩马球成痴","（史评）僖宗荒于游乐，天下大乱。","马球皇帝，唐朝在他手里彻底散架。"],
+["朱温","后梁太祖","五代","907—912",[7,5,8,5,5,7],"灭唐建梁、结束唐朝；白马驿之祸杀士人；被儿子弑杀","（史评）朱温雄猜残忍，然能用兵。","黄巢叛将变皇帝，杀性太重，儿子先下手为强。"],
+["李存勖","后唐庄宗","五代","923—926",[7,3,9,3,7,6],"灭梁统一北方；宠信伶人宦官；兴教门之变被杀","（史评）庄宗英武善战，然溺于声色。","打仗天才治国草包，三年把江山唱没了。"],
+["石敬瑭","后晋高祖","五代","936—942",[4,4,4,4,3,6],"借契丹兵灭后唐；割让燕云十六州称儿皇帝；遗祸四百年","（史评）敬瑭割地称臣，千古罪人。","儿皇帝，燕云十六州一割，中原门户洞开四百年。"],
+["柴荣","后周世宗","五代","954—959",[8,8,9,8,7,8],"整顿禁军、均定田赋；南征北战收复失地；英年早逝","（史评）世宗英武雄略，五代第一明君。","五代第一明君，活久一点就没赵匡胤什么事了。"],
+["赵匡胤","宋太祖","宋","960—976",[9,8,8,9,8,9],"陈桥兵变黄袍加身；杯酒释兵权；先南后北统一大部","卧榻之侧，岂容他人鼾睡？","兵变不流血、释权不用刀，政治智慧顶级。"],
+["赵光义","宋太宗","宋","976—997",[7,7,6,7,6,7],"灭北汉完成统一；两次北伐辽国惨败；重文抑武定型","（史评）太宗勤于政事，然北伐失利。","烛影斧声悬案主角，文治不错武功拉胯。"],
+["赵恒","宋真宗","宋","997—1022",[6,7,5,6,6,6],"澶渊之盟换百年和平；大搞天书封禅；咸平之治","（史评）真宗守成之君，澶渊之盟，边境安宁。","花钱买和平算笔好账，封禅闹剧则丢尽脸面。"],
+["赵祯","宋仁宗","宋","1022—1063",[7,7,5,7,8,8],"庆历新政；仁政宽厚、包拯等名臣辈出；对西夏辽国岁币求和","（史评）仁宗在位四十二年，仁厚恭俭，天下称圣。","最仁厚的皇帝，狸猫换太子是他，包青天也是他。"],
+["赵顼","宋神宗","宋","1067—1085",[7,6,6,8,6,7],"支持王安石变法；开边熙河；元丰改制","（史评）神宗有志于富国强兵，然变法纷争。","变法皇帝，魄力有余、用人与时机都差口气。"],
+["赵佶","宋徽宗","宋","1100—1126",[3,3,2,2,8,7],"重用蔡京六贼、花石纲；瘦金体书法与宣和画院；靖康之耻被俘北狩","（史评）徽宗诸事皆能，独不能为君耳。","艺术全才、皇帝废柴，诸事皆能独不能为君。"],
+["赵构","宋高宗","宋","1127—1162",[6,6,5,6,6,7],"南渡建南宋、绍兴和议；重用秦桧杀岳飞；偏安江南","（史评）高宗中兴宋室，然杀岳飞自毁长城。","保住半壁江山是功，杀岳飞是洗不掉的罪。"],
+["赵昚","宋孝宗","宋","1162—1189",[7,7,6,7,6,7],"隆兴北伐虽败仍图恢复；整顿吏治、乾淳之治；为岳飞平反","（史评）孝宗英武，恢复之志，南宋第一。","南宋最有作为的皇帝，可惜大势已去。"],
+["赵昀","宋理宗","宋","1224—1264",[5,5,4,5,5,5],"联蒙灭金；端平入洛失败；晚年怠政贾似道专权","（史评）理宗在位四十年，晚年荒怠。","灭金雪耻一时爽，引蒙古入室火葬场。"],
+["耶律阿保机","辽太祖","辽","907—926",[9,6,9,8,8,9],"统一契丹八部、建立辽朝；创契丹文字；灭渤海国","（史评）阿保机雄才大略，契丹之兴自此始。","草原开国之君，辽朝二百年基业他一手奠定。"],
+["耶律德光","辽太宗","辽","926—947",[8,6,9,7,7,8],"得燕云十六州；灭后晋入汴梁；南北面官制完善","（史评）太宗拓地千里，辽势极盛。","打进汴梁称帝的契丹皇帝，燕云是他最大遗产。"],
+["耶律隆绪","辽圣宗","辽","982—1031",[8,8,8,8,7,8],"萧太后辅政、澶渊之盟；辽朝全盛、劝农兴学","（史评）圣宗在位四十九年，辽朝极盛。","辽朝全盛期皇帝，与宋朝百年和平他签的字。"],
+["耶律洪基","辽道宗","辽","1055—1101",[5,5,5,5,5,5],"重用耶律乙辛、皇后被诬杀；辽朝由盛转衰","（史评）道宗昏聩，奸臣当道，国势日衰。","听信奸臣杀妻杀子，辽朝衰败他加速。"],
+["李元昊","西夏景宗","西夏","1038—1048",[8,6,9,7,7,8],"称帝建西夏、创西夏文字；三川口好水川大败宋军；被儿子削鼻而死","（史评）元昊雄毅有大略，夏国之兴自此始。","党项枭雄，硬刚宋辽两大国，死法也很惨烈。"],
+["李乾顺","西夏崇宗","西夏","1086—1139",[7,7,7,7,6,7],"在位五十三年、西夏全盛；兴汉学设学校；周旋宋金辽之间","（史评）崇宗在位久长，夏国安宁。","小国生存大师，在大国夹缝里把西夏带到全盛。"],
+["完颜阿骨打","金太祖","金","1115—1123",[9,6,9,8,8,9],"起兵反辽、建立金朝；护步达冈以少胜多；联宋灭辽","（史评）阿骨打英明果断，女真之兴自此始。","两千人起兵灭辽，女真开国之君，战神级。"],
+["完颜晟","金太宗","金","1123—1135",[8,6,9,7,6,8],"灭辽灭北宋、靖康之变；搜山检海追赵构；金朝版图极盛","（史评）太宗灭辽亡宋，威震天下。","靖康之耻的执行者，金朝疆域在他手里最大。"],
+["完颜亮","金废帝海陵王","金","1149—1161",[7,5,8,7,7,7],"弑君夺位、迁都燕京；南征伐宋采石之战大败；被部下所杀","提兵百万西湖上，立马吴山第一峰。","野心与才华俱佳，迁都北京是远见，南征是赌输。"],
+["完颜雍","金世宗","金","1161—1189",[8,8,7,8,7,8],"大定之治、与民休息；隆兴和议与宋和平；被称为小尧舜","（史评）世宗大定之治，金朝极盛，小尧舜之称。","金朝最明君，小尧舜，治国水平放中原也是一流。"],
+["完颜璟","金章宗","金","1189—1208",[7,7,6,7,7,6],"明昌之治、完善律令；泰和南征失败；金朝由盛转衰","（史评）章宗明昌之治，文治可观。","文治出色，南征把家底打薄，蒙古已在门外。"],
+["铁木真","成吉思汗（元太祖）","元","1206—1227",[9,5,9,8,9,9],"统一蒙古草原；西征灭花剌子模；创千户制与怯薛军","人生之乐，莫过于战胜敌人，追逐他们，夺取他们的一切。","人类历史上最伟大的征服者之一，屠城亦是其罪。"],
+["忽必烈","元世祖","元","1260—1294",[9,7,9,8,8,9],"灭南宋统一中国；建元大都、行省制度；两次征日失败","（史评）世祖混一南北，功业之隆，汉唐所未有。","统一中国加行省制，遗产至今；四等人制埋下祸根。"],
+["铁穆耳","元成宗","元","1294—1307",[6,6,6,6,5,5],"守成之君、停止征伐；与海都议和；元朝由盛转衰","（史评）成宗守成，天下安宁。","合格的守成者，元朝的下坡路从他开始缓降。"],
+["海山","元武宗","元","1307—1311",[6,4,7,5,6,5],"滥赏滥封、财政混乱；尚书省改革失败","（史评）武宗滥赏，财政日绌。","花钱大手大脚，元朝财政被他掏空一截。"],
+["妥懽帖睦尔","元顺帝","元","1333—1368",[4,3,4,4,5,5],"脱脱更化一度中兴；黄河决口、红巾起义；北逃漠北","（史评）顺帝荒怠，元朝亡于其手。","在位三十五年亡了国，退回草原还算体面。"],
+["朱元璋","明太祖","明","1368—1398",[9,8,9,9,8,9],"驱逐蒙元、恢复中华；废丞相、设锦衣卫；休养生息、整顿吏治","（史评）太祖起自布衣，混一海内，功业之隆。","乞丐到皇帝，治国极严，胡蓝之狱杀功臣亦极狠。"],
+["朱允炆","明惠帝（建文帝）","明","1398—1402",[5,6,4,6,6,6],"削藩激化矛盾；靖难之役败亡；下落成谜","（史评）建文帝仁厚，然削藩操切。","书生皇帝，削藩太急，被四叔端了老窝。"],
+["朱棣","明成祖（永乐帝）","明","1402—1424",[9,8,9,8,8,9],"迁都北京、五征蒙古；郑和下西洋；编《永乐大典》","（史评）成祖雄才大略，永乐之治，威震四夷。","篡位上台却干出永乐盛世，北京城是他定的都。"],
+["朱高炽","明仁宗","明","1424—1425",[7,8,6,8,7,6],"仁政宽厚、平反冤狱；与民休息；仅在位十月","（史评）仁宗仁厚，天下称贤。","胖皇帝仁心仁政，可惜只当了十个月。"],
+["朱瞻基","明宣宗","明","1425—1435",[8,8,7,8,8,8],"仁宣之治、平定汉王之乱；整顿吏治；弃安南","（史评）宣宗英明，仁宣之治，明朝极盛。","斗蛐蛐是爱好，治国是正业，仁宣之治名不虚传。"],
+["朱祁镇","明英宗","明","1435—1449，1457—1464",[4,5,3,4,5,6],"宠信王振、土木堡之变被俘；夺门之变复位；杀于谦","（史评）英宗宠信宦官，土木之变，国几倾覆。","被俘皇帝，复位后杀救国功臣于谦，昏聩。"],
+["朱见深","明宪宗","明","1464—1487",[6,6,6,6,5,6],"成化之治、平反于谦；宠万贵妃、设西厂；犁庭扫穴","（史评）宪宗宽仁，然宠信宦官。","姐弟恋皇帝，政绩中规中矩，西厂是污点。"],
+["朱厚照","明武宗（正德帝）","明","1505—1521",[5,4,7,4,7,6],"宠刘瑾、建豹房；应州大捷亲征蒙古；南巡落水早逝","（史评）武宗荒嬉，然应州之捷，亲冒矢石。","玩主皇帝，但应州之战真敢亲自上阵砍人。"],
+["朱厚熜","明世宗（嘉靖帝）","明","1521—1566",[7,5,6,6,6,7],"大礼议集权；嘉靖中兴、抗倭；晚年修道炼丹二十年不上朝","（史评）世宗初政清明，后溺于玄修。","权谋顶级、炼丹误国，海瑞骂他骂得对。"],
+["朱翊钧","明神宗（万历帝）","明","1572—1620",[6,6,7,6,5,7],"张居正改革、万历中兴；三大征全胜；三十年不上朝、矿税害民","（史评）神宗初政清明，后怠于政事，国事日非。","前十年靠张居正，后三十年靠不上朝，明亡远因。"],
+["朱由检","明思宗（崇祯帝）","明","1627—1644",[6,3,4,5,6,7],"勤政节俭、铲除魏忠贤；连换首辅、误杀袁崇焕；煤山自缢","朕非亡国之君，诸臣皆亡国之臣。","勤政亡国君，能力配不上局面，死得有骨气。"],
+["努尔哈赤","清太祖","清","1616—1626",[9,6,9,8,8,9],"统一女真、建立后金；创八旗制度；萨尔浒大败明军","（史评）太祖起于建州，统一女真，肇基王业。","十三副铠甲起兵，清朝基业他一手打下。"],
+["皇太极","清太宗","清","1626—1643",[9,7,9,9,8,9],"改国号大清、改族名满洲；松锦大捷；完善制度招揽汉臣","（史评）太宗文治武功，清朝之兴自此始。","清朝真正的缔造者，制度建设比老爹高一档。"],
+["福临","清世祖（顺治帝）","清","1643—1661",[6,6,7,6,6,7],"入关定鼎北京；多尔衮摄政后亲政；晚年向佛早逝","（史评）世祖入关定鼎，然英年早逝。","六岁登基入关，亲政后有作为，二十四岁病逝。"],
+["玄烨","清圣祖（康熙帝）","清","1661—1722",[9,8,9,8,9,9],"擒鳌拜、平三藩、收台湾；三征噶尔丹、雅克萨之战；康乾盛世开创者","（史评）圣祖仁皇帝，文治武功，千古一帝。","在位六十一年，文治武功俱全，千古一帝候选。"],
+["胤禛","清世宗（雍正帝）","清","1722—1735",[8,9,7,9,7,8],"摊丁入亩、火耗归公；设军机处、整顿吏治；改土归流","（史评）世宗励精图治，吏治清明，国库充盈。","最勤政的皇帝，改革刀刀见血，给乾隆攒下家底。"],
+["弘历","清高宗（乾隆帝）","清","1735—1796",[8,8,8,7,8,9],"十全武功、版图极盛；编《四库全书》；晚年宠和珅、闭关锁国","（史评）高宗十全武功，然晚年怠政，国势日衰。","盛世顶峰的皇帝，也是衰落的起点，文字狱是污点。"],
+["颙琰","清仁宗（嘉庆帝）","清","1796—1820",[6,6,5,6,5,6],"诛和珅、整顿吏治；平白莲教；守成无力扭转衰势","（史评）仁宗守成，然国势日衰。","杀和珅是高光时刻，余生在衰落中守成。"],
+["旻宁","清宣宗（道光帝）","清","1820—1850",[5,5,3,5,5,6],"节俭治国、禁烟运动；鸦片战争战败签南京条约","（史评）宣宗节俭，然鸦片战争，国威大损。","最节俭的皇帝，裤子打补丁，却输了鸦片战争。"],
+["奕詝","清文宗（咸丰帝）","清","1850—1861",[4,3,3,4,4,5],"太平天国爆发；第二次鸦片战争、火烧圆明园；热河病逝","（史评）文宗在位，内忧外患，国事日非。","内忧外患全赶上，圆明园被烧后一病不起。"],
+["载淳","清穆宗（同治帝）","清","1861—1875",[4,5,5,5,4,5],"两宫垂帘、同治中兴；平太平天国捻军；亲政后早逝","（史评）同治中兴，然帝年少早逝。","中兴是慈禧与曾国藩的，他十九岁就没了。"],
+["载湉","清德宗（光绪帝）","清","1875—1908",[6,4,3,7,6,7],"戊戌变法百日维新；甲午战败；被慈禧囚禁瀛台十年","（史评）德宗有志变法，然受制于慈禧。","有心变法无力回天，傀儡皇帝的悲剧。"],
+["溥仪","清逊帝（宣统帝）","清","1908—1912",[3,2,1,2,5,6],"三岁登基、辛亥退位；两次复辟失败；伪满洲国傀儡","（自述）我的一生，前半生是皇帝，后半生是公民。","中国最后一位皇帝，一生被时代推着走。"]
+];
+var state={sel:0,cmp:43,cmpOn:false,dynasty:"全部",query:"",rankDim:0};
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function overall(L){var s=0;for(var i=0;i<6;i++)s+=L[4][i];return GRADES[Math.max(0,Math.min(8,Math.round(s/6)-1))]}
+function color(L){return DC[L[2]]||"#a83226"}
+document.getElementById("heroText").textContent="从秦始皇到溥仪，共收录 "+LEADERS.length+" 位皇帝：秦汉三国、两晋南北朝、隋唐五代、宋辽金夏、元明清各朝重要君主（含武则天与辽、金、西夏皇帝），按年代顺序排列。六个维度、九档评级，点一位皇帝看他的雷达图、代表政策与名言。";
+var dynasties=["全部"];LEADERS.forEach(function(L){if(dynasties.indexOf(L[2])<0)dynasties.push(L[2])});
+var dbar=document.getElementById("dynastyBar");
+dynasties.forEach(function(d){var b=document.createElement("button");b.className="chip";b.type="button";b.textContent=d;b.setAttribute("aria-pressed",d==="全部"?"true":"false");
+b.onclick=function(){state.dynasty=d;Array.prototype.forEach.call(dbar.querySelectorAll(".chip"),function(c){c.setAttribute("aria-pressed",c.textContent===d?"true":"false")});renderList()};
+dbar.appendChild(b)});
+var gs=document.getElementById("gradeScale");
+gs.innerHTML='<span class="gs-label">弱</span>'+GRADES.map(function(g,i){return '<span class="gs'+(i===8?" gs-top":"")+'">'+g+"</span>"+(i<8?'<span class="gs-arrow">→</span>':"")}).join("")+'<span class="gs-label">强</span>';
+function matches(L){if(state.dynasty!=="全部"&&L[2]!==state.dynasty)return false;
+if(!state.query)return true;var q=state.query;
+return (L[0]+L[1]+L[2]+L[5]+L[7]).indexOf(q)>=0}
+function renderList(){
+var box=document.getElementById("leaderList");box.innerHTML="";var n=0;
+LEADERS.forEach(function(L,i){if(!matches(L))return;n++;
+var b=document.createElement("button");b.type="button";
+b.className="leader-btn"+(i===state.sel?" active":"")+(state.cmpOn&&i===state.cmp?" compare-active":"");
+b.innerHTML='<i class="dot" style="background:'+color(L)+'"></i><b>'+esc(L[0])+'</b><span>'+esc(L[1])+" · "+esc(L[2])+" · 综合 "+overall(L)+"</span>";
+b.onclick=function(){state.sel=i;renderAll()};
+box.appendChild(b)});
+if(n===0)box.innerHTML='<div class="no-result"><b>没找到这位皇帝</b><br>换个姓名、庙号或成就关键词试试，如「康熙」「科举」「长城」。</div>';
+document.getElementById("searchCount").textContent="共 "+LEADERS.length+" 位，当前显示 "+n+" 位";
+}
+var searchEl=document.getElementById("search");
+searchEl.addEventListener("input",function(){state.query=searchEl.value.trim();renderList()});
+document.getElementById("searchClear").onclick=function(){searchEl.value="";state.query="";renderList();searchEl.focus()};
+var cmpSel=document.getElementById("compareSelect");
+LEADERS.forEach(function(L,i){var o=document.createElement("option");o.value=i;o.textContent=L[0]+"（"+L[1]+" · "+L[2]+"）";cmpSel.appendChild(o)});
+cmpSel.value=state.cmp;
+cmpSel.onchange=function(){state.cmp=+cmpSel.value;if(state.cmpOn)renderAll();else renderList()};
+var cmpBtn=document.getElementById("compareToggle");
+cmpBtn.onclick=function(){state.cmpOn=!state.cmpOn;cmpBtn.setAttribute("aria-pressed",state.cmpOn?"true":"false");cmpBtn.textContent=state.cmpOn?"关闭对比":"开启对比";renderAll()};
+function pt(cx,cy,r,ang){return [cx+r*Math.cos(ang),cy+r*Math.sin(ang)]}
+function renderRadar(){
+var A=LEADERS[state.sel],B=LEADERS[state.cmp];
+document.getElementById("legend").innerHTML='<span><i style="background:'+color(A)+'"></i>'+esc(A[0])+" "+esc(A[1])+"</span>"+
+(state.cmpOn?'<span><i style="background:'+color(B)+'"></i>'+esc(B[0])+" "+esc(B[1])+"</span>":"");
+var cx=260,cy=225,R=155,svg="";
+for(var ring=1;ring<=9;ring++){var pts=[];
+for(var i=0;i<6;i++){var p=pt(cx,cy,R*ring/9,-Math.PI/2+i*Math.PI/3);pts.push(p[0].toFixed(1)+","+p[1].toFixed(1))}
+svg+='<polygon points="'+pts.join(" ")+'" fill="none" stroke="var(--line)" stroke-width="1"/>'}
+for(var i=0;i<6;i++){var p=pt(cx,cy,R,-Math.PI/2+i*Math.PI/3);
+svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="var(--line)"/>';
+var lp=pt(cx,cy,R+34,-Math.PI/2+i*Math.PI/3);
+svg+='<text x="'+lp[0]+'" y="'+lp[1]+'" text-anchor="middle" dominant-baseline="middle" font-size="16" font-weight="700" fill="var(--ink)" font-family="Noto Serif SC,serif">'+DIMS[i]+"</text>"}
+function poly(L,fillOp){var pts=[];
+for(var i=0;i<6;i++){var p=pt(cx,cy,R*L[4][i]/9,-Math.PI/2+i*Math.PI/3);pts.push(p[0].toFixed(1)+","+p[1].toFixed(1))}
+var s='<polygon points="'+pts.join(" ")+'" fill="'+color(L)+'" fill-opacity="'+fillOp+'" stroke="'+color(L)+'" stroke-width="2.5" stroke-linejoin="round"/>';
+for(var i=0;i<6;i++){var p=pt(cx,cy,R*L[4][i]/9,-Math.PI/2+i*Math.PI/3);
+s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="'+color(L)+'"/>'}
+return s}
+if(state.cmpOn)svg+=poly(B,.14);
+svg+=poly(A,.28);
+document.getElementById("radar").innerHTML=svg;
+}
+function renderDetail(){
+var L=LEADERS[state.sel];
+var maxI=0,minI=0;
+for(var i=1;i<6;i++){if(L[4][i]>L[4][maxI])maxI=i;if(L[4][i]<L[4][minI])minI=i}
+var bars=DIMS.map(function(d,i){
+return '<div class="bar-row"><span>'+d+'</span><div class="bar-track"><div class="bar-fill" style="width:'+(L[4][i]/9*100)+'%;background:'+color(L)+'"></div></div><output>'+GRADES[L[4][i]-1]+"</output></div>"}).join("");
+var pols=L[5].split("；").map(function(p){return '<div class="policy">'+esc(p)+"</div>"}).join("");
+document.getElementById("detail").innerHTML=
+'<div class="detail-top"><div><h2>'+esc(L[0])+" · "+esc(L[1])+'</h2><div class="meta">'+esc(L[2])+"朝 · 在位 "+esc(L[3])+'</div></div>'+
+'<div class="overall"><b>'+overall(L)+'</b><span>综合评级</span></div></div>'+
+'<div class="bars">'+bars+"</div>"+
+'<div class="section-label">代表政策 / 成就</div><div class="policies">'+pols+"</div>"+
+'<div class="section-label">名言 · 史评</div><p class="quote">「'+esc(L[6])+"」</p>"+
+'<div class="section-label">点评</div><p class="comment">'+esc(L[7])+"</p>"+
+'<div class="section-label">长短板</div><div class="strengths">'+
+"<div><b>长板 · "+DIMS[maxI]+"（"+GRADES[L[4][maxI]-1]+"）</b>六维中最强的一项，是他立身与留名的主要资本。</div>"+
+"<div><b>短板 · "+DIMS[minI]+"（"+GRADES[L[4][minI]-1]+"）</b>六维中最弱的一项，往往也是其败局或争议的源头。</div></div>";
+}
+var rbar=document.getElementById("rankBar");
+DIMS.concat(["综合"]).forEach(function(d,i){var b=document.createElement("button");b.className="chip";b.type="button";b.textContent=d;
+b.setAttribute("aria-pressed",i===0?"true":"false");
+b.onclick=function(){state.rankDim=i;Array.prototype.forEach.call(rbar.querySelectorAll(".chip"),function(c,j){c.setAttribute("aria-pressed",j===i?"true":"false")});renderRank()};
+rbar.appendChild(b)});
+function renderRank(){
+var idx=LEADERS.map(function(L,i){return i});
+function val(i){if(state.rankDim<6)return LEADERS[i][4][state.rankDim];
+var s=0;for(var k=0;k<6;k++)s+=LEADERS[i][4][k];return s/6}
+idx.sort(function(a,b){return val(b)-val(a)||a-b});
+var top=idx.slice(0,15);
+document.getElementById("rankList").innerHTML=top.map(function(i,r){
+var L=LEADERS[i];var g=state.rankDim<6?GRADES[L[4][state.rankDim]-1]:overall(L);
+return '<button type="button" class="rank-row" data-i="'+i+'"><span class="no">'+(r+1)+"</span><span><b>"+esc(L[0])+"</b> <span>"+esc(L[1])+" · "+esc(L[2])+" · 在位 "+esc(L[3])+"</span></span><output>"+g+"</output></button>"}).join("");
+Array.prototype.forEach.call(document.querySelectorAll(".rank-row"),function(row){
+row.onclick=function(){state.sel=+row.getAttribute("data-i");renderAll();window.scrollTo({top:0,behavior:"smooth"})}});
+}
+function renderAll(){renderList();renderRadar();renderDetail();renderRank()}
+renderAll();
+</script>
+</body>
+</html>
