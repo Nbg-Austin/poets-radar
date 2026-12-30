@@ -1,0 +1,2603 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>日本·朝鲜半岛·东南亚诗人雷达图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2f3f1; --panel:#ffffff; --panel2:#e9ebe7; --ink:#191d20; --muted:#5f6a6e;
+  --line:#d8dcd6; --accent:#9c3d54; --accent-soft:#f3e2e6; --gold:#9a7418;
+  --shadow:0 10px 30px rgba(25,35,35,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#11151a;--panel:#1a2027;--panel2:#232b34;--ink:#ece9e0;--muted:#a7b0b5;--line:#303a44;--accent:#e08aa0;--accent-soft:#38222a;--gold:#d9b45c;--shadow:0 10px 30px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans SC",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;cursor:pointer;min-height:40px}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 18px 56px}
+.hero{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;margin-bottom:22px}
+.hero h1{font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(34px,6vw,58px);line-height:1.08;margin:0 0 10px;letter-spacing:.02em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{margin:0;color:var(--muted);line-height:1.7;max-width:620px}
+.seal{flex:0 0 auto;width:74px;height:74px;border:3px solid var(--accent);color:var(--accent);border-radius:8px;display:grid;place-items:center;font-family:"Noto Serif SC",serif;font-weight:900;font-size:26px;line-height:1.15;text-align:center;transform:rotate(3deg)}
+.search-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 4px}
+.search-box{flex:1 1 280px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 8px 0 16px;box-shadow:var(--shadow)}
+.search-box svg{flex:0 0 auto;color:var(--muted)}
+.search-box input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;min-height:48px;outline:none}
+.search-box input::placeholder{color:var(--muted)}
+.search-clear{border:0;background:var(--panel2);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700}
+.search-count{color:var(--muted);font-size:14px}
+.no-result{border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted);line-height:1.8;width:100%}
+.no-result b{color:var(--ink);font-family:"Noto Serif SC",serif;font-size:18px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 12px}
+.toolbar .label{font-size:13px;color:var(--muted);margin-right:2px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.poets{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:20px}
+.poet-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:9px 14px;display:flex;align-items:center;gap:9px;text-align:left;transition:border-color .15s,transform .15s}
+.poet-btn:hover{transform:translateY(-1px)}
+.poet-btn .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+.poet-btn b{font-family:"Noto Serif SC",serif;font-size:17px}
+.poet-btn span{font-size:12px;color:var(--muted)}
+.poet-btn.active{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+.poet-btn.compare-active{border-style:dashed;box-shadow:inset 0 0 0 1px currentColor}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.card h2{font-family:"Noto Serif SC",serif;margin:0;font-size:24px}
+.radar-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#radar{width:100%;height:auto;display:block}
+.dim-note{color:var(--muted);font-size:13px;line-height:1.7;margin:4px 0 0}
+.grade-scale{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.grade-scale .gs-label{font-size:13px;color:var(--muted);margin-right:2px}
+.grade-scale .gs{font-family:"Noto Serif SC",serif;font-weight:900;font-size:15px;border:1px solid var(--line);border-radius:9px;padding:4px 10px;background:var(--panel2);line-height:1.3}
+.grade-scale .gs-arrow{color:var(--muted);font-size:12px}
+.grade-scale .gs-top{background:var(--accent);border-color:var(--accent);color:#fff}
+.bar-row output,.rank-row output{font-family:"Noto Serif SC",serif;font-weight:900}
+.compare-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding-top:16px;border-top:1px solid var(--line)}
+.compare-row select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:6px 10px;font:inherit}
+.toggle{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700}
+.toggle[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.detail-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.detail-top h2{font-size:38px;line-height:1.1}
+.meta{color:var(--muted);margin-top:6px;line-height:1.6;font-size:14px}
+.score-badge{text-align:center;background:var(--accent-soft);border-radius:16px;padding:10px 16px;flex:0 0 auto}
+.score-badge b{display:block;font-size:30px;line-height:1;color:var(--accent);font-family:"Noto Serif SC",serif}
+.score-badge span{font-size:12px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}
+.tag{font-size:13px;background:var(--panel2);border-radius:999px;padding:5px 11px}
+.verse{font-family:"Noto Serif SC",serif;font-size:20px;line-height:1.75;border-left:3px solid var(--accent);padding:2px 0 2px 16px;margin:18px 0}
+.verse small{display:block;font-family:"Noto Sans SC",sans-serif;font-size:13px;color:var(--muted);margin-top:4px}
+.comment{line-height:1.8;color:var(--ink)}
+.works{background:var(--accent-soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0;line-height:1.9}
+.works b{display:block;font-family:"Noto Serif SC",serif;font-size:14px;letter-spacing:.35em;color:var(--accent);margin-bottom:4px}
+.works span{font-family:"Noto Serif SC",serif;font-size:18px;font-weight:700;color:var(--ink)}
+.bars{margin-top:20px;display:grid;gap:11px}
+.bar-row{display:grid;grid-template-columns:76px 1fr 46px;gap:10px;align-items:center;font-size:14px}
+.bar-track{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:99px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.bar-cmp{position:absolute;top:0;height:100%;width:3px;background:var(--ink);opacity:.75;border-radius:2px;transition:left .6s}
+.bar-row output{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.verdict{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.verdict div{background:var(--panel2);border-radius:14px;padding:14px}
+.verdict h3{margin:0 0 6px;font-size:14px}
+.verdict p{margin:0;line-height:1.65;font-size:14px;color:var(--muted)}
+.section{margin-top:34px}
+.section h2{font-family:"Noto Serif SC",serif;font-size:28px;margin:0 0 6px}
+.section>p{color:var(--muted);margin:0 0 16px;line-height:1.7}
+.dim-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.rank{display:grid;gap:8px}
+.rank-row{display:grid;grid-template-columns:34px 118px 1fr 52px;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:10px 14px}
+.rank-row .no{font-family:"Noto Serif SC",serif;font-weight:900;color:var(--muted);font-size:18px}
+.rank-row:nth-child(1) .no{color:var(--gold)}
+.rank-row b{font-family:"Noto Serif SC",serif;font-size:17px}
+.rank-track{height:9px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.rank-fill{height:100%;border-radius:99px}
+.rank-row output{font-weight:700;text-align:right}
+.foot{margin-top:36px;color:var(--muted);font-size:13px;line-height:1.8;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:820px){
+  .grid{grid-template-columns:1fr}
+  .seal{display:none}
+  .wrap{padding:20px 14px 48px}
+  .card{padding:18px 16px}
+  .rank-row{grid-template-columns:28px 92px 1fr 46px;gap:8px;padding:10px 12px}
+  .verdict{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <div>
+      <h1>东亚与东南亚诗人<em>雷达图</em></h1>
+      <p>日本、朝鲜半岛与东南亚各国共 92 位诗人，从《万叶集》的歌圣到当代桂冠诗人，六项与诗有关的能力，每项按 E、D、C、B、A、S、SS、SSS、EX 九档评级，越往后越厉害。搜姓名、国家或代表作找人，点一位看他的代表作与长短板，再拉一位来同台对比——芭蕉和尹东柱，谁更强？</p>
+    </div>
+    <div class="seal" aria-hidden="true">东亚<br>诗坛</div>
+  </header>
+
+  <div class="search-row">
+    <label class="search-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+      <input id="searchInput" type="search" placeholder="搜诗人：姓名、国家或代表作，如「芭蕉」「金云翘传」「越南」" aria-label="搜索诗人">
+      <button class="search-clear" id="searchClear" type="button" hidden>清除</button>
+    </label>
+    <span class="search-count" id="searchCount" aria-live="polite"></span>
+  </div>
+
+  <div class="toolbar" role="group" aria-label="按国家或地区筛选">
+    <span class="label">国家/地区</span>
+    <button class="chip" data-period="全部" aria-pressed="true">全部</button>
+    <button class="chip" data-period="日本" aria-pressed="false">日本</button>
+    <button class="chip" data-period="朝鲜半岛" aria-pressed="false">朝鲜半岛</button>
+    <button class="chip" data-period="越南" aria-pressed="false">越南</button>
+    <button class="chip" data-period="泰国" aria-pressed="false">泰国</button>
+    <button class="chip" data-period="缅甸" aria-pressed="false">缅甸</button>
+    <button class="chip" data-period="印度尼西亚" aria-pressed="false">印度尼西亚</button>
+    <button class="chip" data-period="马来西亚" aria-pressed="false">马来西亚</button>
+    <button class="chip" data-period="菲律宾" aria-pressed="false">菲律宾</button>
+    <button class="chip" data-period="新加坡" aria-pressed="false">新加坡</button>
+    <button class="chip" data-period="柬埔寨" aria-pressed="false">柬埔寨</button>
+    <button class="chip" data-period="老挝" aria-pressed="false">老挝</button>
+    <button class="chip" data-period="东帝汶" aria-pressed="false">东帝汶</button>
+  </div>
+  <div class="poets" id="poets" aria-label="选择诗人"></div>
+
+  <div class="grid">
+    <section class="card" aria-label="能力雷达图">
+      <div class="radar-head">
+        <h2>能力雷达</h2>
+        <div class="legend" id="legend"></div>
+      </div>
+      <svg id="radar" viewBox="0 0 520 460" role="img" aria-label="诗人六维能力雷达图"></svg>
+      <div class="grade-scale" id="gradeScale" aria-label="评级档位，从低到高"></div>
+      <p class="dim-note">六维：意象想象 · 情感深度 · 格律工整 · 炼字功力 · 题材广度 · 后世影响。每项分九档，雷达图一圈一档，最外圈是 EX。评级为趣味评议，不是学术定论——不服可以心里默默改档。</p>
+      <div class="compare-row">
+        <button class="toggle" id="compareToggle" aria-pressed="false">＋ 拉一位来对比</button>
+        <label id="comparePick" hidden>对比对象
+          <select id="compareSelect" aria-label="选择对比诗人"></select>
+        </label>
+      </div>
+    </section>
+
+    <section class="card" id="detail" aria-live="polite"></section>
+  </div>
+
+  <section class="section">
+    <h2>单项排行榜</h2>
+    <p>换一个维度，看谁是这一项的第一。点任意一行，跳回上方看他的完整雷达。</p>
+    <div class="dim-tabs" id="dimTabs" role="group" aria-label="选择排行维度"></div>
+    <div class="rank" id="rank"></div>
+  </section>
+
+  <p class="foot">诗人小传、代表作与名句均为通行说法，外国诗行多为意译；生卒年有争议者取常见说法。能力评级（E 到 EX）是为方便比较而设的趣味评议，依据各家风格与文学史地位粗估，图一乐，也图一眼看清各人长短。</p>
+</main>
+
+<script>
+var DIMS = ["意象想象","情感深度","格律工整","炼字功力","题材广度","后世影响"];
+var POETS = [
+ {
+  "name": "柿本人麻吕",
+  "years": "约660–724",
+  "period": "日本",
+  "title": "飞鸟·万叶歌圣",
+  "color": "#8a4b3a",
+  "scores": [
+   92,
+   90,
+   88,
+   90,
+   84,
+   95
+  ],
+  "tags": [
+   "万叶集"
+  ],
+  "verse": "天离海原，云涛涌起，月船隐入星林。",
+  "verseFrom": "《万叶集》卷七（意译）",
+  "works": "《万叶集》长歌《高市皇子挽歌》《近江荒都歌》",
+  "comment": "被尊为“歌圣”，把长歌推向庄严宏大的极致，奠定日本和歌的古典范式。",
+  "strong": "长歌结构与挽歌的庄重感无人能及。",
+  "weak": "存世作品多经《万叶集》编选，个人面貌隔着一层编纂。"
+ },
+ {
+  "name": "山部赤人",
+  "years": "生卒不详·8世纪",
+  "period": "日本",
+  "title": "奈良·万叶歌人",
+  "color": "#9c6644",
+  "scores": [
+   90,
+   82,
+   86,
+   88,
+   76,
+   84
+  ],
+  "tags": [
+   "万叶集"
+  ],
+  "verse": "田子浦边望富士，雪白高岭映晴空。",
+  "verseFrom": "《万叶集》卷三（意译）",
+  "works": "《万叶集》富士山歌、吉野行幸歌",
+  "comment": "与人麻吕并称“山柿”，写景清澄明净，富士山一首成日本山水歌的原点。",
+  "strong": "景物描写干净利落，画面感极强。",
+  "weak": "题材集中于行幸与山水，情感幅度偏窄。"
+ },
+ {
+  "name": "大伴家持",
+  "years": "718–785",
+  "period": "日本",
+  "title": "奈良·万叶集编者",
+  "color": "#7d5a44",
+  "scores": [
+   84,
+   86,
+   84,
+   82,
+   88,
+   90
+  ],
+  "tags": [
+   "万叶集"
+  ],
+  "verse": "春日迟迟，云雀高唱，忧心难遣。",
+  "verseFrom": "《万叶集》卷十九（意译）",
+  "works": "《万叶集》编纂、春愁三首",
+  "comment": "《万叶集》最后的编者，自己的歌细腻多思，春愁三首是万叶晚期的抒情高峰。",
+  "strong": "既是诗人又是编者，保存了整个时代的歌声。",
+  "weak": "贵族忧郁气重，气势不及人麻吕。"
+ },
+ {
+  "name": "小野小町",
+  "years": "约825–约900",
+  "period": "日本",
+  "title": "平安·六歌仙",
+  "color": "#b04a6e",
+  "scores": [
+   88,
+   94,
+   90,
+   92,
+   72,
+   93
+  ],
+  "tags": [
+   "六歌仙"
+  ],
+  "verse": "花色移人世，徒然虚度，春雨潇潇凝望中。",
+  "verseFrom": "《古今和歌集》（意译）",
+  "works": "《古今和歌集》所收18首、《小町集》",
+  "comment": "平安六歌仙中唯一的女性，艳丽与哀伤并存，“花之色”一首道尽无常之美。",
+  "strong": "以花喻人，艳与哀在一首里同时成立。",
+  "weak": "存世确作不多，传说层层包裹真身。"
+ },
+ {
+  "name": "在原业平",
+  "years": "825–880",
+  "period": "日本",
+  "title": "平安·六歌仙",
+  "color": "#a05a7a",
+  "scores": [
+   86,
+   90,
+   82,
+   84,
+   78,
+   88
+  ],
+  "tags": [
+   "六歌仙"
+  ],
+  "verse": "月非昔月，春非昔春，唯我身仍是故身。",
+  "verseFrom": "《古今和歌集》（意译）",
+  "works": "《伊势物语》主人公原型、《古今和歌集》所收30首",
+  "comment": "风流贵公子，恋歌与羁旅歌皆真挚，《伊势物语》以他为原型流传千年。",
+  "strong": "真情直抒，恋歌不做作。",
+  "weak": "技巧圆熟度不及后世歌人。"
+ },
+ {
+  "name": "纪贯之",
+  "years": "约872–945",
+  "period": "日本",
+  "title": "平安·古今集编者",
+  "color": "#6a7a4f",
+  "scores": [
+   84,
+   82,
+   92,
+   86,
+   80,
+   90
+  ],
+  "tags": [
+   "古今和歌集"
+  ],
+  "verse": "人情易变，樱花年年依旧开。",
+  "verseFrom": "《古今和歌集》（意译）",
+  "works": "《古今和歌集》假名序、《土佐日记》",
+  "comment": "主持编纂《古今和歌集》并写下日本最早的歌论序言，确立和歌的正统。",
+  "strong": "理论与创作双修，定下千年规矩。",
+  "weak": "自作歌的锋芒被编者身份掩盖。"
+ },
+ {
+  "name": "紫式部",
+  "years": "约973–约1014",
+  "period": "日本",
+  "title": "平安·物语作家",
+  "color": "#6b4a8a",
+  "scores": [
+   94,
+   92,
+   84,
+   90,
+   86,
+   97
+  ],
+  "tags": [
+   "源氏物语"
+  ],
+  "verse": "巡礼终了，薄云遮月，人生如梦。",
+  "verseFrom": "《源氏物语》歌（意译）",
+  "works": "《源氏物语》《紫式部日记》",
+  "comment": "以《源氏物语》写尽平安贵族的爱与无常，和歌与物语互为表里，世界文学级人物。",
+  "strong": "心理描写与意象经营登峰造极。",
+  "weak": "纯以和歌论，存世数量不多。"
+ },
+ {
+  "name": "清少纳言",
+  "years": "约966–约1025",
+  "period": "日本",
+  "title": "平安·随笔作家",
+  "color": "#c47a3a",
+  "scores": [
+   90,
+   80,
+   82,
+   88,
+   84,
+   92
+  ],
+  "tags": [
+   "枕草子"
+  ],
+  "verse": "春，曙为最；夏，夜为最。",
+  "verseFrom": "《枕草子》开篇（意译）",
+  "works": "《枕草子》",
+  "comment": "《枕草子》的机智与审美清单开创随笔文学，笔锋明快如夏夜萤火。",
+  "strong": "观察与措辞的敏锐无人能比。",
+  "weak": "情感深度让位于机锋与趣味。"
+ },
+ {
+  "name": "西行",
+  "years": "1118–1190",
+  "period": "日本",
+  "title": "平安末·漂泊歌僧",
+  "color": "#5a7a6a",
+  "scores": [
+   92,
+   90,
+   86,
+   88,
+   80,
+   91
+  ],
+  "tags": [
+   "山家集"
+  ],
+  "verse": "愿死于春花之下，二月望月之时。",
+  "verseFrom": "《山家集》（意译）",
+  "works": "《山家集》《西行法师家集》",
+  "comment": "弃武士身份出家漂泊一生，樱花与月是他全部的信仰，歌风孤高清寂。",
+  "strong": "以一生践行一种美学，歌与人合一。",
+  "weak": "题材高度集中，不喜者觉单调。"
+ },
+ {
+  "name": "藤原定家",
+  "years": "1162–1241",
+  "period": "日本",
+  "title": "镰仓·新古今集编者",
+  "color": "#4f6a8a",
+  "scores": [
+   90,
+   84,
+   95,
+   94,
+   78,
+   92
+  ],
+  "tags": [
+   "新古今和歌集"
+  ],
+  "verse": "见渡春桥，霜白如雪，夜半明月。",
+  "verseFrom": "《新古今和歌集》（意译）",
+  "works": "《新古今和歌集》《小仓百人一首》编选",
+  "comment": "“幽玄”美学的集大成者，炼字炼到极致，编《百人一首》影响日本人千年。",
+  "strong": "格律与辞藻的精密度登顶。",
+  "weak": "过于雕琢，初读如隔雾看花。"
+ },
+ {
+  "name": "松尾芭蕉",
+  "years": "1644–1694",
+  "period": "日本",
+  "title": "江户·俳圣",
+  "color": "#3a6b4f",
+  "scores": [
+   95,
+   90,
+   92,
+   94,
+   86,
+   97
+  ],
+  "tags": [
+   "俳句"
+  ],
+  "verse": "古池呀，青蛙跳入，水声清响。",
+  "verseFrom": "《春日》俳句（意译）",
+  "works": "《奥之细道》《野曝纪行》、俳句千余首",
+  "comment": "把俳句从游戏提升为艺术，“闲寂”美学影响全球，古池一首人人能诵。",
+  "strong": "十七音里装下整个宇宙的静。",
+  "weak": "形式极短，长篇叙事非其所长。"
+ },
+ {
+  "name": "与谢芜村",
+  "years": "1716–1784",
+  "period": "日本",
+  "title": "江户·俳人画家",
+  "color": "#7a8a3a",
+  "scores": [
+   92,
+   82,
+   88,
+   90,
+   84,
+   88
+  ],
+  "tags": [
+   "俳句"
+  ],
+  "verse": "菜花黄里，月在东天，日沉西。",
+  "verseFrom": "俳句（意译）",
+  "works": "《芜村句集》、俳画",
+  "comment": "俳人与画家双栖，色彩感极强，复兴芭蕉俳风，与芭蕉并称俳坛双璧。",
+  "strong": "画面与色彩的经营独步俳坛。",
+  "weak": "情感温度偏冷，理性多于热烈。"
+ },
+ {
+  "name": "小林一茶",
+  "years": "1763–1828",
+  "period": "日本",
+  "title": "江户·俳人",
+  "color": "#a67a3a",
+  "scores": [
+   84,
+   92,
+   80,
+   82,
+   82,
+   89
+  ],
+  "tags": [
+   "俳句"
+  ],
+  "verse": "露珠世界虽是露珠世界，然而，然而……",
+  "verseFrom": "俳句（意译）",
+  "works": "《我春集》《七番日记》",
+  "comment": "一生坎坷，俳句里全是对弱小生灵的怜惜，口语入句，亲切如邻家老人。",
+  "strong": "慈悲心与幽默感并存，独一无二。",
+  "weak": "格律随意，精致度不及芭蕉。"
+ },
+ {
+  "name": "正冈子规",
+  "years": "1867–1902",
+  "period": "日本",
+  "title": "明治·俳句革新者",
+  "color": "#4a7a8a",
+  "scores": [
+   86,
+   84,
+   84,
+   86,
+   88,
+   90
+  ],
+  "tags": [
+   "写生"
+  ],
+  "verse": "柿子吃了，钟声鸣响，法隆寺。",
+  "verseFrom": "俳句（意译）",
+  "works": "《病床六尺》、俳句与短歌革新",
+  "comment": "以“写生”革新俳句与短歌，三十五岁病逝却改变了日本近代诗歌的走向。",
+  "strong": "革新眼光与理论勇气一流。",
+  "weak": "英年早逝，创作期太短。"
+ },
+ {
+  "name": "与谢野晶子",
+  "years": "1878–1942",
+  "period": "日本",
+  "title": "明治大正·歌人",
+  "color": "#b04a5a",
+  "scores": [
+   90,
+   94,
+   84,
+   88,
+   86,
+   91
+  ],
+  "tags": [
+   "乱发"
+  ],
+  "verse": "柔肌热血，触之不寂寞吗，说道理的人。",
+  "verseFrom": "《乱发》（意译）",
+  "works": "歌集《乱发》、反战诗《君死勿去》",
+  "comment": "以《乱发》冲破明治女性束缚，恋歌热烈大胆，反战诗更显骨气。",
+  "strong": "情感的强度与勇气压倒同时代人。",
+  "weak": "后期作品锋芒渐收。"
+ },
+ {
+  "name": "石川啄木",
+  "years": "1886–1912",
+  "period": "日本",
+  "title": "明治·歌人",
+  "color": "#5a6a9c",
+  "scores": [
+   82,
+   90,
+   78,
+   84,
+   84,
+   87
+  ],
+  "tags": [
+   "一握砂"
+  ],
+  "verse": "东海小岛礁石白沙，我泪沾湿与蟹嬉。",
+  "verseFrom": "《一握砂》（意译）",
+  "works": "歌集《一握砂》《悲伤的玩具》",
+  "comment": "贫困与漂泊中写三行短歌，日常口语入诗，二十六岁逝世成青春象征。",
+  "strong": "把生活之苦写得人人有共鸣。",
+  "weak": "形式与题材都偏窄。"
+ },
+ {
+  "name": "岛崎藤村",
+  "years": "1872–1943",
+  "period": "日本",
+  "title": "明治·浪漫诗人",
+  "color": "#6a5a8a",
+  "scores": [
+   86,
+   88,
+   84,
+   84,
+   90,
+   88
+  ],
+  "tags": [
+   "若菜集"
+  ],
+  "verse": "初恋的味，薄红的林檎落在我手。",
+  "verseFrom": "《初恋》（意译）",
+  "works": "诗集《若菜集》、小说《破戒》",
+  "comment": "日本近代诗的开拓者，《若菜集》把浪漫主义带进明治诗坛，后转小说大家。",
+  "strong": "开风气之先，诗与小说双线推进。",
+  "weak": "诗名被小说成就盖过。"
+ },
+ {
+  "name": "萩原朔太郎",
+  "years": "1886–1942",
+  "period": "日本",
+  "title": "大正·口语自由诗",
+  "color": "#4a4a6e",
+  "scores": [
+   92,
+   88,
+   76,
+   90,
+   80,
+   89
+  ],
+  "tags": [
+   "青猫"
+  ],
+  "verse": "猫的尸骸埋在街市，冬夜月光清冷。",
+  "verseFrom": "《青猫》（意译）",
+  "works": "诗集《青猫》《月に吠える》",
+  "comment": "日本口语自由诗的奠基人，意象阴郁奇诡，“青猫”成为现代诗的图腾。",
+  "strong": "意象的独创性极强，一眼认出。",
+  "weak": "晦涩阴暗，读者门槛高。"
+ },
+ {
+  "name": "宫泽贤治",
+  "years": "1896–1933",
+  "period": "日本",
+  "title": "大正昭和·诗人童话作家",
+  "color": "#3a8a6b",
+  "scores": [
+   94,
+   92,
+   74,
+   86,
+   92,
+   93
+  ],
+  "tags": [
+   "不畏风雨"
+  ],
+  "verse": "不畏风，不畏雨，不畏雪与夏暑。",
+  "verseFrom": "《不畏风雨》（意译）",
+  "works": "诗集《春与修罗》、童话《银河铁道之夜》",
+  "comment": "生前默默无闻，死后成为日本国民诗人，宇宙、农业与信仰在他诗里合一。",
+  "strong": "想象力与慈悲心同时拉满。",
+  "weak": "生前几乎无人问津，认可来得太晚。"
+ },
+ {
+  "name": "中原中也",
+  "years": "1907–1937",
+  "period": "日本",
+  "title": "昭和·抒情诗人",
+  "color": "#7a4a6e",
+  "scores": [
+   88,
+   94,
+   72,
+   88,
+   76,
+   87
+  ],
+  "tags": [
+   "山羊之歌"
+  ],
+  "verse": "污浊的忧伤，今日小雪纷飞。",
+  "verseFrom": "《污浊的忧伤》（意译）",
+  "works": "诗集《山羊之歌》《在天的日子》",
+  "comment": "三十岁早逝的抒情天才，诗如歌谣，忧伤而有旋律，至今被年轻人传唱。",
+  "strong": "音乐性与真情，朗朗上口。",
+  "weak": "题材囿于个人忧伤。"
+ },
+ {
+  "name": "高村光太郎",
+  "years": "1883–1956",
+  "period": "日本",
+  "title": "大正昭和·雕塑诗人",
+  "color": "#8a6a3a",
+  "scores": [
+   86,
+   90,
+   76,
+   86,
+   84,
+   86
+  ],
+  "tags": [
+   "智惠子抄"
+  ],
+  "verse": "智惠子说，东京没有天空。",
+  "verseFrom": "《智惠子抄》（意译）",
+  "works": "诗集《智惠子抄》《道程》",
+  "comment": "雕塑家兼诗人，为亡妻智惠子写的诗集是日本现代情诗的巅峰。",
+  "strong": "爱情诗的真挚与克制无人能及。",
+  "weak": "战争时期的言行留下争议。"
+ },
+ {
+  "name": "室生犀星",
+  "years": "1889–1962",
+  "period": "日本",
+  "title": "大正昭和·诗人小说家",
+  "color": "#5a7a5a",
+  "scores": [
+   84,
+   88,
+   76,
+   84,
+   86,
+   84
+  ],
+  "tags": [
+   "抒情小曲集"
+  ],
+  "verse": "故乡是远方思念之物，悲伤歌唱之物。",
+  "verseFrom": "《小景异情》（意译）",
+  "works": "诗集《抒情小曲集》、小说《杏子》",
+  "comment": "以故乡金泽为原点，抒情小曲清新动人，与萩原朔太郎共创现代诗刊。",
+  "strong": "乡愁写得具体可触。",
+  "weak": "后期转向小说，诗作减少。"
+ },
+ {
+  "name": "茨木则子",
+  "years": "1926–2006",
+  "period": "日本",
+  "title": "昭和平成·女诗人",
+  "color": "#9c5a7a",
+  "scores": [
+   86,
+   90,
+   78,
+   88,
+   84,
+   86
+  ],
+  "tags": [
+   "倚靠自己的感受性"
+  ],
+  "verse": "倚靠自己的感受性，活下去。",
+  "verseFrom": "《倚靠自己的感受性》（意译）",
+  "works": "诗集《镇魂歌》《倚靠自己的感受性》",
+  "comment": "战后日本代表性女诗人，语言平实而有骨，晚年诗作更见通透。",
+  "strong": "平实语言里的力量感。",
+  "weak": "国际知名度不及男性同行。"
+ },
+ {
+  "name": "谷川俊太郎",
+  "years": "1931–2024",
+  "period": "日本",
+  "title": "战后·国民诗人",
+  "color": "#3a7a9c",
+  "scores": [
+   90,
+   86,
+   78,
+   90,
+   94,
+   92
+  ],
+  "tags": [
+   "二十亿光年的孤独"
+  ],
+  "verse": "万有引力，是互相吸引孤独的力。",
+  "verseFrom": "《二十亿光年的孤独》（意译）",
+  "works": "诗集《二十亿光年的孤独》《朝的接力》",
+  "comment": "日本最受欢迎的当代诗人，从宇宙到日常无所不写，译作遍布世界。",
+  "strong": "题材广度与亲和力双高。",
+  "weak": "产量巨大，精品率难免稀释。"
+ },
+ {
+  "name": "崔致远",
+  "years": "857–?",
+  "period": "朝鲜半岛",
+  "title": "新罗·汉诗大家",
+  "color": "#4a6b8a",
+  "scores": [
+   86,
+   84,
+   90,
+   88,
+   82,
+   88
+  ],
+  "tags": [
+   "汉诗"
+  ],
+  "verse": "秋风惟苦吟，世路少知音。",
+  "verseFrom": "《秋夜雨中》",
+  "works": "《桂苑笔耕集》",
+  "comment": "新罗入唐留学、宾贡及第的汉诗大家，被尊为朝鲜汉文学的鼻祖。",
+  "strong": "汉诗功底深厚，羁旅之情真切。",
+  "weak": "作品以汉文写成，本土读者隔一层。"
+ },
+ {
+  "name": "李奎报",
+  "years": "1168–1241",
+  "period": "朝鲜半岛",
+  "title": "高丽·文豪",
+  "color": "#5a7a6a",
+  "scores": [
+   88,
+   84,
+   88,
+   90,
+   90,
+   87
+  ],
+  "tags": [
+   "东国李相国集"
+  ],
+  "verse": "一杯酒后，江山入我怀。",
+  "verseFrom": "诗作（意译）",
+  "works": "《东国李相国集》",
+  "comment": "高丽一代文豪，诗文俱佳，题材从宫廷到田园无所不包，存诗两千余首。",
+  "strong": "产量与广度惊人，才气纵横。",
+  "weak": "应酬之作不少，精品需淘。"
+ },
+ {
+  "name": "李齐贤",
+  "years": "1287–1367",
+  "period": "朝鲜半岛",
+  "title": "高丽·益斋",
+  "color": "#6a7a8a",
+  "scores": [
+   84,
+   86,
+   88,
+   86,
+   82,
+   85
+  ],
+  "tags": [
+   "栎翁稗说"
+  ],
+  "verse": "江水东流去，人心何日归。",
+  "verseFrom": "诗作（意译）",
+  "works": "《益斋乱稿》《栎翁稗说》",
+  "comment": "高丽后期大儒，曾随忠宣王居元大都，诗风清雅，记录了时代的风云。",
+  "strong": "见识广博，诗中有史。",
+  "weak": "锋芒内敛，名气不及后辈。"
+ },
+ {
+  "name": "郑梦周",
+  "years": "1337–1392",
+  "period": "朝鲜半岛",
+  "title": "高丽末·圃隐",
+  "color": "#7a4a4a",
+  "scores": [
+   82,
+   92,
+   86,
+   84,
+   74,
+   90
+  ],
+  "tags": [
+   "丹心歌"
+  ],
+  "verse": "此身死了死了，一百番更死了，白骨为尘土，魂魄有也无，向主一片丹心，宁有改理也欤。",
+  "verseFrom": "《丹心歌》（时调）",
+  "works": "《丹心歌》《圃隐集》",
+  "comment": "高丽末忠臣，《丹心歌》一句“此身死了死了”成朝鲜半岛忠节的象征。",
+  "strong": "一首时调抵得上千言，气节入诗。",
+  "weak": "诗作数量与题材都有限。"
+ },
+ {
+  "name": "黄真伊",
+  "years": "约1506–约1560",
+  "period": "朝鲜半岛",
+  "title": "朝鲜王朝·女诗人",
+  "color": "#b04a6e",
+  "scores": [
+   88,
+   94,
+   86,
+   90,
+   76,
+   92
+  ],
+  "tags": [
+   "时调"
+  ],
+  "verse": "青山里碧溪水，莫夸易去，沧海一到难再回。",
+  "verseFrom": "时调（意译）",
+  "works": "时调《青山里碧溪水》《冬至夜》",
+  "comment": "朝鲜王朝最负盛名的女诗人，艺妓出身而才情压倒士大夫，时调艳丽深情。",
+  "strong": "恋歌的机锋与深情并存。",
+  "weak": "存世作品仅数首，传说多于文本。"
+ },
+ {
+  "name": "许兰雪轩",
+  "years": "1563–1589",
+  "period": "朝鲜半岛",
+  "title": "朝鲜王朝·女诗人",
+  "color": "#9c5a8a",
+  "scores": [
+   90,
+   90,
+   88,
+   92,
+   80,
+   89
+  ],
+  "tags": [
+   "汉诗"
+  ],
+  "verse": "广寒殿白玉楼上，仙人抚琴月明中。",
+  "verseFrom": "《游仙词》（意译）",
+  "works": "《兰雪轩集》《游仙词》",
+  "comment": "天才女诗人，汉诗清丽如仙，二十七岁早逝，诗集传到中国、日本广受推崇。",
+  "strong": "仙气与才气，汉诗功底极深。",
+  "weak": "命运多舛，创作期被婚姻与丧子截断。"
+ },
+ {
+  "name": "李滉",
+  "years": "1501–1570",
+  "period": "朝鲜半岛",
+  "title": "朝鲜王朝·退溪",
+  "color": "#4f6a5a",
+  "scores": [
+   82,
+   84,
+   90,
+   86,
+   80,
+   91
+  ],
+  "tags": [
+   "陶山十二曲"
+  ],
+  "verse": "春风花满山，秋夜月满台。",
+  "verseFrom": "《陶山十二曲》（意译）",
+  "works": "《陶山十二曲》《退溪集》",
+  "comment": "朝鲜性理学集大成者，时调《陶山十二曲》把学问写成山水清音。",
+  "strong": "哲理与自然融合得不着痕迹。",
+  "weak": "说理成分重，抒情让位于修身。"
+ },
+ {
+  "name": "李珥",
+  "years": "1536–1584",
+  "period": "朝鲜半岛",
+  "title": "朝鲜王朝·栗谷",
+  "color": "#5a6a7a",
+  "scores": [
+   82,
+   82,
+   88,
+   84,
+   84,
+   89
+  ],
+  "tags": [
+   "高山九曲歌"
+  ],
+  "verse": "高山九曲潭，世人未曾知。",
+  "verseFrom": "《高山九曲歌》（意译）",
+  "works": "《高山九曲歌》《栗谷全书》",
+  "comment": "与退溪并称双璧的儒学大家，《高山九曲歌》步朱熹武夷棹歌而自成清境。",
+  "strong": "学问与诗情兼备。",
+  "weak": "诗名为学问所掩。"
+ },
+ {
+  "name": "郑澈",
+  "years": "1536–1593",
+  "period": "朝鲜半岛",
+  "title": "朝鲜王朝·松江",
+  "color": "#3a7a8a",
+  "scores": [
+   88,
+   88,
+   90,
+   88,
+   82,
+   90
+  ],
+  "tags": [
+   "关东别曲"
+  ],
+  "verse": "江湖一叶舟，载满月光归。",
+  "verseFrom": "《关东别曲》（意译）",
+  "works": "歌辞《关东别曲》《思美人曲》《续美人曲》",
+  "comment": "朝鲜歌辞文学的巅峰，三大歌辞把忠君之情写成美人相思，流传至今。",
+  "strong": "长篇歌辞的结构与辞藻俱佳。",
+  "weak": "忠君主题在现代读者处隔一层。"
+ },
+ {
+  "name": "尹善道",
+  "years": "1587–1671",
+  "period": "朝鲜半岛",
+  "title": "朝鲜王朝·孤山",
+  "color": "#4a8a6b",
+  "scores": [
+   90,
+   86,
+   88,
+   90,
+   80,
+   88
+  ],
+  "tags": [
+   "渔父四时词"
+  ],
+  "verse": "春江水暖，渔父泛舟，江村日暮。",
+  "verseFrom": "《渔父四时词》（意译）",
+  "works": "《渔父四时词》《山中新曲》",
+  "comment": "隐居海南的自然诗人，《渔父四时词》是朝鲜时调写景的最高峰。",
+  "strong": "四时江景写得如画如歌。",
+  "weak": "远离时代风云，题材偏隐逸。"
+ },
+ {
+  "name": "朴趾源",
+  "years": "1737–1805",
+  "period": "朝鲜半岛",
+  "title": "朝鲜王朝·燕岩",
+  "color": "#7a6a3a",
+  "scores": [
+   86,
+   82,
+   84,
+   88,
+   92,
+   88
+  ],
+  "tags": [
+   "热河日记"
+  ],
+  "verse": "燕行万里，天下文章在途中。",
+  "verseFrom": "《热河日记》（意译）",
+  "works": "《热河日记》《燕岩集》",
+  "comment": "实学派代表，《热河日记》以游记写尽清朝见闻，讽刺小说亦开风气。",
+  "strong": "眼界开阔，讽刺锋利。",
+  "weak": "以散文小说见长，纯诗较少。"
+ },
+ {
+  "name": "丁若镛",
+  "years": "1762–1836",
+  "period": "朝鲜半岛",
+  "title": "朝鲜王朝·茶山",
+  "color": "#5a7a4f",
+  "scores": [
+   84,
+   88,
+   86,
+   86,
+   94,
+   90
+  ],
+  "tags": [
+   "茶山诗"
+  ],
+  "verse": "饥民满野，诗书何用。",
+  "verseFrom": "诗作（意译）",
+  "works": "《茶山诗文集》《牧民心书》",
+  "comment": "实学集大成者，流放十八年写下忧民之诗与经世之书，著作等身。",
+  "strong": "忧民之心与学识广度罕有其匹。",
+  "weak": "诗作常为政论服务。"
+ },
+ {
+  "name": "金笠",
+  "years": "1807–1863",
+  "period": "朝鲜半岛",
+  "title": "朝鲜王朝·浪人诗人",
+  "color": "#a67a3a",
+  "scores": [
+   84,
+   86,
+   80,
+   88,
+   86,
+   87
+  ],
+  "tags": [
+   "讽刺诗"
+  ],
+  "verse": "戴笠行天下，笑骂由人。",
+  "verseFrom": "诗作（意译）",
+  "works": "《金笠诗集》",
+  "comment": "戴斗笠浪迹天涯的讽刺诗人，汉诗与谚文并用，民间传诵至今。",
+  "strong": "机锋与幽默，雅俗共赏。",
+  "weak": "作品真伪混杂，考订困难。"
+ },
+ {
+  "name": "韩龙云",
+  "years": "1879–1944",
+  "period": "朝鲜半岛",
+  "title": "日据时期·万海",
+  "color": "#6b4a8a",
+  "scores": [
+   90,
+   94,
+   80,
+   90,
+   84,
+   92
+  ],
+  "tags": [
+   "君之沉默"
+  ],
+  "verse": "君去了，我的爱人去了，青山枫林向小路。",
+  "verseFrom": "《君之沉默》（意译）",
+  "works": "诗集《君之沉默》",
+  "comment": "僧人、独立运动家、诗人三位一体，《君之沉默》以情诗写家国之痛。",
+  "strong": "情与义在一首诗里同时燃烧。",
+  "weak": "象征含蓄，需背景知识才读得透。"
+ },
+ {
+  "name": "金素月",
+  "years": "1902–1934",
+  "period": "朝鲜半岛",
+  "title": "日据时期·抒情诗人",
+  "color": "#b05a7a",
+  "scores": [
+   88,
+   94,
+   84,
+   88,
+   76,
+   91
+  ],
+  "tags": [
+   "金达莱花"
+  ],
+  "verse": "我走时，厌倦我时，不言不语悄悄离去。",
+  "verseFrom": "《金达莱花》（意译）",
+  "works": "诗集《金达莱花》",
+  "comment": "韩国国民抒情诗人，《金达莱花》家喻户晓，三十二岁自尽留下绝唱。",
+  "strong": "民谣韵律与离别之情完美结合。",
+  "weak": "题材集中于离别与哀伤。"
+ },
+ {
+  "name": "郑芝溶",
+  "years": "1902–1950",
+  "period": "朝鲜半岛",
+  "title": "现代·意象派",
+  "color": "#4a7a9c",
+  "scores": [
+   92,
+   86,
+   84,
+   92,
+   82,
+   88
+  ],
+  "tags": [
+   "乡愁"
+  ],
+  "verse": "宽阔的原野东边，溪水潺潺流淌。",
+  "verseFrom": "《乡愁》（意译）",
+  "works": "诗集《郑芝溶诗集》《白鹿潭》",
+  "comment": "韩国现代诗的奠基人之一，意象精致、语言讲究，《乡愁》入选教科书。",
+  "strong": "意象经营与语言感觉一流。",
+  "weak": "战争中失踪，晚年作品散佚。"
+ },
+ {
+  "name": "尹东柱",
+  "years": "1917–1945",
+  "period": "朝鲜半岛",
+  "title": "日据末期·诗人",
+  "color": "#3a6b8a",
+  "scores": [
+   88,
+   94,
+   82,
+   90,
+   80,
+   95
+  ],
+  "tags": [
+   "序诗"
+  ],
+  "verse": "直到死亡那天，仰望天空无一丝羞愧。",
+  "verseFrom": "《序诗》（意译）",
+  "works": "诗集《天空、风、星星和诗》",
+  "comment": "在福冈监狱中死去的青年诗人，《序诗》成为韩国人精神的象征，诗集身后出版。",
+  "strong": "纯净与自省，字字是誓言。",
+  "weak": "创作期短，存诗不足百首。"
+ },
+ {
+  "name": "徐廷柱",
+  "years": "1915–2000",
+  "period": "朝鲜半岛",
+  "title": "现代·未堂",
+  "color": "#8a5a3a",
+  "scores": [
+   90,
+   88,
+   82,
+   92,
+   88,
+   89
+  ],
+  "tags": [
+   "花蛇"
+  ],
+  "verse": "蛇啊，花一样的蛇。",
+  "verseFrom": "《花蛇》（意译）",
+  "works": "诗集《花蛇集》《新罗抄》",
+  "comment": "韩国现代诗巨擘，从颓废美学到新罗精神，语言魔力极强。",
+  "strong": "语言的炼金术，意象浓烈。",
+  "weak": "亲日经历留下争议。"
+ },
+ {
+  "name": "金春洙",
+  "years": "1922–2004",
+  "period": "朝鲜半岛",
+  "title": "现代·无意义诗",
+  "color": "#5a8a7a",
+  "scores": [
+   90,
+   82,
+   80,
+   90,
+   80,
+   86
+  ],
+  "tags": [
+   "花"
+  ],
+  "verse": "我呼唤他的名字之前，他只是一个手势。",
+  "verseFrom": "《花》（意译）",
+  "works": "诗集《旗》《花》",
+  "comment": "以《花》一首定义韩国现代诗的“存在”主题，后期走向无意义诗实验。",
+  "strong": "一首诗成为文化符号。",
+  "weak": "后期实验晦涩，读者流失。"
+ },
+ {
+  "name": "白石",
+  "years": "1912–1996",
+  "period": "朝鲜半岛",
+  "title": "现代·北方诗人",
+  "color": "#6a8a9c",
+  "scores": [
+   88,
+   88,
+   80,
+   88,
+   84,
+   87
+  ],
+  "tags": [
+   "娜与我"
+  ],
+  "verse": "雪夜里，娜与我，白驴与我。",
+  "verseFrom": "《娜与我》（意译）",
+  "works": "诗集《鹿》",
+  "comment": "以北方方言与童年记忆写诗，战后留在北方，韩国诗坛迟至1980年代才重新发现他。",
+  "strong": "方言入诗的质朴与深情。",
+  "weak": "长期被南北双方共同遗忘。"
+ },
+ {
+  "name": "赵基天",
+  "years": "1913–1951",
+  "period": "朝鲜半岛",
+  "title": "朝鲜·叙事诗人",
+  "color": "#8a4a4a",
+  "scores": [
+   82,
+   86,
+   82,
+   80,
+   84,
+   82
+  ],
+  "tags": [
+   "白头山"
+  ],
+  "verse": "白头山上，抗日烽火燃。",
+  "verseFrom": "长诗《白头山》（意译）",
+  "works": "长诗《白头山》",
+  "comment": "朝鲜叙事诗的代表，长诗《白头山》奠定朝鲜现代诗歌的史诗传统。",
+  "strong": "长篇叙事的气魄。",
+  "weak": "政治宣传色彩浓，艺术性受限。"
+ },
+ {
+  "name": "高银",
+  "years": "1933–",
+  "period": "朝鲜半岛",
+  "title": "当代·万引诗",
+  "color": "#4f7a6a",
+  "scores": [
+   88,
+   88,
+   76,
+   86,
+   94,
+   90
+  ],
+  "tags": [
+   "万引"
+  ],
+  "verse": "一万人的生平，一万首诗。",
+  "verseFrom": "《万引》（意译）",
+  "works": "诗集《万引》、长诗《白头山》",
+  "comment": "韩国当代最具国际声望的诗人，《万引》为一万人各写一首诗，屡获诺奖提名。",
+  "strong": "工程浩大，题材无所不包。",
+  "weak": "产量过大，单首打磨有限。"
+ },
+ {
+  "name": "金芝河",
+  "years": "1941–2022",
+  "period": "朝鲜半岛",
+  "title": "当代·抵抗诗人",
+  "color": "#9c4a3a",
+  "scores": [
+   86,
+   90,
+   74,
+   86,
+   86,
+   88
+  ],
+  "tags": [
+   "五贼"
+  ],
+  "verse": "五贼横行，天下大乱。",
+  "verseFrom": "《五贼》（意译）",
+  "works": "诗集《黄土》《五贼》",
+  "comment": "以讽刺长诗《五贼》对抗独裁，屡次入狱，韩国抵抗文学的象征。",
+  "strong": "讽刺的勇气与民间说唱的活力。",
+  "weak": "后期思想转向引发争议。"
+ },
+ {
+  "name": "申庚林",
+  "years": "1935–2024",
+  "period": "朝鲜半岛",
+  "title": "当代·农民诗人",
+  "color": "#6a7a4a",
+  "scores": [
+   84,
+   88,
+   76,
+   84,
+   86,
+   85
+  ],
+  "tags": [
+   "农舞"
+  ],
+  "verse": "农民的舞，土地的歌。",
+  "verseFrom": "《农舞》（意译）",
+  "works": "诗集《农舞》",
+  "comment": "以农民的语言写农民的生活，开创韩国“民众诗”的先河。",
+  "strong": "泥土气息与真情实感。",
+  "weak": "艺术加工较少，粗粝感强。"
+ },
+ {
+  "name": "阮廌",
+  "years": "1380–1442",
+  "period": "越南",
+  "title": "后黎·开国功臣",
+  "color": "#4a7a5a",
+  "scores": [
+   86,
+   88,
+   88,
+   88,
+   88,
+   92
+  ],
+  "tags": [
+   "平吴大诰"
+  ],
+  "verse": "仁义之举，在于安民。",
+  "verseFrom": "《平吴大诰》（意译）",
+  "works": "《平吴大诰》《国音诗集》",
+  "comment": "越南民族英雄兼文学大家，《平吴大诰》被称越南的“独立宣言”，喃字诗开先河。",
+  "strong": "文韬武略，文章即国运。",
+  "weak": "功高被诛，晚年命运惨烈。"
+ },
+ {
+  "name": "阮攸",
+  "years": "1766–1820",
+  "period": "越南",
+  "title": "阮朝·大诗人",
+  "color": "#6b5a8a",
+  "scores": [
+   92,
+   94,
+   92,
+   92,
+   84,
+   96
+  ],
+  "tags": [
+   "金云翘传"
+  ],
+  "verse": "百年身世，人间沧桑，命与才相妒。",
+  "verseFrom": "《金云翘传》开篇（意译）",
+  "works": "叙事长诗《金云翘传》",
+  "comment": "越南文学的巅峰，《金云翘传》三千余行六八体长诗，越南人人能诵。",
+  "strong": "长篇叙事与抒情的完美结合。",
+  "weak": "题材借自中国小说，独创性曾被质疑。"
+ },
+ {
+  "name": "胡春香",
+  "years": "约1772–1822",
+  "period": "越南",
+  "title": "阮朝·女诗人",
+  "color": "#b04a6e",
+  "scores": [
+   88,
+   90,
+   86,
+   92,
+   78,
+   90
+  ],
+  "tags": [
+   "喃字诗"
+  ],
+  "verse": "身如菠萝蜜，皮粗心甜。",
+  "verseFrom": "《菠萝蜜》（意译）",
+  "works": "喃字诗《菠萝蜜》《咏扇》",
+  "comment": "越南最著名的女诗人，喃字诗双关辛辣，以日常之物写女性命运与抗争。",
+  "strong": "双关与讽刺的机锋无人能及。",
+  "weak": "作品真伪与生平多有争议。"
+ },
+ {
+  "name": "阮廷沼",
+  "years": "1822–1888",
+  "period": "越南",
+  "title": "阮朝·盲诗人",
+  "color": "#5a6a7a",
+  "scores": [
+   82,
+   90,
+   84,
+   84,
+   82,
+   87
+  ],
+  "tags": [
+   "蓼云仙传"
+  ],
+  "verse": "云仙仗义，月娥守节。",
+  "verseFrom": "《蓼云仙传》（意译）",
+  "works": "叙事诗《蓼云仙传》《祭芹勺义士文》",
+  "comment": "双目失明仍写下抗法爱国诗篇，南部民间传唱至今。",
+  "strong": "爱国之情与民间形式结合。",
+  "weak": "说教色彩较重。"
+ },
+ {
+  "name": "韩默子",
+  "years": "1912–1940",
+  "period": "越南",
+  "title": "现代·疯诗人",
+  "color": "#7a4a8a",
+  "scores": [
+   92,
+   92,
+   78,
+   90,
+   78,
+   89
+  ],
+  "tags": [
+   "疯诗"
+  ],
+  "verse": "月亮啊，你卖给我吧。",
+  "verseFrom": "《这是村庄的维谢格拉德》（意译）",
+  "works": "诗集《疯诗》《春如意》",
+  "comment": "越南现代诗的天才，麻风病中写下疯狂而美丽的诗，二十八岁逝世。",
+  "strong": "意象的狂放与宗教感。",
+  "weak": "晦涩难懂，争议不断。"
+ },
+ {
+  "name": "春妙",
+  "years": "1916–1985",
+  "period": "越南",
+  "title": "现代·新诗运动",
+  "color": "#3a8a7a",
+  "scores": [
+   88,
+   90,
+   82,
+   88,
+   86,
+   88
+  ],
+  "tags": [
+   "诗诗"
+  ],
+  "verse": "我愿熄灭阳光，让颜色不再褪。",
+  "verseFrom": "《匆忙》（意译）",
+  "works": "诗集《诗诗》《寄香于风》",
+  "comment": "越南“新诗运动”的旗手，把法式浪漫带进越南诗，爱情诗热烈大胆。",
+  "strong": "热情与才华，产量惊人。",
+  "weak": "后期作品重复自己。"
+ },
+ {
+  "name": "素友",
+  "years": "1920–2002",
+  "period": "越南",
+  "title": "现代·革命诗人",
+  "color": "#9c4a3a",
+  "scores": [
+   84,
+   90,
+   84,
+   86,
+   86,
+   89
+  ],
+  "tags": [
+   "自那时起"
+  ],
+  "verse": "自那时起，心中升起太阳。",
+  "verseFrom": "《自那时起》（意译）",
+  "works": "诗集《自那时起》《越北》",
+  "comment": "越南革命诗歌的代表，诗与政治生涯交织，家喻户晓。",
+  "strong": "政治抒情的感染力强。",
+  "weak": "宣传色彩限制艺术空间。"
+ },
+ {
+  "name": "春琼",
+  "years": "1942–1988",
+  "period": "越南",
+  "title": "现代·女诗人",
+  "color": "#c47a5a",
+  "scores": [
+   86,
+   92,
+   80,
+   88,
+   80,
+   87
+  ],
+  "tags": [
+   "海浪"
+  ],
+  "verse": "海浪不知为何，涌向岸边。",
+  "verseFrom": "《海浪》（意译）",
+  "works": "诗集《海浪》《船与海》",
+  "comment": "越南现代女诗人的代表，爱情诗《海浪》《船与海》传诵至今，车祸早逝。",
+  "strong": "女性情感的细腻与真挚。",
+  "weak": "题材集中于爱情与家庭。"
+ },
+ {
+  "name": "西巴拉",
+  "years": "1653–1688",
+  "period": "泰国",
+  "title": "大城王朝·宫廷诗人",
+  "color": "#a67a3a",
+  "scores": [
+   86,
+   88,
+   90,
+   88,
+   76,
+   85
+  ],
+  "tags": [
+   "卡姆顺诗"
+  ],
+  "verse": "离别爱人，如心被摘走。",
+  "verseFrom": "《卡姆顺诗》（意译）",
+  "works": "《卡姆顺诗》（离别诗）",
+  "comment": "大城王朝传奇诗人，因才获罪被处死，《卡姆顺诗》成泰国古典诗经典。",
+  "strong": "格律严谨，离情动人。",
+  "weak": "存世作品少，生平半是传说。"
+ },
+ {
+  "name": "顺通蒲",
+  "years": "1786–1855",
+  "period": "泰国",
+  "title": "曼谷王朝·诗圣",
+  "color": "#b8860b",
+  "scores": [
+   90,
+   90,
+   92,
+   90,
+   92,
+   95
+  ],
+  "tags": [
+   "帕阿派玛尼"
+  ],
+  "verse": "帕阿派玛尼吹笛，海妖为之沉醉。",
+  "verseFrom": "《帕阿派玛尼》（意译）",
+  "works": "长篇叙事诗《帕阿派玛尼》《尼拉诗》",
+  "comment": "泰国“诗圣”，《帕阿派玛尼》是世界最长的叙事诗之一，联合国教科文组织纪念人物。",
+  "strong": "叙事长诗的规模与想象力惊人。",
+  "weak": "篇幅过长，现代读者难通读。"
+ },
+ {
+  "name": "吉·普米萨",
+  "years": "1930–1966",
+  "period": "泰国",
+  "title": "现代·左翼诗人",
+  "color": "#8a4a3a",
+  "scores": [
+   84,
+   88,
+   78,
+   86,
+   86,
+   84
+  ],
+  "tags": [
+   "艺术为了人生"
+  ],
+  "verse": "艺术为了人生，文学为了人民。",
+  "verseFrom": "《艺术为了人生》（意译）",
+  "works": "《艺术为了人生，艺术为了人民》",
+  "comment": "泰国左翼文学理论家兼诗人，丛林中被击毙，成为理想主义的象征。",
+  "strong": "理论与实践合一，骨气十足。",
+  "weak": "诗作数量有限。"
+ },
+ {
+  "name": "昂卡恩",
+  "years": "1926–2012",
+  "period": "泰国",
+  "title": "现代·画家诗人",
+  "color": "#4a7a6b",
+  "scores": [
+   90,
+   86,
+   84,
+   88,
+   84,
+   87
+  ],
+  "tags": [
+   "宇宙诗"
+  ],
+  "verse": "一粒沙中见宇宙，一朵花中见天堂。",
+  "verseFrom": "诗作（意译）",
+  "works": "诗集《曼谷诗篇》",
+  "comment": "画家兼诗人，诗中充满佛教宇宙观与自然意象，泰国国家艺术家。",
+  "strong": "哲思与意象的融合。",
+  "weak": "晦涩，普及度有限。"
+ },
+ {
+  "name": "纳瓦拉",
+  "years": "1940–2013",
+  "period": "泰国",
+  "title": "现代·田园诗人",
+  "color": "#6a8a4a",
+  "scores": [
+   86,
+   88,
+   86,
+   86,
+   82,
+   85
+  ],
+  "tags": [
+   "笛声"
+  ],
+  "verse": "笛声悠扬，稻田金黄。",
+  "verseFrom": "《笛声》（意译）",
+  "works": "诗集《笛声》《稻田之歌》",
+  "comment": "以泰国乡村与传统乐器入诗，田园抒情的代表，国家艺术家。",
+  "strong": "乡土气息浓郁，韵律优美。",
+  "weak": "题材偏田园，时代感弱。"
+ },
+ {
+  "name": "欣摩诃拉塔达拉",
+  "years": "1468–1529",
+  "period": "缅甸",
+  "title": "阿瓦王朝·僧侣诗人",
+  "color": "#7a6a3a",
+  "scores": [
+   84,
+   84,
+   90,
+   88,
+   78,
+   84
+  ],
+  "tags": [
+   "佛教诗"
+  ],
+  "verse": "佛法如灯，照亮人心。",
+  "verseFrom": "《九章诗》（意译）",
+  "works": "《九章诗》、佛教叙事诗",
+  "comment": "缅甸古典文学奠基人之一，僧侣诗人，格律诗的规范由他确立。",
+  "strong": "格律与佛教哲理结合。",
+  "weak": "宗教题材为主，世俗情感少。"
+ },
+ {
+  "name": "纳信囊",
+  "years": "1579–1613",
+  "period": "缅甸",
+  "title": "东吁王朝·王子诗人",
+  "color": "#8a5a4a",
+  "scores": [
+   86,
+   90,
+   86,
+   86,
+   76,
+   83
+  ],
+  "tags": [
+   "情诗"
+  ],
+  "verse": "离别之痛，如箭穿心。",
+  "verseFrom": "情诗（意译）",
+  "works": "情诗与军旅诗",
+  "comment": "王子兼诗人，情诗与征战诗并传，后因叛乱被处死，命运如诗。",
+  "strong": "真情与悲剧色彩。",
+  "weak": "存世作品不多。"
+ },
+ {
+  "name": "乌蓬雅",
+  "years": "1807–1866",
+  "period": "缅甸",
+  "title": "贡榜王朝·宫廷诗人",
+  "color": "#9c7a3a",
+  "scores": [
+   86,
+   84,
+   88,
+   88,
+   86,
+   85
+  ],
+  "tags": [
+   "戏剧诗"
+  ],
+  "verse": "宫廷灯火，照见人心。",
+  "verseFrom": "剧作（意译）",
+  "works": "戏剧《维桑达拉》、格言诗",
+  "comment": "缅甸宫廷文学大家，戏剧、诗歌、格言无所不精。",
+  "strong": "多面手，宫廷文学的集大成者。",
+  "weak": "作品多为宫廷服务。"
+ },
+ {
+  "name": "敏杜温",
+  "years": "1909–2004",
+  "period": "缅甸",
+  "title": "现代·诗人学者",
+  "color": "#4a7a8a",
+  "scores": [
+   84,
+   86,
+   80,
+   86,
+   88,
+   86
+  ],
+  "tags": [
+   "儿童诗"
+  ],
+  "verse": "小鸟歌唱，儿童欢笑。",
+  "verseFrom": "儿童诗（意译）",
+  "works": "儿童诗集、缅甸文学史研究",
+  "comment": "缅甸现代文学的奠基人，儿童诗与文学研究双线推进，享年九十五。",
+  "strong": "亲和力与学术贡献并重。",
+  "weak": "成人诗锋芒较弱。"
+ },
+ {
+  "name": "达贡达亚",
+  "years": "1919–2013",
+  "period": "缅甸",
+  "title": "现代·左翼诗人",
+  "color": "#8a4a3a",
+  "scores": [
+   84,
+   88,
+   76,
+   84,
+   86,
+   84
+  ],
+  "tags": [
+   "自由诗"
+  ],
+  "verse": "自由如风，吹遍大地。",
+  "verseFrom": "诗作（意译）",
+  "works": "诗集《自由之歌》",
+  "comment": "缅甸左翼文学代表，自由诗的先驱，一生与审查抗争。",
+  "strong": "勇气与自由精神。",
+  "weak": "政治压力下作品多有删改。"
+ },
+ {
+  "name": "哈姆扎·凡苏里",
+  "years": "约1560–约1607",
+  "period": "印度尼西亚",
+  "title": "亚齐·苏菲诗人",
+  "color": "#5a6a8a",
+  "scores": [
+   88,
+   90,
+   86,
+   88,
+   78,
+   86
+  ],
+  "tags": [
+   "苏菲诗"
+  ],
+  "verse": "大海与波浪，本是一体。",
+  "verseFrom": "苏菲诗（意译）",
+  "works": "《船之诗》、苏菲四行诗",
+  "comment": "马来-印尼文学最早的具名诗人，苏菲神秘主义诗歌的开创者。",
+  "strong": "神秘主义意象深刻。",
+  "weak": "年代久远，文本考订困难。"
+ },
+ {
+  "name": "阿米尔·哈姆扎",
+  "years": "1911–1946",
+  "period": "印度尼西亚",
+  "title": "现代·抒情诗人",
+  "color": "#6b5a9c",
+  "scores": [
+   88,
+   92,
+   84,
+   90,
+   80,
+   87
+  ],
+  "tags": [
+   "渴望"
+  ],
+  "verse": "我渴望你，如旱地渴望雨。",
+  "verseFrom": "《渴望》（意译）",
+  "works": "诗集《渴望》《果实》",
+  "comment": "印尼现代抒情诗的代表，语言优美如马来古典诗的回响，死于革命动荡。",
+  "strong": "语言的音乐性极强。",
+  "weak": "创作期短，存诗不多。"
+ },
+ {
+  "name": "凯里尔·安瓦尔",
+  "years": "1922–1949",
+  "period": "印度尼西亚",
+  "title": "现代·四五派",
+  "color": "#9c3a3a",
+  "scores": [
+   90,
+   90,
+   72,
+   90,
+   84,
+   92
+  ],
+  "tags": [
+   "我"
+  ],
+  "verse": "我要活一千年。",
+  "verseFrom": "《我》（意译）",
+  "works": "诗集《喧嚣与寂静》",
+  "comment": "印尼现代诗的革命者，《我》一首宣言式名作，二十六岁病逝成传奇。",
+  "strong": "爆发力与宣言式的力量。",
+  "weak": "生活放荡，作品未及打磨。"
+ },
+ {
+  "name": "伦德拉",
+  "years": "1935–2009",
+  "period": "印度尼西亚",
+  "title": "现代·剧作家诗人",
+  "color": "#4a8a5a",
+  "scores": [
+   86,
+   88,
+   74,
+   86,
+   92,
+   89
+  ],
+  "tags": [
+   "蓝调"
+  ],
+  "verse": "蓝调响起，穷人起舞。",
+  "verseFrom": "《穷人的蓝调》（意译）",
+  "works": "诗集《穷人的蓝调》、戏剧",
+  "comment": "印尼文化巨人，诗歌、戏剧、朗诵全能，为弱者发声一生。",
+  "strong": "现场感染力与社会关怀。",
+  "weak": "表演性强于文本性。"
+ },
+ {
+  "name": "萨帕尔迪",
+  "years": "1940–2020",
+  "period": "印度尼西亚",
+  "title": "现代·抒情诗人",
+  "color": "#3a7a9c",
+  "scores": [
+   88,
+   90,
+   80,
+   90,
+   82,
+   90
+  ],
+  "tags": [
+   "六月雨"
+  ],
+  "verse": "六月的雨，悄悄落下。",
+  "verseFrom": "《六月雨》（意译）",
+  "works": "诗集《六月雨》《我爱你如是》",
+  "comment": "印尼最受欢迎的当代诗人，《六月雨》被谱成歌传唱，语言简净深情。",
+  "strong": "简净语言里的深情。",
+  "weak": "风格温和，锋芒不足。"
+ },
+ {
+  "name": "戈纳万",
+  "years": "1941–",
+  "period": "印度尼西亚",
+  "title": "当代·诗人记者",
+  "color": "#5a7a6a",
+  "scores": [
+   88,
+   84,
+   78,
+   90,
+   90,
+   87
+  ],
+  "tags": [
+   "卡拉旺-勿加西"
+  ],
+  "verse": "卡拉旺与勿加西之间，母亲等待。",
+  "verseFrom": "《卡拉旺-勿加西》（意译）",
+  "works": "诗集《婚姻的边界》、随笔《边缘札记》",
+  "comment": "印尼知识分子的良心，诗与随笔并重，创办《时代》周刊。",
+  "strong": "思想深度与语言感觉。",
+  "weak": "诗名被新闻事业掩盖。"
+ },
+ {
+  "name": "阿卜杜拉·蒙希",
+  "years": "1796–1854",
+  "period": "马来西亚",
+  "title": "近代·马来文人",
+  "color": "#7a6a4a",
+  "scores": [
+   80,
+   82,
+   80,
+   82,
+   86,
+   84
+  ],
+  "tags": [
+   "航海记"
+  ],
+  "verse": "航行海上，记录风土。",
+  "verseFrom": "《阿卜杜拉航海记》（意译）",
+  "works": "《阿卜杜拉传》《阿卜杜拉航海记》",
+  "comment": "马来现代文学的先驱，以平实马来语记录时代，打破宫廷文学传统。",
+  "strong": "开风气之先，记录真实。",
+  "weak": "以散文为主，诗作较少。"
+ },
+ {
+  "name": "乌斯曼·阿旺",
+  "years": "1929–2001",
+  "period": "马来西亚",
+  "title": "现代·人民诗人",
+  "color": "#4a8a6b",
+  "scores": [
+   84,
+   90,
+   78,
+   84,
+   86,
+   87
+  ],
+  "tags": [
+   "乌达与达拉"
+  ],
+  "verse": "乌达与达拉，跨越种族的爱。",
+  "verseFrom": "《乌达与达拉》（意译）",
+  "works": "诗集、歌剧《乌达与达拉》",
+  "comment": "马来西亚“人民诗人”，作品呼唤种族和谐，家喻户晓。",
+  "strong": "人文关怀与亲和力。",
+  "weak": "艺术技巧偏朴素。"
+ },
+ {
+  "name": "穆罕默德·哈吉·萨利赫",
+  "years": "1942–",
+  "period": "马来西亚",
+  "title": "当代·国家桂冠诗人",
+  "color": "#5a6a9c",
+  "scores": [
+   88,
+   86,
+   80,
+   90,
+   84,
+   86
+  ],
+  "tags": [
+   "马来西亚的诗"
+  ],
+  "verse": "马来土地，诗意栖居。",
+  "verseFrom": "诗作（意译）",
+  "works": "诗集《时间之旅》",
+  "comment": "马来西亚国家桂冠诗人，学者兼诗人，把马来传统带入现代诗。",
+  "strong": "传统与现代的桥梁。",
+  "weak": "国际传播有限。"
+ },
+ {
+  "name": "拉蒂夫·穆希丁",
+  "years": "1938–2021",
+  "period": "马来西亚",
+  "title": "现代·画家诗人",
+  "color": "#8a6a5a",
+  "scores": [
+   86,
+   84,
+   76,
+   86,
+   82,
+   84
+  ],
+  "tags": [
+   "湄公河"
+  ],
+  "verse": "湄公河水，流过记忆。",
+  "verseFrom": "诗作（意译）",
+  "works": "诗集《湄公河》、绘画",
+  "comment": "画家兼诗人，诗画互文，东南亚现代艺术的代表人物。",
+  "strong": "视觉意象丰富。",
+  "weak": "诗名为画名所掩。"
+ },
+ {
+  "name": "巴拉格塔斯",
+  "years": "1788–1862",
+  "period": "菲律宾",
+  "title": "西班牙殖民期·诗圣",
+  "color": "#a67a3a",
+  "scores": [
+   90,
+   90,
+   92,
+   90,
+   84,
+   93
+  ],
+  "tags": [
+   "弗洛兰特与劳拉"
+  ],
+  "verse": "阿尔巴尼亚的森林里，弗洛兰特被缚。",
+  "verseFrom": "《弗洛兰特与劳拉》（意译）",
+  "works": "叙事长诗《弗洛兰特与劳拉》",
+  "comment": "菲律宾民族诗人，《弗洛兰特与劳拉》以寓言写殖民压迫，黎刹奉为偶像。",
+  "strong": "长诗的格律与寓言双绝。",
+  "weak": "语言古奥，现代读者需注释。"
+ },
+ {
+  "name": "何塞·黎刹",
+  "years": "1861–1896",
+  "period": "菲律宾",
+  "title": "民族英雄·诗人",
+  "color": "#9c4a3a",
+  "scores": [
+   86,
+   94,
+   86,
+   88,
+   92,
+   95
+  ],
+  "tags": [
+   "我最后的告别"
+  ],
+  "verse": "永别了，我亲爱的祖国。",
+  "verseFrom": "《我最后的告别》（意译）",
+  "works": "诗《我最后的告别》、小说《不许犯我》",
+  "comment": "菲律宾国父，临刑前写下《我最后的告别》，诗与小说唤醒了一个民族。",
+  "strong": "以生命为诗作注脚。",
+  "weak": "纯以诗论，数量不多。"
+ },
+ {
+  "name": "何塞·加西亚·维拉",
+  "years": "1908–1997",
+  "period": "菲律宾",
+  "title": "现代·英语诗人",
+  "color": "#4a6a9c",
+  "scores": [
+   92,
+   84,
+   80,
+   94,
+   80,
+   87
+  ],
+  "tags": [
+   "逗号诗"
+  ],
+  "verse": "诗是逗号，停顿之处见永恒。",
+  "verseFrom": "诗作（意译）",
+  "works": "诗集《逗号诗》",
+  "comment": "菲律宾英语现代诗的先锋，以逗号分隔每个词的实验震动美国诗坛。",
+  "strong": "形式实验的独创性。",
+  "weak": "实验过于极端，读者稀少。"
+ },
+ {
+  "name": "阿马多·埃尔南德斯",
+  "years": "1903–1970",
+  "period": "菲律宾",
+  "title": "现代·劳工诗人",
+  "color": "#8a5a3a",
+  "scores": [
+   84,
+   90,
+   82,
+   84,
+   88,
+   86
+  ],
+  "tags": [
+   "伊萨贝洛",
+   "德洛斯雷耶斯"
+  ],
+  "verse": "劳工的汗水，浇灌自由。",
+  "verseFrom": "诗作（意译）",
+  "works": "长诗《伊萨贝洛·德洛斯雷耶斯》",
+  "comment": "菲律宾劳工文学代表，因政治入狱仍坚持写作，国家艺术家。",
+  "strong": "为劳工发声的真诚。",
+  "weak": "政治色彩浓。"
+ },
+ {
+  "name": "伊迪丝·蒂恩波",
+  "years": "1919–2011",
+  "period": "菲律宾",
+  "title": "现代·女诗人",
+  "color": "#b05a7a",
+  "scores": [
+   88,
+   88,
+   84,
+   90,
+   82,
+   85
+  ],
+  "tags": [
+   "骨头"
+  ],
+  "verse": "骨头记得，肉体忘记的。",
+  "verseFrom": "诗作（意译）",
+  "works": "诗集《骨头》、小说",
+  "comment": "菲律宾国家艺术家，英语诗精致深邃，与丈夫创办作家工坊培育后辈。",
+  "strong": "语言的精密度与深度。",
+  "weak": "国际知名度有限。"
+ },
+ {
+  "name": "尼克·华金",
+  "years": "1917–2004",
+  "period": "菲律宾",
+  "title": "现代·作家诗人",
+  "color": "#6a5a7a",
+  "scores": [
+   86,
+   86,
+   80,
+   88,
+   90,
+   86
+  ],
+  "tags": [
+   "马尼拉"
+  ],
+  "verse": "马尼拉的黄昏，殖民的梦。",
+  "verseFrom": "诗作（意译）",
+  "works": "诗集、小说《热带哥特》",
+  "comment": "菲律宾国家艺术家，以英语写马尼拉的殖民记忆，诗文俱佳。",
+  "strong": "历史感与氛围营造。",
+  "weak": "以小说散文见长。"
+ },
+ {
+  "name": "埃德温·通博",
+  "years": "1933–2023",
+  "period": "新加坡",
+  "title": "现代·英语诗人",
+  "color": "#3a7a8a",
+  "scores": [
+   86,
+   84,
+   84,
+   88,
+   86,
+   87
+  ],
+  "tags": [
+   "乌利西斯在鱼尾狮旁"
+  ],
+  "verse": "鱼尾狮旁，乌利西斯沉思。",
+  "verseFrom": "《乌利西斯在鱼尾狮旁》（意译）",
+  "works": "诗集《鱼尾狮旁》",
+  "comment": "新加坡英语诗歌的奠基人，写建国一代的身份认同。",
+  "strong": "国家叙事与个人抒情结合。",
+  "weak": "题材偏公共主题。"
+ },
+ {
+  "name": "王润华",
+  "years": "1941–",
+  "period": "新加坡",
+  "title": "现代·华文诗人",
+  "color": "#4a8a6b",
+  "scores": [
+   86,
+   86,
+   80,
+   88,
+   88,
+   85
+  ],
+  "tags": [
+   "橡胶树"
+  ],
+  "verse": "橡胶树下，热带雨林的记忆。",
+  "verseFrom": "诗作（意译）",
+  "works": "诗集《橡胶树》、学术著作",
+  "comment": "新加坡华文文学代表，学者兼诗人，把热带雨林写进华文诗。",
+  "strong": "学术与创作双线推进。",
+  "weak": "诗作传播以华文圈为主。"
+ },
+ {
+  "name": "梁文福",
+  "years": "1964–",
+  "period": "新加坡",
+  "title": "现代·新谣诗人",
+  "color": "#c47a3a",
+  "scores": [
+   84,
+   88,
+   78,
+   84,
+   84,
+   86
+  ],
+  "tags": [
+   "细水长流"
+  ],
+  "verse": "细水长流，情意绵绵。",
+  "verseFrom": "《细水长流》（歌词）",
+  "works": "歌集《细水长流》、诗集",
+  "comment": "“新谣”运动的代表，歌词与诗互通，一代新加坡华人的青春记忆。",
+  "strong": "旋律与文字的结合。",
+  "weak": "以歌词闻名，纯诗较少。"
+ },
+ {
+  "name": "阿尔菲安·萨阿特",
+  "years": "1977–",
+  "period": "新加坡",
+  "title": "当代·剧作家诗人",
+  "color": "#7a4a8a",
+  "scores": [
+   88,
+   86,
+   76,
+   90,
+   88,
+   85
+  ],
+  "tags": [
+   "马来素描"
+  ],
+  "verse": "马来人的素描，城市的边缘。",
+  "verseFrom": "《马来素描》（意译）",
+  "works": "诗集《马来素描》、戏剧",
+  "comment": "新加坡当代最具锋芒的作家，诗与戏剧直面种族与身份议题。",
+  "strong": "直面敏感议题的勇气。",
+  "weak": "争议不断，作品常被审查。"
+ },
+ {
+  "name": "克罗姆·恩戈伊",
+  "years": "1865–1936",
+  "period": "柬埔寨",
+  "title": "近代·民间诗人",
+  "color": "#8a7a3a",
+  "scores": [
+   82,
+   86,
+   84,
+   84,
+   84,
+   85
+  ],
+  "tags": [
+   "处世格言"
+  ],
+  "verse": "处世之道，在于忍耐。",
+  "verseFrom": "格言诗（意译）",
+  "works": "格言诗《处世之道》",
+  "comment": "柬埔寨民间诗人的代表，格言诗口耳相传，至今仍是柬埔寨人的处世手册。",
+  "strong": "民间智慧的结晶。",
+  "weak": "说教成分重。"
+ },
+ {
+  "name": "尊纳特",
+  "years": "1883–1969",
+  "period": "柬埔寨",
+  "title": "近代·僧侣学者",
+  "color": "#6a7a5a",
+  "scores": [
+   80,
+   82,
+   86,
+   84,
+   84,
+   84
+  ],
+  "tags": [
+   "国歌"
+  ],
+  "verse": "王国辉煌，吴哥永存。",
+  "verseFrom": "柬埔寨国歌《王国》（意译）",
+  "works": "柬埔寨国歌歌词、词典编纂",
+  "comment": "僧侣学者，作柬埔寨国歌歌词并编纂高棉语词典，文化守护者。",
+  "strong": "文化守护的功绩。",
+  "weak": "以学术见长，诗作有限。"
+ },
+ {
+  "name": "乌·萨姆·奥尔",
+  "years": "1936–",
+  "period": "柬埔寨",
+  "title": "当代·流亡诗人",
+  "color": "#9c5a4a",
+  "scores": [
+   86,
+   90,
+   76,
+   86,
+   84,
+   84
+  ],
+  "tags": [
+   "失落的故乡"
+  ],
+  "verse": "故乡失落，诗是归途。",
+  "verseFrom": "诗作（意译）",
+  "works": "诗集《失落的故乡》",
+  "comment": "红色高棉幸存者，流亡美国以诗记录民族苦难。",
+  "strong": "见证者的力量。",
+  "weak": "以英语写作，本土读者隔一层。"
+ },
+ {
+  "name": "西拉·维拉冯",
+  "years": "1905–1987",
+  "period": "老挝",
+  "title": "现代·学者诗人",
+  "color": "#5a7a6a",
+  "scores": [
+   80,
+   84,
+   82,
+   84,
+   86,
+   83
+  ],
+  "tags": [
+   "老挝文学史"
+  ],
+  "verse": "湄公河畔，诗声悠扬。",
+  "verseFrom": "诗作（意译）",
+  "works": "老挝文学史、诗歌",
+  "comment": "老挝现代文学的奠基人，学者兼诗人，整理民族文学遗产。",
+  "strong": "奠基之功。",
+  "weak": "创作让位于学术。"
+ },
+ {
+  "name": "乌廷·本亚冯",
+  "years": "1942–2000",
+  "period": "老挝",
+  "title": "现代·作家诗人",
+  "color": "#7a8a5a",
+  "scores": [
+   82,
+   86,
+   76,
+   84,
+   84,
+   82
+  ],
+  "tags": [
+   "湄公河畔"
+  ],
+  "verse": "湄公河畔，童年记忆。",
+  "verseFrom": "短篇小说（意译）",
+  "works": "短篇小说集、诗歌",
+  "comment": "老挝现代文学代表，以湄公河畔的生活写民族记忆。",
+  "strong": "乡土记忆的真诚。",
+  "weak": "以小说见长。"
+ },
+ {
+  "name": "扎纳纳·古斯芒",
+  "years": "1946–",
+  "period": "东帝汶",
+  "title": "当代·诗人总统",
+  "color": "#8a4a5a",
+  "scores": [
+   82,
+   90,
+   74,
+   82,
+   86,
+   86
+  ],
+  "tags": [
+   "自由诗"
+  ],
+  "verse": "自由的土地，自由的诗。",
+  "verseFrom": "诗作（意译）",
+  "works": "诗集《自由》",
+  "comment": "东帝汶独立领袖兼诗人，狱中诗作记录民族解放之路，后任总统。",
+  "strong": "诗与命运交织。",
+  "weak": "政治身份盖过诗人身份。"
+ }
+];
+var ZI = {"柿本人麻吕": "人麻吕", "山部赤人": "赤人", "大伴家持": "家持", "小野小町": "小町", "在原业平": "业平", "纪贯之": "贯之", "紫式部": "紫式部", "清少纳言": "清少纳言", "西行": "西行法师", "藤原定家": "定家", "松尾芭蕉": "芭蕉", "与谢芜村": "芜村", "小林一茶": "一茶", "正冈子规": "子规", "与谢野晶子": "晶子", "石川啄木": "啄木", "岛崎藤村": "藤村", "萩原朔太郎": "朔太郎", "宫泽贤治": "贤治", "中原中也": "中也", "高村光太郎": "光太郎", "室生犀星": "犀星", "茨木则子": "则子", "谷川俊太郎": "俊太郎", "崔致远": "致远", "李奎报": "奎报", "李齐贤": "益斋", "郑梦周": "圃隐", "黄真伊": "真伊", "许兰雪轩": "兰雪轩", "李滉": "退溪", "李珥": "栗谷", "郑澈": "松江", "尹善道": "孤山", "朴趾源": "燕岩", "丁若镛": "茶山", "金笠": "金笠", "韩龙云": "万海", "金素月": "素月", "郑芝溶": "芝溶", "尹东柱": "东柱", "徐廷柱": "未堂", "金春洙": "春洙", "白石": "白石", "赵基天": "基天", "高银": "高银", "金芝河": "芝河", "申庚林": "庚林", "阮廌": "阮廌", "阮攸": "阮攸", "胡春香": "春香", "阮廷沼": "廷沼", "韩默子": "韩默子", "春妙": "春妙", "素友": "素友", "春琼": "春琼", "西巴拉": "西巴拉", "顺通蒲": "顺通蒲", "吉·普米萨": "普米萨", "昂卡恩": "昂卡恩", "纳瓦拉": "纳瓦拉", "欣摩诃拉塔达拉": "拉塔达拉", "纳信囊": "纳信囊", "乌蓬雅": "蓬雅", "敏杜温": "敏杜温", "达贡达亚": "达贡达亚", "哈姆扎·凡苏里": "凡苏里", "阿米尔·哈姆扎": "阿米尔", "凯里尔·安瓦尔": "安瓦尔", "伦德拉": "伦德拉", "萨帕尔迪": "萨帕尔迪", "戈纳万": "戈纳万", "阿卜杜拉·蒙希": "蒙希", "乌斯曼·阿旺": "阿旺", "穆罕默德·哈吉·萨利赫": "萨利赫", "拉蒂夫·穆希丁": "穆希丁", "巴拉格塔斯": "巴拉格塔斯", "何塞·黎刹": "黎刹", "何塞·加西亚·维拉": "维拉", "阿马多·埃尔南德斯": "埃尔南德斯", "伊迪丝·蒂恩波": "蒂恩波", "尼克·华金": "华金", "埃德温·通博": "通博", "王润华": "润华", "梁文福": "文福", "阿尔菲安·萨阿特": "阿尔菲安", "克罗姆·恩戈伊": "恩戈伊", "尊纳特": "尊纳特", "乌·萨姆·奥尔": "萨姆奥尔", "西拉·维拉冯": "维拉冯", "乌廷·本亚冯": "本亚冯", "扎纳纳·古斯芒": "古斯芒"};
+var state = { main:"松尾芭蕉", compareOn:false, compare:"尹东柱", period:"全部", dim:0, query:"" };
+function byName(n){ for(var i=0;i<POETS.length;i++) if(POETS[i].name===n) return POETS[i]; }
+function avg(p){ var s=0; p.scores.forEach(function(v){s+=v}); return Math.round(s/p.scores.length); }
+
+/* ---------- grades: E < D < C < B < A < S < SS < SSS < EX ---------- */
+var GRADES = ["E","D","C","B","A","S","SS","SSS","EX"];
+var GRADE_MIN = [0,65,70,75,80,85,90,94,97];
+var GRADE_COLORS = {E:"#8a9296",D:"#7d8a6a",C:"#5b8c3e",B:"#3f7f9e",A:"#2e6da4",S:"#7a4fa0",SS:"#a04a6e",SSS:"#c0392b",EX:"#b7372a"};
+function gradeIdx(score){ var i=0; for(var k=0;k<GRADES.length;k++){ if(score>=GRADE_MIN[k]) i=k; } return i; }
+function gradeOf(score){ return GRADES[gradeIdx(score)]; }
+function tierVal(score){ return (gradeIdx(score)+1)/GRADES.length*100; }
+function gradeSpan(score){ var g=gradeOf(score); return '<span style="color:'+GRADE_COLORS[g]+'">'+g+'</span>'; }
+(function renderGradeScale(){
+  var html='<span class="gs-label">评级</span>';
+  GRADES.forEach(function(g,i){
+    if(i>0) html+='<span class="gs-arrow">→</span>';
+    html+='<span class="gs'+(g==="EX"?" gs-top":"")+'" style="'+(g==="EX"?"":"color:"+GRADE_COLORS[g])+'">'+g+'</span>';
+  });
+  html+='<span class="gs-label">越往后越厉害</span>';
+  document.getElementById("gradeScale").innerHTML=html;
+})();
+
+/* ---------- poet selector ---------- */
+var poetsEl = document.getElementById("poets");
+function matchQuery(p){
+  var norm=function(t){ return t.replace(/[《》·，。、\s]/g,""); };
+  var q = norm(state.query.trim());
+  if(!q) return true;
+  var hay = norm([p.name, ZI[p.name]||"", p.title, p.period, p.works, p.verse, p.verseFrom, p.tags.join(" ")].join(" "));
+  return hay.indexOf(q) !== -1;
+}
+function renderPoets(){
+  poetsEl.innerHTML = "";
+  var list = POETS.filter(function(p){ return (state.period==="全部" || p.period===state.period) && matchQuery(p); });
+  document.getElementById("searchCount").textContent =
+    state.query.trim() ? "找到 "+list.length+" 位" : "共 "+POETS.length+" 位";
+  if(!list.length){
+    poetsEl.innerHTML = '<div class="no-result"><b>没找到这位诗人</b><br>换个姓名、国家或代表作试试，比如「芭蕉」「金云翘传」「越南」；也可以先把国家/地区切回「全部」。</div>';
+    return;
+  }
+  list.forEach(function(p){
+    var b=document.createElement("button");
+    b.className="poet-btn"+(p.name===state.main?" active":"")+(state.compareOn&&p.name===state.compare?" compare-active":"");
+    b.style.color = (p.name===state.main||(state.compareOn&&p.name===state.compare)) ? p.color : "";
+    b.setAttribute("aria-pressed", p.name===state.main ? "true":"false");
+    b.innerHTML='<span class="dot" style="background:'+p.color+'"></span><b>'+p.name+'</b><span>'+p.period+' · '+p.title+'</span>';
+    b.onclick=function(){ state.main=p.name; if(state.compare===p.name) state.compare = p.name==="尹东柱"?"松尾芭蕉":"尹东柱"; syncCompareSelect(); renderAll(); };
+    poetsEl.appendChild(b);
+  });
+}
+document.querySelectorAll("[data-period]").forEach(function(chip){
+  chip.onclick=function(){
+    state.period=chip.getAttribute("data-period");
+    document.querySelectorAll("[data-period]").forEach(function(c){c.setAttribute("aria-pressed", c===chip?"true":"false")});
+    renderPoets();
+  };
+});
+var searchInput=document.getElementById("searchInput"), searchClear=document.getElementById("searchClear");
+searchInput.addEventListener("input",function(){
+  state.query=searchInput.value;
+  searchClear.hidden=!searchInput.value;
+  renderPoets();
+});
+searchClear.onclick=function(){
+  searchInput.value=""; state.query=""; searchClear.hidden=true;
+  renderPoets(); searchInput.focus();
+};
+
+/* ---------- radar ---------- */
+var CX=260, CY=225, R=150;
+function point(i,val){
+  var a = -Math.PI/2 + i*Math.PI/3;
+  var r = R*val/100;
+  return [CX+r*Math.cos(a), CY+r*Math.sin(a)];
+}
+function polyPoints(scores){ return scores.map(function(v,i){ var p=point(i,v); return p[0].toFixed(1)+","+p[1].toFixed(1); }).join(" "); }
+var svg=document.getElementById("radar");
+var NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,text){ var e=document.createElementNS(NS,tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(text) e.textContent=text; return e; }
+var gridG=el("g",{}), labelG=el("g",{});
+GRADES.forEach(function(g,i){
+  var v=(i+1)/GRADES.length*100;
+  gridG.appendChild(el("polygon",{points:polyPoints([v,v,v,v,v,v]),fill:"none",stroke:g==="EX"?"var(--accent)":"var(--line)","stroke-width":g==="EX"?1.6:1,opacity:g==="EX"?.55:1}));
+  var lp=point(0,v);
+  labelG.appendChild(el("text",{x:lp[0]+6,y:lp[1]+4,"font-size":11,"font-weight":700,fill:g==="EX"?"var(--accent)":"var(--muted)"},g));
+});
+for(var i=0;i<6;i++){
+  var p=point(i,100);
+  gridG.appendChild(el("line",{x1:CX,y1:CY,x2:p[0],y2:p[1],stroke:"var(--line)"}));
+  var lp=point(i,118);
+  var anchor = Math.abs(lp[0]-CX)<12 ? "middle" : (lp[0]>CX ? "start" : "end");
+  labelG.appendChild(el("text",{x:lp[0],y:lp[1]+5,"text-anchor":anchor,"font-size":16,"font-weight":700,fill:"var(--ink)"},DIMS[i]));
+}
+var cmpPoly=el("polygon",{fill:"none","stroke-width":2.4,"stroke-dasharray":"6 4",opacity:0});
+var mainPoly=el("polygon",{fill:"none","stroke-width":2.6});
+var dotsG=el("g",{});
+svg.appendChild(gridG); svg.appendChild(cmpPoly); svg.appendChild(mainPoly); svg.appendChild(dotsG); svg.appendChild(labelG);
+
+var curMain=byName(state.main).scores.map(tierVal), curCmp=byName(state.compare).scores.map(tierVal), animId=null;
+function drawRadar(){
+  var m=byName(state.main), c=byName(state.compare);
+  mainPoly.setAttribute("points",polyPoints(curMain));
+  mainPoly.setAttribute("fill",m.color+"33"); mainPoly.setAttribute("stroke",m.color);
+  cmpPoly.setAttribute("points",polyPoints(curCmp));
+  cmpPoly.setAttribute("fill",c.color+"26"); cmpPoly.setAttribute("stroke",c.color);
+  cmpPoly.setAttribute("opacity",state.compareOn?1:0);
+  dotsG.innerHTML="";
+  curMain.forEach(function(v,i){ var p=point(i,v); dotsG.appendChild(el("circle",{cx:p[0],cy:p[1],r:4.5,fill:m.color,stroke:"var(--panel)","stroke-width":1.6})); });
+  if(state.compareOn) curCmp.forEach(function(v,i){ var p=point(i,v); dotsG.appendChild(el("circle",{cx:p[0],cy:p[1],r:4,fill:c.color,stroke:"var(--panel)","stroke-width":1.6})); });
+  var legend='<span><i style="background:'+m.color+'"></i>'+m.name+'（综合 '+gradeSpan(avg(m))+'）</span>';
+  if(state.compareOn) legend+='<span><i style="background:'+c.color+'"></i>'+c.name+'（综合 '+gradeSpan(avg(c))+'）</span>';
+  document.getElementById("legend").innerHTML=legend;
+}
+function animateRadar(){
+  var fromM=curMain.slice(), fromC=curCmp.slice();
+  var toM=byName(state.main).scores.map(tierVal), toC=byName(state.compare).scores.map(tierVal);
+  var t0=performance.now(), dur=550;
+  if(animId) cancelAnimationFrame(animId);
+  function step(t){
+    var k=Math.min(1,(t-t0)/dur); k=1-Math.pow(1-k,3);
+    curMain=fromM.map(function(v,i){return v+(toM[i]-v)*k});
+    curCmp=fromC.map(function(v,i){return v+(toC[i]-v)*k});
+    drawRadar();
+    if(k<1) animId=requestAnimationFrame(step);
+  }
+  animId=requestAnimationFrame(step);
+}
+
+/* ---------- detail ---------- */
+function renderDetail(){
+  var p=byName(state.main), c=byName(state.compare);
+  var maxI=p.scores.indexOf(Math.max.apply(null,p.scores));
+  var minI=p.scores.indexOf(Math.min.apply(null,p.scores));
+  var bars=DIMS.map(function(d,i){
+    var cmpMark = state.compareOn ? '<span class="bar-cmp" style="left:'+tierVal(c.scores[i])+'%" title="'+c.name+' '+gradeOf(c.scores[i])+'"></span>' : "";
+    return '<div class="bar-row"><span>'+d+'</span><span class="bar-track"><span class="bar-fill" style="display:block;width:'+tierVal(p.scores[i])+'%;background:'+p.color+'"></span>'+cmpMark+'</span><output>'+gradeSpan(p.scores[i])+'</output></div>';
+  }).join("");
+  document.getElementById("detail").innerHTML =
+    '<div class="detail-top"><div><h2 style="color:'+p.color+'">'+p.name+'</h2>'+
+    '<div class="meta">'+p.years+' · '+p.period+' · '+p.title+(ZI[p.name]?' · '+ZI[p.name]:'')+'</div></div>'+
+    '<div class="score-badge"><b style="color:'+GRADE_COLORS[gradeOf(avg(p))]+'">'+gradeOf(avg(p))+'</b><span>综合评级</span></div></div>'+
+    '<div class="tags">'+p.tags.map(function(t){return '<span class="tag">'+t+'</span>'}).join("")+'</div>'+
+    '<blockquote class="verse">'+p.verse+'<small>—— '+p.verseFrom+'</small></blockquote>'+
+    '<div class="works"><b>代表作</b><span>'+p.works+'</span></div>'+
+    '<p class="comment">'+p.comment+'</p>'+
+    '<div class="bars">'+bars+'</div>'+
+    (state.compareOn?'<p class="dim-note">竖线为 '+c.name+' 的评级位置，条形为 '+p.name+'。</p>':"")+
+    '<div class="verdict"><div><h3>最强项 · '+DIMS[maxI]+' '+gradeSpan(p.scores[maxI])+'</h3><p>'+p.strong+'</p></div>'+
+    '<div><h3>相对短板 · '+DIMS[minI]+' '+gradeSpan(p.scores[minI])+'</h3><p>'+p.weak+'</p></div></div>';
+}
+
+/* ---------- compare ---------- */
+var toggle=document.getElementById("compareToggle"), pick=document.getElementById("comparePick"), sel=document.getElementById("compareSelect");
+function syncCompareSelect(){
+  sel.innerHTML="";
+  POETS.forEach(function(p){
+    if(p.name===state.main) return;
+    var o=document.createElement("option"); o.value=p.name; o.textContent=p.name+"（"+p.period+"）";
+    if(p.name===state.compare) o.selected=true;
+    sel.appendChild(o);
+  });
+}
+toggle.onclick=function(){
+  state.compareOn=!state.compareOn;
+  toggle.setAttribute("aria-pressed",state.compareOn?"true":"false");
+  toggle.textContent=state.compareOn?"✕ 关闭对比":"＋ 拉一位来对比";
+  pick.hidden=!state.compareOn;
+  renderAll();
+};
+sel.onchange=function(){ state.compare=sel.value; renderAll(); };
+
+/* ---------- ranking ---------- */
+var dimTabs=document.getElementById("dimTabs");
+DIMS.concat(["综合评级"]).forEach(function(d,i){
+  var b=document.createElement("button");
+  b.className="chip"; b.textContent=d;
+  b.setAttribute("aria-pressed", i===state.dim?"true":"false");
+  b.onclick=function(){ state.dim=i; renderRank(); };
+  dimTabs.appendChild(b);
+});
+function renderRank(){
+  dimTabs.querySelectorAll(".chip").forEach(function(c,i){ c.setAttribute("aria-pressed", i===state.dim?"true":"false"); });
+  var val=function(p){ return state.dim<6 ? p.scores[state.dim] : avg(p); };
+  var sorted=POETS.slice().sort(function(a,b){ return val(b)-val(a); });
+  var rank=document.getElementById("rank"); rank.innerHTML="";
+  sorted.forEach(function(p,i){
+    var b=document.createElement("button"); b.className="rank-row";
+    b.innerHTML='<span class="no">'+(i+1)+'</span><b>'+p.name+'</b><span class="rank-track"><span class="rank-fill" style="display:block;width:'+tierVal(val(p))+'%;background:'+p.color+'"></span></span><output>'+gradeSpan(val(p))+'</output>';
+    b.onclick=function(){
+      state.main=p.name;
+      if(state.compare===p.name) state.compare=p.name==="尹东柱"?"松尾芭蕉":"尹东柱";
+      syncCompareSelect(); renderAll();
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+    rank.appendChild(b);
+  });
+}
+
+function renderAll(){ renderPoets(); animateRadar(); renderDetail(); }
+syncCompareSelect();
+renderAll();
+renderRank();
+</script>
+</body>
+</html>
