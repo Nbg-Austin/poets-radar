@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>宋朝诗人雷达图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2f3f1; --panel:#ffffff; --panel2:#e9ebe7; --ink:#191d20; --muted:#5f6a6e;
+  --line:#d8dcd6; --accent:#1d6f77; --accent-soft:#ddecea; --gold:#9a7418;
+  --shadow:0 10px 30px rgba(25,35,35,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#11151a;--panel:#1a2027;--panel2:#232b34;--ink:#ece9e0;--muted:#a7b0b5;--line:#303a44;--accent:#4fb3bc;--accent-soft:#1e3336;--gold:#d9b45c;--shadow:0 10px 30px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans SC",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;cursor:pointer;min-height:40px}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 18px 56px}
+.hero{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;margin-bottom:22px}
+.hero h1{font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(34px,6vw,58px);line-height:1.08;margin:0 0 10px;letter-spacing:.02em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{margin:0;color:var(--muted);line-height:1.7;max-width:620px}
+.seal{flex:0 0 auto;width:74px;height:74px;border:3px solid var(--accent);color:var(--accent);border-radius:8px;display:grid;place-items:center;font-family:"Noto Serif SC",serif;font-weight:900;font-size:26px;line-height:1.15;text-align:center;transform:rotate(3deg)}
+.search-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 4px}
+.search-box{flex:1 1 280px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 8px 0 16px;box-shadow:var(--shadow)}
+.search-box svg{flex:0 0 auto;color:var(--muted)}
+.search-box input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;min-height:48px;outline:none}
+.search-box input::placeholder{color:var(--muted)}
+.search-clear{border:0;background:var(--panel2);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700}
+.search-count{color:var(--muted);font-size:14px}
+.no-result{border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted);line-height:1.8;width:100%}
+.no-result b{color:var(--ink);font-family:"Noto Serif SC",serif;font-size:18px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 12px}
+.toolbar .label{font-size:13px;color:var(--muted);margin-right:2px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.poets{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:20px}
+.poet-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:9px 14px;display:flex;align-items:center;gap:9px;text-align:left;transition:border-color .15s,transform .15s}
+.poet-btn:hover{transform:translateY(-1px)}
+.poet-btn .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+.poet-btn b{font-family:"Noto Serif SC",serif;font-size:17px}
+.poet-btn span{font-size:12px;color:var(--muted)}
+.poet-btn.active{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+.poet-btn.compare-active{border-style:dashed;box-shadow:inset 0 0 0 1px currentColor}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.card h2{font-family:"Noto Serif SC",serif;margin:0;font-size:24px}
+.radar-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#radar{width:100%;height:auto;display:block}
+.dim-note{color:var(--muted);font-size:13px;line-height:1.7;margin:4px 0 0}
+.grade-scale{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.grade-scale .gs-label{font-size:13px;color:var(--muted);margin-right:2px}
+.grade-scale .gs{font-family:"Noto Serif SC",serif;font-weight:900;font-size:15px;border:1px solid var(--line);border-radius:9px;padding:4px 10px;background:var(--panel2);line-height:1.3}
+.grade-scale .gs-arrow{color:var(--muted);font-size:12px}
+.grade-scale .gs-top{background:var(--accent);border-color:var(--accent);color:#fff}
+.bar-row output,.rank-row output{font-family:"Noto Serif SC",serif;font-weight:900}
+.compare-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding-top:16px;border-top:1px solid var(--line)}
+.compare-row select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:6px 10px;font:inherit}
+.toggle{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700}
+.toggle[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.detail-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.detail-top h2{font-size:38px;line-height:1.1}
+.meta{color:var(--muted);margin-top:6px;line-height:1.6;font-size:14px}
+.score-badge{text-align:center;background:var(--accent-soft);border-radius:16px;padding:10px 16px;flex:0 0 auto}
+.score-badge b{display:block;font-size:30px;line-height:1;color:var(--accent);font-family:"Noto Serif SC",serif}
+.score-badge span{font-size:12px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}
+.tag{font-size:13px;background:var(--panel2);border-radius:999px;padding:5px 11px}
+.verse{font-family:"Noto Serif SC",serif;font-size:20px;line-height:1.75;border-left:3px solid var(--accent);padding:2px 0 2px 16px;margin:18px 0}
+.verse small{display:block;font-family:"Noto Sans SC",sans-serif;font-size:13px;color:var(--muted);margin-top:4px}
+.comment{line-height:1.8;color:var(--ink)}
+.works{color:var(--muted);line-height:1.8;font-size:14px}
+.works b{color:var(--ink)}
+.bars{margin-top:20px;display:grid;gap:11px}
+.bar-row{display:grid;grid-template-columns:76px 1fr 46px;gap:10px;align-items:center;font-size:14px}
+.bar-track{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:99px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.bar-cmp{position:absolute;top:0;height:100%;width:3px;background:var(--ink);opacity:.75;border-radius:2px;transition:left .6s}
+.bar-row output{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.verdict{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.verdict div{background:var(--panel2);border-radius:14px;padding:14px}
+.verdict h3{margin:0 0 6px;font-size:14px}
+.verdict p{margin:0;line-height:1.65;font-size:14px;color:var(--muted)}
+.section{margin-top:34px}
+.section h2{font-family:"Noto Serif SC",serif;font-size:28px;margin:0 0 6px}
+.section>p{color:var(--muted);margin:0 0 16px;line-height:1.7}
+.dim-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.rank{display:grid;gap:8px}
+.rank-row{display:grid;grid-template-columns:34px 92px 1fr 52px;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:10px 14px}
+.rank-row .no{font-family:"Noto Serif SC",serif;font-weight:900;color:var(--muted);font-size:18px}
+.rank-row:nth-child(1) .no{color:var(--gold)}
+.rank-row b{font-family:"Noto Serif SC",serif;font-size:17px}
+.rank-track{height:9px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.rank-fill{height:100%;border-radius:99px}
+.rank-row output{font-weight:700;text-align:right}
+.foot{margin-top:36px;color:var(--muted);font-size:13px;line-height:1.8;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:820px){
+  .grid{grid-template-columns:1fr}
+  .seal{display:none}
+  .wrap{padding:20px 14px 48px}
+  .card{padding:18px 16px}
+  .rank-row{grid-template-columns:28px 76px 1fr 46px;gap:8px;padding:10px 12px}
+  .verdict{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <div>
+      <h1>宋朝诗人<em>雷达图</em></h1>
+      <p>五十九位诗人，北宋三十位、南宋二十九位，六项与诗有关的能力，每项按 E、D、C、B、A、S、SS、SSS、EX 九档评级，越往后越厉害。搜名字、字号或代表作找人，点一位看他的长短板，再拉一位来同台对比——苏轼和辛弃疾，谁更强？</p>
+    </div>
+    <div class="seal" aria-hidden="true">宋词<br>品鉴</div>
+  </header>
+
+  <div class="search-row">
+    <label class="search-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+      <input id="searchInput" type="search" placeholder="搜诗人：姓名、字号或代表作，如「东坡」「满江红」" aria-label="搜索诗人">
+      <button class="search-clear" id="searchClear" type="button" hidden>清除</button>
+    </label>
+    <span class="search-count" id="searchCount" aria-live="polite"></span>
+  </div>
+
+  <div class="toolbar" role="group" aria-label="按时期筛选">
+    <span class="label">时期</span>
+    <button class="chip" data-period="全部" aria-pressed="true">全部</button>
+    <button class="chip" data-period="北宋" aria-pressed="false">北宋</button>
+    <button class="chip" data-period="南宋" aria-pressed="false">南宋</button>
+  </div>
+  <div class="poets" id="poets" aria-label="选择诗人"></div>
+
+  <div class="grid">
+    <section class="card" aria-label="能力雷达图">
+      <div class="radar-head">
+        <h2>能力雷达</h2>
+        <div class="legend" id="legend"></div>
+      </div>
+      <svg id="radar" viewBox="0 0 520 460" role="img" aria-label="诗人六维能力雷达图"></svg>
+      <div class="grade-scale" id="gradeScale" aria-label="评级档位，从低到高"></div>
+      <p class="dim-note">六维：意象想象 · 情感深度 · 格律工整 · 炼字功力 · 题材广度 · 后世影响。每项分九档，雷达图一圈一档，最外圈是 EX。评级为趣味评议，不是学术定论——不服可以心里默默改档。</p>
+      <div class="compare-row">
+        <button class="toggle" id="compareToggle" aria-pressed="false">＋ 拉一位来对比</button>
+        <label id="comparePick" hidden>对比对象
+          <select id="compareSelect" aria-label="选择对比诗人"></select>
+        </label>
+      </div>
+    </section>
+
+    <section class="card" id="detail" aria-live="polite"></section>
+  </div>
+
+  <section class="section">
+    <h2>单项排行榜</h2>
+    <p>换一个维度，看谁是这一项的宋朝第一。点任意一行，跳回上方看他的完整雷达。</p>
+    <div class="dim-tabs" id="dimTabs" role="group" aria-label="选择排行维度"></div>
+    <div class="rank" id="rank"></div>
+  </section>
+
+  <p class="foot">诗人小传、代表作与名句均为通行说法；生卒年有争议者取常见说法。能力评级（E 到 EX）是为方便比较而设的趣味评议，依据各家风格与文学史地位粗估，图一乐，也图一眼看清各人长短。</p>
+</main>
+
+<script>
+var DIMS = ["意象想象","情感深度","格律工整","炼字功力","题材广度","后世影响"];
+var POETS = [
+ {name:"寇准", years:"961–1023", period:"北宋", title:"寇莱公", color:"#4a6b8a",
+  scores:[78,80,84,82,68,76], tags:["宰相","晚唐风","江上"],
+  verse:"野水无人渡，孤舟尽日横。", verseFrom:"《春日登楼怀归》",
+  works:"《春日登楼怀归》《江南春》",
+  comment:"力主抗辽的名相，诗却清幽闲淡，一点不像朝堂上拍桌子的人。宋初诗坛承晚唐余绪，他的野水孤舟是其中清品。",
+  strong:"意境清远，宰相写出隐士的闲。", weak:"存诗不多，题材偏江南风物。"},
+ {name:"王禹偁", years:"954–1001", period:"北宋", title:"王黄州", color:"#5a7a6b",
+  scores:[76,82,82,80,78,74], tags:["白体","贬谪","民生"],
+  verse:"居者有积仓，行者有裹粮。", verseFrom:"《对雪》",
+  works:"《对雪》《村行》",
+  comment:"宋初「白体」代表，学白居易的平易，也学他的关心民间。大雪天别人赏雪，他想的是百姓有没有粮。",
+  strong:"平易中见忧民之心，开宋诗议论一脉。", weak:"格律与意象都偏平实，少惊艳之句。"},
+ {name:"杨亿", years:"974–1020", period:"北宋", title:"西昆体领袖", color:"#7a6a9a",
+  scores:[82,72,90,88,66,74], tags:["西昆体","用典","华丽"],
+  verse:"风急已惊花斗落，雨多未放草全生。", verseFrom:"《无题》",
+  works:"《西昆酬唱集》《无题》",
+  comment:"西昆体的带头大哥，专学李商隐，堆典故、讲对仗，华丽是真华丽，就是有点像把诗写成了展览柜。",
+  strong:"格律精工、用典繁密，辞藻华美。", weak:"情感被典故盖住，题材多为唱和。"},
+ {name:"林逋", years:"967–1028", period:"北宋", title:"梅妻鹤子", color:"#3e7a5e",
+  scores:[84,78,84,88,58,82], tags:["隐逸","咏梅","西湖"],
+  verse:"疏影横斜水清浅，暗香浮动月黄昏。", verseFrom:"《山园小梅》",
+  works:"《山园小梅》《孤山寺端上人房写望》",
+  comment:"终身不仕不娶，以梅为妻、以鹤为子，隐居西湖孤山。一句「疏影横斜」把梅花写成了千古定格，后人咏梅绕不过他。",
+  strong:"咏梅炼字登峰造极，意境清绝。", weak:"题材极窄，基本只写山水隐逸。"},
+ {name:"宋祁", years:"998–1061", period:"北宋", title:"红杏尚书", color:"#a04a5e",
+  scores:[80,76,84,86,66,72], tags:["词","红杏","富贵气"],
+  verse:"红杏枝头春意闹。", verseFrom:"《玉楼春》",
+  works:"《玉楼春·春景》《蝶恋花》",
+  comment:"一个「闹」字写活了满枝红杏，从此人称红杏尚书。他与兄长宋庠同榜进士，文章也是一把好手。",
+  strong:"炼字一字传神，词境明丽。", weak:"存词不多，整体影响有限。"},
+ {name:"晏殊", years:"991–1055", period:"北宋", title:"富贵宰相", color:"#8a6b4a",
+  scores:[82,84,86,88,68,84], tags:["婉约词","富贵闲愁","太平宰相"],
+  verse:"无可奈何花落去，似曾相识燕归来。", verseFrom:"《浣溪沙》",
+  works:"《浣溪沙》《蝶恋花》《清平乐》",
+  comment:"十四岁神童，官至宰相，一生富贵，词里却满是淡淡的闲愁。「无可奈何花落去」是富贵人写出的时间感伤，后人很难超越。",
+  strong:"对仗工整、情感含蓄，婉约词的奠基人。", weak:"题材不出宴饮离别，少人间烟火。"},
+ {name:"范仲淹", years:"989–1052", period:"北宋", title:"范文正公", color:"#2e5a7a",
+  scores:[86,92,80,84,76,92], tags:["边塞词","忧国","岳阳楼"],
+  verse:"先天下之忧而忧，后天下之乐而乐。", verseFrom:"《岳阳楼记》",
+  works:"《渔家傲·秋思》《岳阳楼记》《苏幕遮》",
+  comment:"「浊酒一杯家万里，燕然未勒归无计」——边塞词写得苍凉沉郁。《岳阳楼记》更是把士大夫的担当写成了千古纲领。",
+  strong:"情感格局宏大，忧国之心无人能及。", weak:"存词仅五首，格律不以精工见长。"},
+ {name:"欧阳修", years:"1007–1072", period:"北宋", title:"六一居士", color:"#9e6b43",
+  scores:[86,86,82,86,88,94], tags:["文坛领袖","诗文革新","醉翁"],
+  verse:"月上柳梢头，人约黄昏后。", verseFrom:"《生查子·元夕》",
+  works:"《蝶恋花》《醉翁亭记》《秋声赋》",
+  comment:"北宋文坛盟主，苏轼、曾巩、王安石都受他提携。诗、词、文样样一流，还顺手把词从宴席小唱拉向了抒情言志。",
+  strong:"题材广、影响深，一人撑起一代文风。", weak:"单项不算极致，格律偶有疏放。"},
+ {name:"梅尧臣", years:"1002–1060", period:"北宋", title:"宋诗开山", color:"#6a7a5a",
+  scores:[78,84,80,82,86,86], tags:["平淡","日常题材","宋诗奠基"],
+  verse:"春洲生荻芽，春岸飞杨花。", verseFrom:"《鲁山山行》",
+  works:"《鲁山山行》《田家语》《陶者》",
+  comment:"和欧阳修一起把宋诗从西昆体的华丽里拽出来，转向平淡日常。什么都能入诗，宋诗的路子是他铺的。",
+  strong:"题材贴近生活，奠定宋诗平淡之风。", weak:"语言有时过于平直，少华彩。"},
+ {name:"苏舜钦", years:"1008–1048", period:"北宋", title:"沧浪亭主", color:"#4a7a8a",
+  scores:[84,88,80,82,76,78], tags:["豪放先声","沧浪亭","怀才不遇"],
+  verse:"夜闻归雁生乡思，病入新年感物华。", verseFrom:"《淮中晚泊犊头》",
+  works:"《淮中晚泊犊头》《夏意》",
+  comment:"梅尧臣的好搭档，诗风豪健。四十岁早逝，留下一座沧浪亭和一肚子不合时宜的才气。",
+  strong:"气势豪健，情感真挚不做作。", weak:"英年早逝，作品打磨不足。"},
+ {name:"柳永", years:"约987–约1053", period:"北宋", title:"白衣卿相", color:"#a05a7a",
+  scores:[88,90,88,86,84,92], tags:["慢词","市井","歌伎知音"],
+  verse:"今宵酒醒何处？杨柳岸，晓风残月。", verseFrom:"《雨霖铃》",
+  works:"《雨霖铃》《望海潮》《八声甘州》",
+  comment:"科举屡屡落榜，干脆混迹市井给歌伎写词，写得「凡有井水处，皆能歌柳词」。他把慢词发扬光大，词坛从此有了长篇。",
+  strong:"铺叙细腻、情感绵长，慢词开山祖师。", weak:"部分词作俚俗，格调被正统文人看轻。"},
+ {name:"张先", years:"990–1078", period:"北宋", title:"张三影", color:"#7a8a5a",
+  scores:[82,80,86,88,70,78], tags:["三影","婉约","长寿词人"],
+  verse:"云破月来花弄影。", verseFrom:"《天仙子》",
+  works:"《天仙子》《千秋岁》《青门引》",
+  comment:"因三句带「影」的名句得名张三影，自己最得意「云破月来花弄影」。活到八十九岁，词风清丽，是晏殊与苏轼之间的桥梁。",
+  strong:"炼字造影一绝，意境朦胧清丽。", weak:"情感力度偏弱，题材偏窄。"},
+ {name:"王安石", years:"1021–1086", period:"北宋", title:"半山老人", color:"#3a6b5a",
+  scores:[84,82,90,92,84,90], tags:["变法","绝句","炼字"],
+  verse:"春风又绿江南岸，明月何时照我还。", verseFrom:"《泊船瓜洲》",
+  works:"《泊船瓜洲》《登飞来峰》《梅花》",
+  comment:"变法宰相，晚年绝句却写得精工绝伦。「春风又绿江南岸」的「绿」字改了十几次，是炼字课的经典案例。",
+  strong:"炼字与格律双绝，绝句大家。", weak:"早期诗议论偏多，情感略显克制。"},
+ {name:"司马光", years:"1019–1086", period:"北宋", title:"涑水先生", color:"#5a6a7a",
+  scores:[74,76,82,78,72,80], tags:["史学家","警枕","质朴"],
+  verse:"儿童急走追黄蝶，飞入菜花无处寻。", verseFrom:"《宿新市徐公店》",
+  works:"《宿新市徐公店》《资治通鉴》",
+  comment:"写《资治通鉴》的人，诗只是余事，却留下一首小学生都背的《宿新市徐公店》。质朴无华，胜在自然。",
+  strong:"语言质朴，童趣盎然。", weak:"诗名被史学掩盖，题材与意象都平。"},
+ {name:"程颢", years:"1032–1085", period:"北宋", title:"明道先生", color:"#6b8e5a",
+  scores:[80,82,80,80,62,76], tags:["理学家","春日","从容"],
+  verse:"云淡风轻近午天，傍花随柳过前川。", verseFrom:"《春日偶成》",
+  works:"《春日偶成》《秋日偶成》",
+  comment:"理学大家，诗却写得云淡风轻，一点道学气都没有。「万物静观皆自得」是他的人生境界，也是他的诗境。",
+  strong:"意境从容自得，理趣不露痕迹。", weak:"存诗很少，题材局限于闲适哲思。"},
+ {name:"邵雍", years:"1011–1077", period:"北宋", title:"安乐先生", color:"#8a7a4a",
+  scores:[78,78,76,76,70,74], tags:["理学诗","击壤集","通俗"],
+  verse:"一去二三里，烟村四五家。", verseFrom:"《山村咏怀》",
+  works:"《山村咏怀》《击壤集》",
+  comment:"数字诗《山村咏怀》人人会背。他的诗通俗如口语，理学家里最接地气的一个，洛阳人称他安乐先生。",
+  strong:"通俗易懂，理趣生活化。", weak:"格律粗疏，文学性被理学稀释。"},
+ {name:"苏洵", years:"1009–1066", period:"北宋", title:"老泉", color:"#7a5a4a",
+  scores:[76,80,78,82,72,80], tags:["三苏","古文","大器晚成"],
+  verse:"六国破灭，非兵不利，战不善，弊在赂秦。", verseFrom:"《六国论》",
+  works:"《六国论》《辨奸论》",
+  comment:"二十七岁才发奋读书，成就三苏传奇。诗作不多，本事在文章：《六国论》借古讽今，气势如江河决堤。",
+  strong:"文章雄健，教子有方影响深远。", weak:"诗作存世少，诗名逊于二子。"},
+ {name:"苏轼", years:"1037–1101", period:"北宋", title:"东坡居士", color:"#c0392b",
+  scores:[95,94,88,93,97,98], tags:["全能","豪放词","美食家"],
+  verse:"但愿人长久，千里共婵娟。", verseFrom:"《水调歌头》",
+  works:"《念奴娇·赤壁怀古》《定风波》《赤壁赋》",
+  comment:"诗、词、文、书、画、美食，全项满级选手。一生贬谪不断，却把苦日子过成段子：黄州有东坡肉，惠州有荔枝，海南有生蚝。宋朝的灵魂人物，没有之一。",
+  strong:"题材无所不包，后世影响断层第一。", weak:"格律偶有不协，词被讥「不合音律」。"},
+ {name:"苏辙", years:"1039–1112", period:"北宋", title:"颍滨遗老", color:"#5a7a8a",
+  scores:[80,82,84,82,80,80], tags:["三苏","沉稳","兄弟情"],
+  verse:"十日春寒不出门，不知江柳已摇村。", verseFrom:"《春日》",
+  works:"《春日》《黄州快哉亭记》",
+  comment:"苏轼的弟弟，一辈子为哥哥操心捞人。诗风沉稳淡泊，哥哥是太阳，他是月亮——光芒内敛，但不可或缺。",
+  strong:"风格沉稳，题材扎实。", weak:"光芒被兄长盖过，少传世名句。"},
+ {name:"黄庭坚", years:"1045–1105", period:"北宋", title:"山谷道人", color:"#4a5a8a",
+  scores:[86,82,92,94,82,90], tags:["江西诗派","拗律","点铁成金"],
+  verse:"桃李春风一杯酒，江湖夜雨十年灯。", verseFrom:"《寄黄几复》",
+  works:"《寄黄几复》《登快阁》《清平乐》",
+  comment:"江西诗派祖师爷，主张「点铁成金、夺胎换骨」，专在字句上较劲。格律故意拗着写，反而拗出了瘦硬奇崛的山谷体。",
+  strong:"炼字格律双绝，开宗立派影响南宋。", weak:"有时过于雕琢，情感被技巧遮蔽。"},
+ {name:"秦观", years:"1049–1100", period:"北宋", title:"淮海居士", color:"#a04a7a",
+  scores:[86,92,88,90,72,88], tags:["婉约","伤心人","苏门四学士"],
+  verse:"两情若是久长时，又岂在朝朝暮暮。", verseFrom:"《鹊桥仙》",
+  works:"《鹊桥仙》《踏莎行》《满庭芳》",
+  comment:"苏门四学士之一，词写得柔情似水，苏轼都夸他是「今之词手」。一生坎坷，自题墓志「伤心人」，情感浓度拉满。",
+  strong:"情感细腻真挚，婉约词的标杆。", weak:"气格偏弱，题材多为离愁别绪。"},
+ {name:"晏几道", years:"1038–1110", period:"北宋", title:"小山词", color:"#8a4a6b",
+  scores:[84,90,86,88,66,84], tags:["婉约","梦","痴情"],
+  verse:"落花人独立，微雨燕双飞。", verseFrom:"《临江仙》",
+  works:"《临江仙》《鹧鸪天》《小山词》",
+  comment:"晏殊的儿子，家道中落后把半生写进梦里。「落花人独立，微雨燕双飞」十个字，画面与怅惘全有了。",
+  strong:"情感深挚、意象如梦，婉约极致。", weak:"题材极窄，几乎只写相思旧梦。"},
+ {name:"贺铸", years:"1052–1125", period:"北宋", title:"贺梅子", color:"#6a5a8a",
+  scores:[86,88,86,88,78,82], tags:["豪婉兼备","侠气","梅子黄时雨"],
+  verse:"试问闲愁都几许？一川烟草，满城风絮，梅子黄时雨。", verseFrom:"《青玉案》",
+  works:"《青玉案》《六州歌头》",
+  comment:"长相奇丑、性情豪侠，词却能柔能刚。一句「梅子黄时雨」让他得名贺梅子；《六州歌头》又写得悲壮苍凉。",
+  strong:"豪放婉约双修，意象新奇。", weak:"部分词作堆砌典故，略显晦涩。"},
+ {name:"周邦彦", years:"1056–1121", period:"北宋", title:"词家之冠", color:"#3f6b8a",
+  scores:[88,86,96,94,76,90], tags:["格律派","大晟乐府","集大成"],
+  verse:"叶上初阳干宿雨，水面清圆，一一风荷举。", verseFrom:"《苏幕遮》",
+  works:"《苏幕遮》《兰陵王》《清真集》",
+  comment:"主持大晟乐府，精通音律，把词的格律推到极致，后人称「词家之冠」。南宋格律派姜夔、吴文英都是他的学生辈。",
+  strong:"格律精严无出其右，炼字功力深厚。", weak:"情感偏含蓄，少大开大合之作。"},
+ {name:"陈师道", years:"1053–1102", period:"北宋", title:"后山居士", color:"#5a6a5a",
+  scores:[78,84,88,90,70,80], tags:["江西诗派","苦吟","闭门觅句"],
+  verse:"夫妇死同穴，父子贫贱离。", verseFrom:"《别三子》",
+  works:"《示三子》《别三子》《后山诗话》",
+  comment:"江西诗派三宗之一，写诗靠「闭门觅句」，苦吟到极致。一生清贫，宁冻死不穿赵挺之的棉衣，气节与诗一样瘦硬。",
+  strong:"炼字苦吟，风格瘦硬自成一家。", weak:"题材偏窄，意象不够开阔。"},
+ {name:"晁补之", years:"1053–1110", period:"北宋", title:"归来子", color:"#7a6b4a",
+  scores:[82,84,84,84,80,76], tags:["苏门四学士","豪放","田园"],
+  verse:"无穷官柳，无情画舸，无根行客。", verseFrom:"《水龙吟》",
+  works:"《水龙吟》《摸鱼儿》",
+  comment:"苏门四学士之一，词风疏朗豪放，晚年归隐田园。名气在四学士里不算最大，功力却扎实均衡。",
+  strong:"风格疏朗，诗文词均衡。", weak:"缺少一锤定音的传世名篇。"},
+ {name:"张耒", years:"1054–1114", period:"北宋", title:"宛丘先生", color:"#6b7a5a",
+  scores:[80,82,82,80,84,76], tags:["苏门四学士","平易","民生"],
+  verse:"长淮望断空归客，千里孤帆何处来。", verseFrom:"《发长平》",
+  works:"《发长平》《夏日三首》",
+  comment:"苏门四学士中最平易的一个，诗风接近白居易，关心民间疾苦。苏轼夸他文章「汪洋澹泊」。",
+  strong:"题材贴近民生，语言平易流畅。", weak:"意象与炼字不够出彩。"},
+ {name:"李之仪", years:"1048–1127", period:"北宋", title:"姑溪居士", color:"#8a5a6b",
+  scores:[80,86,82,84,68,76], tags:["卜算子","相思","苏门"],
+  verse:"我住长江头，君住长江尾。", verseFrom:"《卜算子》",
+  works:"《卜算子·我住长江头》",
+  comment:"一首《卜算子》写尽相思：「日日思君不见君，共饮长江水。」民歌式的质朴，在北宋词里独一份。",
+  strong:"情感真挚如民歌，意象一新。", weak:"传世名作集中于一首。"},
+ {name:"毛滂", years:"1056–1124", period:"北宋", title:"东堂词", color:"#7a8a6a",
+  scores:[80,80,84,84,70,72], tags:["清丽","惜分飞","东堂"],
+  verse:"今夜山深处，断魂分付潮回去。", verseFrom:"《惜分飞》",
+  works:"《惜分飞》《东堂词》",
+  comment:"词风清丽疏朗，《惜分飞》被苏轼激赏。仕途依附蔡京是污点，词本身却干净明快。",
+  strong:"清丽疏朗，意境明快。", weak:"人品拖累词名，题材偏窄。"},
+ {name:"吕本中", years:"1084–1145", period:"北宋", title:"东莱先生", color:"#5a7a6b",
+  scores:[80,82,84,84,76,78], tags:["江西诗派","活法","南渡"],
+  verse:"雪似梅花，梅花似雪。似和不似都奇绝。", verseFrom:"《踏莎行》",
+  works:"《踏莎行》《江西诗社宗派图》",
+  comment:"画出江西诗派谱系图的人，提出「活法」纠正江西派的死板。经历南渡，晚年诗作多了家国之痛。",
+  strong:"理论与创作兼备，活法影响深远。", weak:"创作名篇不如理论出名。"},
+ {name:"陈与义", years:"1090–1138", period:"南宋", title:"简斋", color:"#4a6b7a",
+  scores:[86,88,88,88,80,84], tags:["南渡","简斋体","忧国"],
+  verse:"杏花消息雨声中。", verseFrom:"《临江仙》",
+  works:"《临江仙·夜登小阁》《登岳阳楼》",
+  comment:"南渡诗人代表，国破家亡把他的诗从闲适逼向沉郁。「二十余年如一梦，此身虽在堪惊」是整整一代南渡人的心声。",
+  strong:"情感沉郁真挚，格律精工。", weak:"题材受时代局限，偏于忧国感怀。"},
+ {name:"李清照", years:"1084–约1155", period:"南宋", title:"易安居士", color:"#b7376b",
+  scores:[90,97,90,96,74,94], tags:["婉约词宗","女词人","金石"],
+  verse:"寻寻觅觅，冷冷清清，凄凄惨惨戚戚。", verseFrom:"《声声慢》",
+  works:"《声声慢》《一剪梅》《夏日绝句》",
+  comment:"千古第一才女。前期词清新明快，南渡丧夫后字字泣血，《声声慢》十四个叠字开篇，前无古人。她还写「生当作人杰」，豪气不输男儿。",
+  strong:"情感与炼字双绝，婉约词宗无可争议。", weak:"题材集中于个人身世，广度受限。"},
+ {name:"朱敦儒", years:"1081–1159", period:"南宋", title:"希真居士", color:"#6a7a6b",
+  scores:[82,84,84,84,74,78], tags:["南渡","隐逸","樵歌"],
+  verse:"我是清都山水郎，天教分付与疏狂。", verseFrom:"《鹧鸪天》",
+  works:"《鹧鸪天》《樵歌》",
+  comment:"南渡前是洛阳浪子，南渡后成了隐士。「我是清都山水郎」疏狂到底，是南宋词里少有的洒脱。",
+  strong:"风格疏狂洒脱，意象清新。", weak:"晚年依附秦桧，名节有亏。"},
+ {name:"张元幹", years:"1091–约1170", period:"南宋", title:"芦川居士", color:"#7a5a5a",
+  scores:[82,88,84,84,76,80], tags:["抗金","送胡铨","豪放"],
+  verse:"梦绕神州路。怅秋风、连营画角，故宫离黍。", verseFrom:"《贺新郎》",
+  works:"《贺新郎·送胡邦衡待制赴新州》",
+  comment:"为送主战派胡铨写《贺新郎》，惹怒秦桧被除名。词里家国之痛喷薄而出，是南宋豪放词的先声。",
+  strong:"情感激愤真挚，家国情怀浓烈。", weak:"部分词作粗豪，格律不够精细。"},
+ {name:"岳飞", years:"1103–1142", period:"南宋", title:"岳武穆", color:"#8a2f2a",
+  scores:[84,96,78,82,66,94], tags:["满江红","抗金","精忠报国"],
+  verse:"莫等闲，白了少年头，空悲切。", verseFrom:"《满江红》",
+  works:"《满江红》《小重山》",
+  comment:"《满江红》是不是他写的，学界还在吵；但「怒发冲冠」四个字已经和他的名字焊死了。情感浓度与后世影响，武将里无人能及。",
+  strong:"情感悲壮激越，影响跨越千年。", weak:"存作极少，格律非其所长。"},
+ {name:"张孝祥", years:"1132–1170", period:"南宋", title:"于湖居士", color:"#3a7a8a",
+  scores:[86,88,86,86,76,82], tags:["豪放","洞庭","状元"],
+  verse:"玉界琼田三万顷，着我扁舟一叶。", verseFrom:"《念奴娇·过洞庭》",
+  works:"《念奴娇·过洞庭》《六州歌头》",
+  comment:"状元出身，词风豪放洒脱，被称苏轼之后、辛弃疾之前的桥梁。《过洞庭》一首，湖光与胸襟一起打开。",
+  strong:"意境开阔，豪放中见清旷。", weak:"英年早逝，作品总量有限。"},
+ {name:"陆游", years:"1125–1210", period:"南宋", title:"放翁", color:"#2e6b4a",
+  scores:[88,92,90,88,96,94], tags:["爱国","存诗最多","田园"],
+  verse:"山重水复疑无路，柳暗花明又一村。", verseFrom:"《游山西村》",
+  works:"《示儿》《游山西村》《钗头凤》",
+  comment:"存诗九千多首，古代诗人产量冠军。铁马冰河是他，田园村舍也是他；临终一句「王师北定中原日，家祭无忘告乃翁」，把爱国写进了遗嘱。",
+  strong:"题材包罗万象，产量与质量双高。", weak:"产量太大，难免有重复平庸之作。"},
+ {name:"杨万里", years:"1127–1206", period:"南宋", title:"诚斋体", color:"#5b8c3e",
+  scores:[90,82,84,86,88,86], tags:["诚斋体","活泼","小池"],
+  verse:"小荷才露尖尖角，早有蜻蜓立上头。", verseFrom:"《小池》",
+  works:"《小池》《晓出净慈寺送林子方》",
+  comment:"中兴四大家之一，自创诚斋体：活泼、机趣、满是生活小确幸。别人写荷花，他写蜻蜓抢先站上尖尖角。",
+  strong:"意象鲜活机趣，日常题材写出新意。", weak:"情感深度偏浅，少沉郁之作。"},
+ {name:"范成大", years:"1126–1193", period:"南宋", title:"石湖居士", color:"#6a8a4a",
+  scores:[86,84,86,86,90,84], tags:["田园诗","四时田园杂兴","使金"],
+  verse:"梅子金黄杏子肥，麦花雪白菜花稀。", verseFrom:"《四时田园杂兴》",
+  works:"《四时田园杂兴》《横塘》",
+  comment:"中兴四大家之一，田园诗集大成者，《四时田园杂兴》六十首把江南农事写全了。他还出使金国，不辱使命。",
+  strong:"田园题材广度与细腻度俱佳。", weak:"情感力度温和，少爆发力。"},
+ {name:"尤袤", years:"1127–1194", period:"南宋", title:"遂初居士", color:"#7a7a5a",
+  scores:[80,80,84,84,78,74], tags:["中兴四大家","藏书","清淡"],
+  verse:"清极不知暑，意消方觉凉。", verseFrom:"《台州郡斋杂咏》",
+  works:"《台州郡斋杂咏》《梁溪遗稿》",
+  comment:"中兴四大家里最安静的一个，藏书万卷，诗风清淡。名气被陆游、杨万里盖过，功力却不输。",
+  strong:"风格清淡雅致，学养深厚。", weak:"存诗散佚多，名篇较少。"},
+ {name:"辛弃疾", years:"1140–1207", period:"南宋", title:"稼轩", color:"#a02c22",
+  scores:[92,97,90,92,90,96], tags:["豪放词宗","抗金","用典"],
+  verse:"醉里挑灯看剑，梦回吹角连营。", verseFrom:"《破阵子》",
+  works:"《永遇乐·京口北固亭怀古》《破阵子》《青玉案·元夕》",
+  comment:"能率五十骑闯金营擒叛徒的真猛士，词却写得比谁都细腻。豪放是他的铠甲，「却道天凉好个秋」才是他的心。词中之龙，与苏轼并称苏辛。",
+  strong:"情感悲壮深沉，豪放词的巅峰。", weak:"用典过密，有时被讥「掉书袋」。"},
+ {name:"姜夔", years:"约1155–约1221", period:"南宋", title:"白石道人", color:"#2f6f8f",
+  scores:[92,86,96,94,74,90], tags:["格律派","自度曲","清空"],
+  verse:"二十四桥仍在，波心荡、冷月无声。", verseFrom:"《扬州慢》",
+  works:"《扬州慢》《暗香》《疏影》",
+  comment:"终身布衣，靠才华游走江湖。精通音律，自创词调，词风清空骚雅。张炎说他「如野云孤飞，去留无迹」。",
+  strong:"格律音律双绝，意境清空高远。", weak:"情感偏冷，题材多为咏物怀古。"},
+ {name:"史达祖", years:"1163–约1220", period:"南宋", title:"梅溪词", color:"#5a6b8a",
+  scores:[86,82,92,90,70,78], tags:["咏物","格律","梅溪"],
+  verse:"临断岸、新绿生时，是落红带愁流处。", verseFrom:"《绮罗香》",
+  works:"《绮罗香·咏春雨》《双双燕》",
+  comment:"姜夔的同路人，咏物词细腻入微，《双双燕》写燕子写到极致。可惜依附韩侂胄，名节拖累了词名。",
+  strong:"咏物细腻，格律精工。", weak:"情感格局偏小，人品有争议。"},
+ {name:"吴文英", years:"约1200–约1260", period:"南宋", title:"梦窗词", color:"#4a4a7a",
+  scores:[94,86,94,92,72,86], tags:["梦窗","密丽","意象派"],
+  verse:"何处合成愁？离人心上秋。", verseFrom:"《唐多令》",
+  works:"《唐多令》《风入松》《莺啼序》",
+  comment:"词坛的意象派，字字密丽、句句如梦。张炎批评他「如七宝楼台，眩人眼目，拆碎下来不成片段」——批评归批评，意象密度无人能及。",
+  strong:"意象繁密奇幻，格律精严。", weak:"过于晦涩，情感被辞藻淹没。"},
+ {name:"刘克庄", years:"1187–1269", period:"南宋", title:"后村居士", color:"#6b5a4a",
+  scores:[82,88,84,84,86,82], tags:["江湖诗派","豪放词","长寿"],
+  verse:"一卷阴符授子房，天留老眼看沧桑。", verseFrom:"《题倪鲁玉诗后》",
+  works:"《贺新郎·送陈真州子华》《玉楼春》",
+  comment:"江湖诗派领袖，活了八十三岁，诗文词俱佳。词学辛弃疾的豪放，晚年感慨沧桑，是南宋后期的文坛老将。",
+  strong:"题材广、情感真，江湖派扛旗人。", weak:"部分作品粗率，格律不够精细。"},
+ {name:"朱淑真", years:"约1135–约1180", period:"南宋", title:"幽栖居士", color:"#a05a8a",
+  scores:[84,92,84,86,66,82], tags:["女诗人","断肠集","婚姻不幸"],
+  verse:"楼外垂杨千万缕。欲系青春，少住春还去。", verseFrom:"《蝶恋花·送春》",
+  works:"《断肠集》《蝶恋花·送春》",
+  comment:"与李清照并称的女诗人，婚姻不幸，词集名《断肠》。她的愁比李清照更幽怨，父母怕她诗名不好听，死后把诗稿烧了大半。",
+  strong:"情感幽怨真挚，女性视角独一无二。", weak:"作品散佚严重，题材偏闺怨。"},
+ {name:"唐婉", years:"1128–1156", period:"南宋", title:"钗头凤", color:"#b06a7a",
+  scores:[78,94,80,82,50,80], tags:["钗头凤","陆游原配","沈园"],
+  verse:"世情薄，人情恶，雨送黄昏花易落。", verseFrom:"《钗头凤》",
+  works:"《钗头凤》",
+  comment:"陆游的原配，被婆婆逼得离异。沈园重逢，陆游题《钗头凤》，她和词一首，不久郁郁而终。一首词，一段千古意难平。",
+  strong:"情感浓度极高，一首词封神。", weak:"仅存一首，题材广度无从谈起。"},
+ {name:"朱熹", years:"1130–1200", period:"南宋", title:"晦庵先生", color:"#4a5a6b",
+  scores:[82,80,86,84,76,92], tags:["理学集大成","观书有感","春日"],
+  verse:"问渠那得清如许？为有源头活水来。", verseFrom:"《观书有感》",
+  works:"《观书有感》《春日》《泛舟》",
+  comment:"理学集大成者，诗却写得清新有理趣。「等闲识得东风面，万紫千红总是春」——哲学家写起春天来，一点不输诗人。",
+  strong:"理趣与诗意结合，后世影响巨大。", weak:"部分诗作道学气重，情感克制。"},
+ {name:"陈亮", years:"1143–1194", period:"南宋", title:"龙川先生", color:"#8a4a3a",
+  scores:[84,90,82,84,78,84], tags:["事功派","抗金","与辛弃疾唱和"],
+  verse:"尧之都，舜之壤，禹之封。于中应有，一个半个耻臣戎。", verseFrom:"《水调歌头》",
+  works:"《水调歌头·送章德茂大卿使虏》《念奴娇》",
+  comment:"辛弃疾的知己，鹅湖之会与他纵论天下。词风豪放激越，事功派的旗帜，一生为抗金奔走呼号。",
+  strong:"情感激越，豪气干云。", weak:"格律粗放，部分词作近于喊话。"},
+ {name:"刘过", years:"1154–1206", period:"南宋", title:"龙洲道人", color:"#7a6a5a",
+  scores:[82,86,82,82,76,76], tags:["江湖诗人","豪放","布衣"],
+  verse:"欲买桂花同载酒，终不似，少年游。", verseFrom:"《唐多令》",
+  works:"《唐多令·芦叶满汀洲》《沁园春》",
+  comment:"布衣江湖诗人，与辛弃疾、陈亮交游。一句「欲买桂花同载酒，终不似，少年游」，写尽中年人的意难平。",
+  strong:"情感真挚，豪放中见沧桑。", weak:"作品质量参差，格律不严。"},
+ {name:"戴复古", years:"1167–约1248", period:"南宋", title:"石屏居士", color:"#6a7a5a",
+  scores:[80,84,84,84,82,78], tags:["江湖诗派","游历","忧国"],
+  verse:"江山不管兴亡事，一任斜阳伴客愁。", verseFrom:"《江阴浮远堂》",
+  works:"《江阴浮远堂》《石屏诗集》",
+  comment:"江湖诗派重要诗人，游历半生，诗里有山水也有家国。「江山不管兴亡事」一句，道尽南宋晚期的无力感。",
+  strong:"题材广阔，忧国之情真挚。", weak:"意象与炼字不够出彩。"},
+ {name:"赵师秀", years:"1170–1219", period:"南宋", title:"灵秀", color:"#5a8a6b",
+  scores:[82,78,88,90,64,76], tags:["永嘉四灵","苦吟","晚唐风"],
+  verse:"闲敲棋子落灯花。", verseFrom:"《约客》",
+  works:"《约客》《秋夕》",
+  comment:"永嘉四灵之首，专学晚唐贾岛、姚合的苦吟。「闲敲棋子落灯花」七个字，把等待写成了画面。",
+  strong:"炼字精工，意境清幽。", weak:"题材窄、格局小，被讥为虫吟草间。"},
+ {name:"严羽", years:"约1192–约1245", period:"南宋", title:"沧浪诗话", color:"#4a6a6a",
+  scores:[84,80,84,86,72,88], tags:["诗论家","妙悟","别裁"],
+  verse:"诗者，吟咏情性也。", verseFrom:"《沧浪诗话》",
+  works:"《沧浪诗话》《江行》",
+  comment:"诗作不算多，诗论却影响了后世几百年。《沧浪诗话》提出「妙悟」「别趣」，是中国古代文论的里程碑。",
+  strong:"诗论影响深远，眼光独到。", weak:"创作名篇少于理论贡献。"},
+ {name:"文天祥", years:"1236–1283", period:"南宋", title:"文山先生", color:"#7a1f1f",
+  scores:[84,98,84,86,74,96], tags:["正气歌","过零丁洋","民族英雄"],
+  verse:"人生自古谁无死，留取丹心照汗青。", verseFrom:"《过零丁洋》",
+  works:"《过零丁洋》《正气歌》",
+  comment:"状元、宰相、抗元统帅，最后从容就义。《过零丁洋》与《正气歌》把气节写成了诗，情感与影响双双封顶——这不是文学技巧，是拿命写的。",
+  strong:"情感与气节登峰造极，影响千古。", weak:"题材集中于家国气节，广度有限。"},
+ {name:"汪元量", years:"1241–约1317", period:"南宋", title:"水云先生", color:"#5a5a7a",
+  scores:[82,92,84,84,78,82], tags:["亡国诗史","宫廷琴师","北行"],
+  verse:"山河千里国，城阙九重门。", verseFrom:"《醉歌》",
+  works:"《醉歌》《湖州歌》",
+  comment:"南宋宫廷琴师，随亡国君臣北行大都，把亡国之痛写成诗史。他的诗是南宋灭亡的现场记录，字字是泪。",
+  strong:"情感沉痛真实，诗史价值极高。", weak:"格律与意象让位于纪实。"},
+ {name:"林景熙", years:"1242–1310", period:"南宋", title:"霁山先生", color:"#4a6b5a",
+  scores:[80,90,84,86,70,80], tags:["遗民诗人","收骨","故宫"],
+  verse:"昭陵玉匣走天涯，金粟堆前几夕阳。", verseFrom:"《梦中作》",
+  works:"《梦中作》《霁山集》",
+  comment:"宋亡后冒死收葬被盗掘的帝后遗骨，遗民诗人的代表。诗里全是故国之思，沉痛而不喊叫。",
+  strong:"情感沉痛克制，气节感人。", weak:"题材集中于亡国之思。"},
+ {name:"郑思肖", years:"1241–1318", period:"南宋", title:"所南先生", color:"#3a5a4a",
+  scores:[82,92,82,84,68,82], tags:["遗民","画兰不画土","铁函心史"],
+  verse:"宁可枝头抱香死，何曾吹落北风中。", verseFrom:"《寒菊》",
+  works:"《寒菊》《心史》",
+  comment:"宋亡后画兰花不画土，问他就说「土被番人夺去了」。一句「宁可枝头抱香死」是遗民气节的极致表达。",
+  strong:"情感与气节俱烈，意象寄托深远。", weak:"题材偏窄，格律非所长。"},
+ {name:"谢枋得", years:"1226–1289", period:"南宋", title:"叠山先生", color:"#6b4a3a",
+  scores:[80,92,82,82,72,82], tags:["遗民","绝食殉国","文章轨范"],
+  verse:"雪中松柏愈青青，扶植纲常在此行。", verseFrom:"《武夷山中》",
+  works:"《武夷山中》《文章轨范》",
+  comment:"宋亡后隐居不仕，被元廷强征入京，绝食而死。诗如其人，刚烈不屈；他编的《文章轨范》影响了后世科举文章。",
+  strong:"气节与情感刚烈真挚。", weak:"诗作艺术性逊于气节。"},
+ {name:"谢翱", years:"1249–1295", period:"南宋", title:"晞发子", color:"#5a4a6b",
+  scores:[82,92,84,86,72,84], tags:["遗民","西台恸哭","文天祥幕僚"],
+  verse:"魂来枫叶青，魂返枫叶丹。", verseFrom:"《西台恸哭记》",
+  works:"《西台恸哭记》《晞发集》",
+  comment:"曾入文天祥幕府抗元，宋亡后登西台设祭恸哭文天祥，写下《西台恸哭记》。遗民文学的代表人物，诗文俱沉痛。",
+  strong:"情感沉痛真挚，遗民文学扛鼎之作。", weak:"题材集中于亡国之思，广度有限。"}
+];
+
+var ZI = {
+ "寇准":"字平仲 · 谥忠愍","王禹偁":"字元之","杨亿":"字大年","林逋":"字君复 · 谥和靖先生","宋祁":"字子京",
+ "晏殊":"字同叔 · 谥元献","范仲淹":"字希文 · 谥文正","欧阳修":"字永叔 · 号醉翁 · 六一居士","梅尧臣":"字圣俞 · 号宛陵先生",
+ "苏舜钦":"字子美 · 号沧浪翁","柳永":"字耆卿 · 原名三变","张先":"字子野","王安石":"字介甫 · 号半山","司马光":"字君实 · 号迂叟",
+ "程颢":"字伯淳 · 号明道先生","邵雍":"字尧夫 · 号安乐先生","苏洵":"字明允 · 号老泉","苏轼":"字子瞻 · 号东坡居士",
+ "苏辙":"字子由 · 号颍滨遗老","黄庭坚":"字鲁直 · 号山谷道人","秦观":"字少游 · 号淮海居士","晏几道":"字叔原 · 号小山",
+ "贺铸":"字方回 · 号庆湖遗老","周邦彦":"字美成 · 号清真居士","陈师道":"字无己 · 号后山居士","晁补之":"字无咎 · 号归来子",
+ "张耒":"字文潜 · 号宛丘先生","李之仪":"字端叔 · 号姑溪居士","毛滂":"字泽民 · 号东堂","吕本中":"字居仁 · 号东莱先生",
+ "陈与义":"字去非 · 号简斋","李清照":"号易安居士","朱敦儒":"字希真 · 号岩壑","张元幹":"字仲宗 · 号芦川居士",
+ "岳飞":"字鹏举 · 谥武穆","张孝祥":"字安国 · 号于湖居士","陆游":"字务观 · 号放翁","杨万里":"字廷秀 · 号诚斋",
+ "范成大":"字致能 · 号石湖居士","尤袤":"字延之 · 号遂初居士","辛弃疾":"字幼安 · 号稼轩","姜夔":"字尧章 · 号白石道人",
+ "史达祖":"字邦卿 · 号梅溪","吴文英":"字君特 · 号梦窗","刘克庄":"字潜夫 · 号后村居士","朱淑真":"号幽栖居士",
+ "唐婉":"字蕙仙","朱熹":"字元晦 · 号晦庵","陈亮":"字同甫 · 号龙川先生","刘过":"字改之 · 号龙洲道人",
+ "戴复古":"字式之 · 号石屏","赵师秀":"字紫芝 · 号灵秀","严羽":"字仪卿 · 号沧浪逋客","文天祥":"字宋瑞 · 号文山",
+ "汪元量":"字大有 · 号水云","林景熙":"字德阳 · 号霁山","郑思肖":"字忆翁 · 号所南","谢枋得":"字君直 · 号叠山",
+ "谢翱":"字皋羽 · 号晞发子"
+};
+var state = { main:"苏轼", compareOn:false, compare:"辛弃疾", period:"全部", dim:0, query:"" };
+function byName(n){ for(var i=0;i<POETS.length;i++) if(POETS[i].name===n) return POETS[i]; }
+function avg(p){ var s=0; p.scores.forEach(function(v){s+=v}); return Math.round(s/p.scores.length); }
+
+/* ---------- grades: E < D < C < B < A < S < SS < SSS < EX ---------- */
+var GRADES = ["E","D","C","B","A","S","SS","SSS","EX"];
+var GRADE_MIN = [0,65,70,75,80,85,90,94,97];
+var GRADE_COLORS = {E:"#8a9296",D:"#7d8a6a",C:"#5b8c3e",B:"#3f7f9e",A:"#2e6da4",S:"#7a4fa0",SS:"#a04a6e",SSS:"#c0392b",EX:"#b7372a"};
+function gradeIdx(score){ var i=0; for(var k=0;k<GRADES.length;k++){ if(score>=GRADE_MIN[k]) i=k; } return i; }
+function gradeOf(score){ return GRADES[gradeIdx(score)]; }
+function tierVal(score){ return (gradeIdx(score)+1)/GRADES.length*100; }
+function gradeSpan(score){ var g=gradeOf(score); return '<span style="color:'+GRADE_COLORS[g]+'">'+g+'</span>'; }
+(function renderGradeScale(){
+  var html='<span class="gs-label">评级</span>';
+  GRADES.forEach(function(g,i){
+    if(i>0) html+='<span class="gs-arrow">→</span>';
+    html+='<span class="gs'+(g==="EX"?" gs-top":"")+'" style="'+(g==="EX"?"":"color:"+GRADE_COLORS[g])+'">'+g+'</span>';
+  });
+  html+='<span class="gs-label">越往后越厉害</span>';
+  document.getElementById("gradeScale").innerHTML=html;
+})();
+
+/* ---------- poet selector ---------- */
+var poetsEl = document.getElementById("poets");
+function matchQuery(p){
+  var q = state.query.trim();
+  if(!q) return true;
+  var hay = [p.name, ZI[p.name]||"", p.title, p.period, p.works, p.verse, p.verseFrom, p.tags.join(" ")].join(" ");
+  return hay.indexOf(q) !== -1;
+}
+function renderPoets(){
+  poetsEl.innerHTML = "";
+  var list = POETS.filter(function(p){ return (state.period==="全部" || p.period===state.period) && matchQuery(p); });
+  document.getElementById("searchCount").textContent =
+    state.query.trim() ? "找到 "+list.length+" 位" : "共 "+POETS.length+" 位";
+  if(!list.length){
+    poetsEl.innerHTML = '<div class="no-result"><b>没找到这位诗人</b><br>换个姓名、字号或代表作试试，比如「东坡」「稼轩」「满江红」「声声慢」；也可以先把时期切回「全部」。</div>';
+    return;
+  }
+  list.forEach(function(p){
+    var b=document.createElement("button");
+    b.className="poet-btn"+(p.name===state.main?" active":"")+(state.compareOn&&p.name===state.compare?" compare-active":"");
+    b.style.color = (p.name===state.main||(state.compareOn&&p.name===state.compare)) ? p.color : "";
+    b.setAttribute("aria-pressed", p.name===state.main ? "true":"false");
+    b.innerHTML='<span class="dot" style="background:'+p.color+'"></span><b>'+p.name+'</b><span>'+p.period+' · '+p.title+'</span>';
+    b.onclick=function(){ state.main=p.name; if(state.compare===p.name) state.compare = p.name==="辛弃疾"?"苏轼":"辛弃疾"; syncCompareSelect(); renderAll(); };
+    poetsEl.appendChild(b);
+  });
+}
+document.querySelectorAll("[data-period]").forEach(function(chip){
+  chip.onclick=function(){
+    state.period=chip.getAttribute("data-period");
+    document.querySelectorAll("[data-period]").forEach(function(c){c.setAttribute("aria-pressed", c===chip?"true":"false")});
+    renderPoets();
+  };
+});
+var searchInput=document.getElementById("searchInput"), searchClear=document.getElementById("searchClear");
+searchInput.addEventListener("input",function(){
+  state.query=searchInput.value;
+  searchClear.hidden=!searchInput.value;
+  renderPoets();
+});
+searchClear.onclick=function(){
+  searchInput.value=""; state.query=""; searchClear.hidden=true;
+  renderPoets(); searchInput.focus();
+};
+
+/* ---------- radar ---------- */
+var CX=260, CY=225, R=150;
+function point(i,val){
+  var a = -Math.PI/2 + i*Math.PI/3;
+  var r = R*val/100;
+  return [CX+r*Math.cos(a), CY+r*Math.sin(a)];
+}
+function polyPoints(scores){ return scores.map(function(v,i){ var p=point(i,v); return p[0].toFixed(1)+","+p[1].toFixed(1); }).join(" "); }
+var svg=document.getElementById("radar");
+var NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,text){ var e=document.createElementNS(NS,tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(text) e.textContent=text; return e; }
+var gridG=el("g",{}), labelG=el("g",{});
+GRADES.forEach(function(g,i){
+  var v=(i+1)/GRADES.length*100;
+  gridG.appendChild(el("polygon",{points:polyPoints([v,v,v,v,v,v]),fill:"none",stroke:g==="EX"?"var(--accent)":"var(--line)","stroke-width":g==="EX"?1.6:1,opacity:g==="EX"?.55:1}));
+  var lp=point(0,v);
+  labelG.appendChild(el("text",{x:lp[0]+6,y:lp[1]+4,"font-size":11,"font-weight":700,fill:g==="EX"?"var(--accent)":"var(--muted)"},g));
+});
+for(var i=0;i<6;i++){
+  var p=point(i,100);
+  gridG.appendChild(el("line",{x1:CX,y1:CY,x2:p[0],y2:p[1],stroke:"var(--line)"}));
+  var lp=point(i,118);
+  var anchor = Math.abs(lp[0]-CX)<12 ? "middle" : (lp[0]>CX ? "start" : "end");
+  labelG.appendChild(el("text",{x:lp[0],y:lp[1]+5,"text-anchor":anchor,"font-size":16,"font-weight":700,fill:"var(--ink)"},DIMS[i]));
+}
+var cmpPoly=el("polygon",{fill:"none","stroke-width":2.4,"stroke-dasharray":"6 4",opacity:0});
+var mainPoly=el("polygon",{fill:"none","stroke-width":2.6});
+var dotsG=el("g",{});
+svg.appendChild(gridG); svg.appendChild(cmpPoly); svg.appendChild(mainPoly); svg.appendChild(dotsG); svg.appendChild(labelG);
+
+var curMain=byName(state.main).scores.map(tierVal), curCmp=byName(state.compare).scores.map(tierVal), animId=null;
+function drawRadar(){
+  var m=byName(state.main), c=byName(state.compare);
+  mainPoly.setAttribute("points",polyPoints(curMain));
+  mainPoly.setAttribute("fill",m.color+"33"); mainPoly.setAttribute("stroke",m.color);
+  cmpPoly.setAttribute("points",polyPoints(curCmp));
+  cmpPoly.setAttribute("fill",c.color+"26"); cmpPoly.setAttribute("stroke",c.color);
+  cmpPoly.setAttribute("opacity",state.compareOn?1:0);
+  dotsG.innerHTML="";
+  curMain.forEach(function(v,i){ var p=point(i,v); dotsG.appendChild(el("circle",{cx:p[0],cy:p[1],r:4.5,fill:m.color,stroke:"var(--panel)","stroke-width":1.6})); });
+  if(state.compareOn) curCmp.forEach(function(v,i){ var p=point(i,v); dotsG.appendChild(el("circle",{cx:p[0],cy:p[1],r:4,fill:c.color,stroke:"var(--panel)","stroke-width":1.6})); });
+  var legend='<span><i style="background:'+m.color+'"></i>'+m.name+'（综合 '+gradeSpan(avg(m))+'）</span>';
+  if(state.compareOn) legend+='<span><i style="background:'+c.color+'"></i>'+c.name+'（综合 '+gradeSpan(avg(c))+'）</span>';
+  document.getElementById("legend").innerHTML=legend;
+}
+function animateRadar(){
+  var fromM=curMain.slice(), fromC=curCmp.slice();
+  var toM=byName(state.main).scores.map(tierVal), toC=byName(state.compare).scores.map(tierVal);
+  var t0=performance.now(), dur=550;
+  if(animId) cancelAnimationFrame(animId);
+  function step(t){
+    var k=Math.min(1,(t-t0)/dur); k=1-Math.pow(1-k,3);
+    curMain=fromM.map(function(v,i){return v+(toM[i]-v)*k});
+    curCmp=fromC.map(function(v,i){return v+(toC[i]-v)*k});
+    drawRadar();
+    if(k<1) animId=requestAnimationFrame(step);
+  }
+  animId=requestAnimationFrame(step);
+}
+
+/* ---------- detail ---------- */
+function renderDetail(){
+  var p=byName(state.main), c=byName(state.compare);
+  var maxI=p.scores.indexOf(Math.max.apply(null,p.scores));
+  var minI=p.scores.indexOf(Math.min.apply(null,p.scores));
+  var bars=DIMS.map(function(d,i){
+    var cmpMark = state.compareOn ? '<span class="bar-cmp" style="left:'+tierVal(c.scores[i])+'%" title="'+c.name+' '+gradeOf(c.scores[i])+'"></span>' : "";
+    return '<div class="bar-row"><span>'+d+'</span><span class="bar-track"><span class="bar-fill" style="display:block;width:'+tierVal(p.scores[i])+'%;background:'+p.color+'"></span>'+cmpMark+'</span><output>'+gradeSpan(p.scores[i])+'</output></div>';
+  }).join("");
+  document.getElementById("detail").innerHTML =
+    '<div class="detail-top"><div><h2 style="color:'+p.color+'">'+p.name+'</h2>'+
+    '<div class="meta">'+p.years+' · '+p.period+' · '+p.title+(ZI[p.name]?' · '+ZI[p.name]:'')+'</div></div>'+
+    '<div class="score-badge"><b style="color:'+GRADE_COLORS[gradeOf(avg(p))]+'">'+gradeOf(avg(p))+'</b><span>综合评级</span></div></div>'+
+    '<div class="tags">'+p.tags.map(function(t){return '<span class="tag">'+t+'</span>'}).join("")+'</div>'+
+    '<blockquote class="verse">'+p.verse+'<small>—— '+p.verseFrom+'</small></blockquote>'+
+    '<p class="comment">'+p.comment+'</p>'+
+    '<p class="works"><b>代表作</b>　'+p.works+'</p>'+
+    '<div class="bars">'+bars+'</div>'+
+    (state.compareOn?'<p class="dim-note">竖线为 '+c.name+' 的评级位置，条形为 '+p.name+'。</p>':"")+
+    '<div class="verdict"><div><h3>最强项 · '+DIMS[maxI]+' '+gradeSpan(p.scores[maxI])+'</h3><p>'+p.strong+'</p></div>'+
+    '<div><h3>相对短板 · '+DIMS[minI]+' '+gradeSpan(p.scores[minI])+'</h3><p>'+p.weak+'</p></div></div>';
+}
+
+/* ---------- compare ---------- */
+var toggle=document.getElementById("compareToggle"), pick=document.getElementById("comparePick"), sel=document.getElementById("compareSelect");
+function syncCompareSelect(){
+  sel.innerHTML="";
+  POETS.forEach(function(p){
+    if(p.name===state.main) return;
+    var o=document.createElement("option"); o.value=p.name; o.textContent=p.name+"（"+p.period+"）";
+    if(p.name===state.compare) o.selected=true;
+    sel.appendChild(o);
+  });
+}
+toggle.onclick=function(){
+  state.compareOn=!state.compareOn;
+  toggle.setAttribute("aria-pressed",state.compareOn?"true":"false");
+  toggle.textContent=state.compareOn?"✕ 关闭对比":"＋ 拉一位来对比";
+  pick.hidden=!state.compareOn;
+  renderAll();
+};
+sel.onchange=function(){ state.compare=sel.value; renderAll(); };
+
+/* ---------- ranking ---------- */
+var dimTabs=document.getElementById("dimTabs");
+DIMS.concat(["综合评级"]).forEach(function(d,i){
+  var b=document.createElement("button");
+  b.className="chip"; b.textContent=d;
+  b.setAttribute("aria-pressed", i===state.dim?"true":"false");
+  b.onclick=function(){ state.dim=i; renderRank(); };
+  dimTabs.appendChild(b);
+});
+function renderRank(){
+  dimTabs.querySelectorAll(".chip").forEach(function(c,i){ c.setAttribute("aria-pressed", i===state.dim?"true":"false"); });
+  var val=function(p){ return state.dim<6 ? p.scores[state.dim] : avg(p); };
+  var sorted=POETS.slice().sort(function(a,b){ return val(b)-val(a); });
+  var rank=document.getElementById("rank"); rank.innerHTML="";
+  sorted.forEach(function(p,i){
+    var b=document.createElement("button"); b.className="rank-row";
+    b.innerHTML='<span class="no">'+(i+1)+'</span><b>'+p.name+'</b><span class="rank-track"><span class="rank-fill" style="display:block;width:'+tierVal(val(p))+'%;background:'+p.color+'"></span></span><output>'+gradeSpan(val(p))+'</output>';
+    b.onclick=function(){
+      state.main=p.name;
+      if(state.compare===p.name) state.compare=p.name==="辛弃疾"?"苏轼":"辛弃疾";
+      syncCompareSelect(); renderAll();
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+    rank.appendChild(b);
+  });
+}
+
+function renderAll(){ renderPoets(); animateRadar(); renderDetail(); }
+syncCompareSelect();
+renderAll();
+renderRank();
+</script>
+</body>
+</html>
