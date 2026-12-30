@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>全球各国科研能力雷达图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#edf0f5; --panel:#ffffff; --panel2:#f4f6fa; --ink:#182238; --muted:#5d6a82;
+  --line:#d8dfea; --accent:#a96f12; --accent-soft:#fdf3df; --teal:#0e7c86;
+  --shadow:0 10px 30px rgba(24,34,56,.10); --chip:#e8edf5;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0b1120; --panel:#141d30; --panel2:#101828; --ink:#e9eef8; --muted:#9aa8c0;
+    --line:#28354f; --accent:#e3ac45; --accent-soft:#2a2113; --teal:#3fc1c9;
+    --shadow:0 12px 32px rgba(0,0,0,.38); --chip:#1d2942;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink);
+  font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    linear-gradient(var(--line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--line) 1px,transparent 1px),
+    var(--bg);
+  background-size:56px 56px,56px 56px,auto;
+  background-position:center top;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+body::before{content:"";position:fixed;inset:0;background:var(--bg);opacity:.86;pointer-events:none;z-index:-1}
+button,input,select{font:inherit;color:inherit}
+button{min-height:38px;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 56px}
+.hero{padding:10px 2px 4px}
+.hero h1{
+  font-family:"Noto Serif SC","Songti SC",serif;font-weight:900;
+  font-size:clamp(26px,5.4vw,44px);line-height:1.18;margin:0 0 8px;letter-spacing:.01em;
+}
+.hero h1 .gold{color:var(--accent)}
+.hero p{margin:0;color:var(--muted);font-size:15px;line-height:1.65;max-width:760px}
+.note{
+  display:inline-block;margin-top:12px;padding:7px 12px;border:1px solid var(--line);
+  border-radius:16px;background:var(--panel);color:var(--muted);font-size:12.5px;line-height:1.5;
+}
+.note b{color:var(--accent)}
+/* 时间轴 */
+.timebar{
+  position:sticky;top:0;z-index:30;margin-top:18px;padding:14px 16px 12px;
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+}
+.time-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.era-year{
+  font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(22px,4.6vw,34px);
+  color:var(--accent);white-space:nowrap;line-height:1;
+}
+.era-title{font-weight:700;font-size:16px}
+.era-desc{color:var(--muted);font-size:13.5px;line-height:1.55;flex:1 1 260px}
+.nav-btn{
+  border:1px solid var(--line);background:var(--panel2);border-radius:12px;
+  padding:6px 14px;font-weight:700;font-size:14px;
+}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent)}
+.nav-btn:disabled{opacity:.38;cursor:not-allowed}
+.slider-row{display:flex;align-items:center;gap:12px;margin-top:12px}
+.slider-row .end{font-size:12px;color:var(--muted);white-space:nowrap;font-weight:700}
+input[type=range]{flex:1;accent-color:var(--accent);height:38px;cursor:pointer;min-width:0}
+.era-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.era-chip{
+  border:1px solid var(--line);background:var(--chip);border-radius:999px;
+  padding:4px 11px;font-size:12.5px;font-weight:600;min-height:32px;
+}
+.era-chip:hover{border-color:var(--accent)}
+.era-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.level-row{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.level-track{flex:1;min-width:140px;height:10px;border-radius:99px;background:var(--chip);overflow:hidden}
+.level-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--accent));transition:width .7s ease}
+.level-num{font-weight:900;color:var(--accent);font-size:15px}
+/* 主区 */
+.main-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);gap:16px;margin-top:16px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px}
+.panel h2{margin:0 0 4px;font-size:18px;font-family:"Noto Serif SC",serif}
+.panel .sub{color:var(--muted);font-size:13px;margin:0 0 10px;line-height:1.55}
+.radar-box{display:flex;justify-content:center}
+#radar{width:min(100%,560px);height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.legend-chip{
+  display:inline-flex;align-items:center;gap:7px;border:1.5px solid;border-radius:999px;
+  padding:5px 8px 5px 12px;font-weight:700;font-size:13.5px;background:var(--panel2);min-height:36px;
+}
+.legend-chip .dot{width:11px;height:11px;border-radius:50%;flex:none}
+.legend-chip .x{border:none;background:transparent;font-size:15px;line-height:1;padding:4px 6px;color:var(--muted);min-height:28px}
+.legend-empty{color:var(--muted);font-size:13.5px;padding:8px 0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tool-btn{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:6px 14px;font-weight:700;font-size:13.5px}
+.tool-btn:hover{border-color:var(--accent);color:var(--accent)}
+/* 排行 */
+.rank-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.rank-tab{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;min-height:34px}
+.rank-tab.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.rank-list{display:flex;flex-direction:column;gap:6px}
+.rank-row{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:8px 12px;
+}
+.rank-row:hover{border-color:var(--accent)}
+.rank-row.sel{border-color:var(--accent);background:var(--accent-soft)}
+.rank-no{font-family:"Noto Serif SC",serif;font-weight:900;font-size:17px;width:30px;text-align:center;color:var(--muted);flex:none}
+.rank-row:nth-child(1) .rank-no{color:var(--accent);font-size:20px}
+.rank-name{font-weight:700;flex:1;min-width:0}
+.rank-name small{display:block;color:var(--muted);font-weight:400;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-bar{width:74px;height:8px;border-radius:99px;background:var(--chip);overflow:hidden;flex:none}
+.rank-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--accent));border-radius:99px;transition:width .6s ease}
+.grade{
+  display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:2px 8px;
+  border-radius:8px;font-weight:900;font-size:13px;color:#fff;flex:none;letter-spacing:.03em;
+}
+.g1{background:#8a93a5}.g2{background:#6f8f7a}.g3{background:#4f9d8f}.g4{background:#2f8fbf}
+.g5{background:#3b6fd4}.g6{background:#7a4fd0}.g7{background:#b03a8c}.g8{background:#d94f30}
+.g9{background:linear-gradient(135deg,#e3ac45,#d94f30);box-shadow:0 2px 10px rgba(217,79,48,.45)}
+/* 对比表 */
+.compare{margin-top:16px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:center}
+th:first-child,td:first-child{text-align:left;color:var(--muted);font-weight:700;white-space:nowrap}
+thead th{font-size:15px}
+.cdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+/* 搜索与卡片 */
+.search-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0 4px}
+.search-row h2{font-family:"Noto Serif SC",serif;font-size:22px;margin:0;flex:1 1 auto}
+.search-box{position:relative;flex:0 1 340px;min-width:min(100%,260px)}
+.search-box input{
+  width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:14px;
+  background:var(--panel);padding:8px 14px;font-size:15px;outline:none;
+}
+.search-box input:focus{border-color:var(--accent)}
+.search-results{
+  position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;display:none;
+  max-height:320px;overflow-y:auto;
+}
+.search-results.show{display:block}
+.sr-item{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:none;background:transparent;padding:11px 14px;font-size:14px;border-bottom:1px solid var(--line)}
+.sr-item:last-child{border-bottom:none}
+.sr-item:hover{background:var(--accent-soft)}
+.sr-item span{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:14px}
+.card{
+  background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:16px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;transition:border-color .2s;
+}
+.card.sel{border-color:var(--sel-color,var(--accent))}
+.card-head{display:flex;align-items:flex-start;gap:10px}
+.card-rank{font-family:"Noto Serif SC",serif;font-weight:900;font-size:22px;color:var(--muted);line-height:1.1}
+.card-head h3{margin:0;font-size:19px;line-height:1.25}
+.card-region{color:var(--muted);font-size:12.5px;margin-top:2px}
+.card-head .grade{margin-left:auto;font-size:15px;padding:4px 12px}
+.card-mid{display:flex;gap:12px;align-items:center}
+.mini-radar{width:118px;height:104px;flex:none}
+.dim-chips{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;flex:1;min-width:0}
+.dim-chip{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px;color:var(--muted)}
+.dim-chip .grade{min-width:32px;font-size:11.5px;padding:1px 6px;border-radius:6px}
+.ach{background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ach b{color:var(--accent);font-size:12px;letter-spacing:.08em}
+.ach ul{margin:5px 0 0;padding-left:18px;font-size:13.5px;line-height:1.6}
+.comment{margin:0;color:var(--muted);font-size:13.5px;line-height:1.65;flex:1}
+.pick-btn{
+  border:1.5px solid var(--line);background:var(--panel2);border-radius:12px;
+  padding:8px;font-weight:800;font-size:14px;width:100%;
+}
+.pick-btn:hover{border-color:var(--accent);color:var(--accent)}
+.pick-btn.on{background:var(--sel-color,var(--accent));border-color:transparent;color:#fff}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:36px 10px;background:var(--panel);border:1px dashed var(--line);border-radius:18px;line-height:1.7}
+.foot{margin-top:28px;color:var(--muted);font-size:12.5px;line-height:1.8;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:900px){
+  .main-grid{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr}
+  .timebar{top:0;border-radius:0 0 18px 18px;margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+  .rank-bar{display:none}
+  table{font-size:12.5px}
+  th,td{padding:8px 4px}
+  td .grade,th .grade{min-width:31px;padding:2px 5px;font-size:11.5px}
+  .card-mid{align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .level-fill,.rank-bar i{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>选一个时代，看谁站在<span class="gold">科技之巅</span></h1>
+    <p>从公元前3000年的苏美尔与古埃及，到2026年的中美竞逐——拖动时间轴，对比当时全球主要国家与文明的科研能力：数学天文、医学、工程技术、农业生产、军事科技、学术教育，六维雷达，E 到 EX 九档。</p>
+    <span class="note"><b>先说清：</b>评级是<b>同一时代内部的横向相对水平</b>（该时代的顶尖为 SSS / EX），不是跨时代的绝对值；古代数据为粗略估计，纯属趣味评议。跨时代的绝对差距，看时间轴下方的「全人类科技总水平」。</span>
+  </header>
+
+  <section class="timebar" aria-label="时间选择器">
+    <div class="time-top">
+      <div>
+        <div class="era-year" id="eraYear">—</div>
+        <div class="era-title" id="eraTitle">—</div>
+      </div>
+      <p class="era-desc" id="eraDesc"></p>
+      <button class="nav-btn" id="prevBtn" type="button">◀ 上一时代</button>
+      <button class="nav-btn" id="playBtn" type="button">▶ 播放历史</button>
+      <button class="nav-btn" id="nextBtn" type="button">下一时代 ▶</button>
+    </div>
+    <div class="slider-row">
+      <span class="end">公元前3000</span>
+      <input type="range" id="timeSlider" min="0" max="18" step="1" value="18" aria-label="选择时代">
+      <span class="end">2026年</span>
+    </div>
+    <div class="era-chips" id="eraChips"></div>
+    <div class="level-row">
+      <span>全人类科技总水平（2026 = 100，粗略估）</span>
+      <div class="level-track"><div class="level-fill" id="levelFill" style="width:0%"></div></div>
+      <span class="level-num" id="levelNum">—</span>
+    </div>
+  </section>
+
+  <div class="main-grid">
+    <section class="panel" aria-label="雷达图对比">
+      <h2>六维雷达 · 叠加对比</h2>
+      <p class="sub">默认选当时综合前四名；点下方卡片或排行榜可增减，最多同时对比 5 个。外圈为 EX，越靠外越强。</p>
+      <div class="radar-box"><svg id="radar" viewBox="0 0 560 470" role="img" aria-label="所选国家的六维能力雷达图"></svg></div>
+      <div class="legend" id="legend"></div>
+      <div class="toolbar">
+        <button class="tool-btn" id="top4Btn" type="button">选综合前四</button>
+        <button class="tool-btn" id="clearBtn" type="button">清空选择</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="排行榜">
+      <h2 id="rankTitle">当时排行榜</h2>
+      <p class="sub">点任意一行加入 / 移出雷达对比。可切换综合与单项排行。</p>
+      <div class="rank-tabs" id="rankTabs"></div>
+      <div class="rank-list" id="rankList"></div>
+    </section>
+  </div>
+
+  <section class="panel compare" id="comparePanel" aria-label="逐项对比表">
+    <h2>逐项对照</h2>
+    <p class="sub">所选国家六维档位一览，最高档加粗。</p>
+    <div id="compareTable"></div>
+  </section>
+
+  <div class="search-row">
+    <h2 id="cardsTitle">当时主要国家 / 文明</h2>
+    <div class="search-box">
+      <input type="search" id="searchInput" placeholder="搜索国家 / 文明，如：中国、罗马、英国…" aria-label="搜索国家或文明">
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+  <div class="cards" id="cards"></div>
+
+  <footer class="foot">
+    评级说明：E（1）→ D → C → B → A → S → SS → SSS → EX（9），综合档为六维平均取整。古代文明没有现代意义的「科研」统计，档位依据其数学、天文、医学、工程、农业、军事与学术教育的相对成就粗略评议，不同史观下完全可以吵架——这正是乐趣所在。2026 年档位为当下大致格局的趣味估计，非官方排名。
+  </footer>
+</div>
+<script>
+"use strict";
+var DIMS=["数学天文","医学","工程技术","农业生产","军事科技","学术教育"];
+var GRADES=["E","D","C","B","A","S","SS","SSS","EX"];
+var COLORS=["#d94f30","#2f8fbf","#2e9e6b","#7a4fd0","#e39a12"];
+/* 每条: [名称, 地区/今属, [数天,医学,工程,农业,军事,学术], "成就|成就|成就", "点评"] */
+var ERAS=[
+{y:-3000,label:"公元前3000年",short:"前3000",title:"文明初曙 · 青铜时代萌芽",level:6,
+ desc:"文字刚刚诞生，人类第一次把知识写下来。两河流域与尼罗河畔双星并起，其余地区还在村落时代。",
+ data:[
+ ["苏美尔","两河流域 · 今伊拉克南部",[8,5,7,8,5,8],"楔形文字——人类最早的文字之一|六十进制，沿用至今的时分秒源头|大规模灌溉渠网与城市排水","当时的全科第一：文字、数学、灌溉一起点亮，文明的出厂设置大半由它写下。"],
+ ["古埃及（早王朝）","尼罗河流域 · 今埃及",[7,7,8,8,6,7],"365天太阳历|象形文字与莎草纸|大型木船与石材加工","尼罗河的赠礼被用到了极致，工程与医学的底子已经惊人地厚。"],
+ ["印度河流域","印度河谷 · 今巴基斯坦",[5,5,8,7,4,5],"标准化烧砖，尺寸千年不变|城市下水道与浴室系统|精密的度量衡砝码","城市规划的先驱，排水系统比许多后世城市还讲究，可惜文字至今未破译。"],
+ ["黄河流域（仰韶—龙山）","黄河中游 · 今中国北方",[4,4,5,7,4,4],"粟作农业高度发达|精美彩陶与玉器加工|半地穴式聚落与环壕","农业根基扎实，但文字与城市尚在孕育，中国文明正在读条。"],
+ ["克里特（米诺斯萌芽）","爱琴海 · 今希腊克里特岛",[4,4,6,5,4,4],"青铜冶炼与海上贸易|多层石砌建筑|线形文字萌芽","地中海的海上文明种子，日后长成希腊文明的根。"],
+ ["埃兰","伊朗高原西南 · 今伊朗",[5,4,6,6,5,5],"原始埃兰文字|金属加工与长途贸易|灌溉农业","夹在两河流域与伊朗高原之间，低调但不弱的老牌文明。"]
+ ]},
+{y:-2000,label:"公元前2000年",short:"前2000",title:"青铜王国 · 金字塔之后",level:9,
+ desc:"金字塔已经矗立千年，巴比伦的数学家在泥板上解方程，中国进入夏朝的传说与考古交界地带。",
+ data:[
+ ["古埃及（中王国）","尼罗河流域 · 今埃及",[8,8,9,8,7,8],"金字塔与方尖碑的石工巅峰|外科手术与医学纸草书|天文历法与尼罗河水位测量","工程与医学双冠王，石头建筑的精度至今让人挠头。"],
+ ["古巴比伦","两河流域 · 今伊拉克",[9,6,7,8,7,8],"汉谟拉比法典|二次方程与勾股数表（早于毕达哥拉斯千年）|系统的天文观测记录","数学天文的绝对王者，泥板上的方程比希腊早了一千多年。"],
+ ["印度河文明（哈拉帕）","印度河谷 · 今巴基斯坦",[6,6,9,8,4,6],"摩亨佐-达罗的网格城市与大浴场|全城下水道系统|棉花纺织与远洋贸易","城市工程的奇迹，可惜军事拉胯、文字未解，盛极而衰成谜。"],
+ ["夏朝","黄河流域 · 今中国",[5,5,7,7,6,5],"青铜礼器铸造（二里头）|宫殿基址与城市规划|历法与治水传说（大禹）","青铜与王权一起登场，中国文明正式进入国家时代。"],
+ ["米诺斯文明","爱琴海 · 今希腊克里特岛",[6,5,8,6,5,6],"克诺索斯宫殿与上下水系统|线形文字A|地中海海上贸易网","宫殿里有抽水马桶的文明，工程审美双在线。"],
+ ["赫梯（萌芽）","安纳托利亚 · 今土耳其",[5,4,6,6,7,5],"铁器冶炼的先行者|战车战术|楔形文字外交档案","靠铁与战车崛起的军事强国，技术扩散的源头之一。"],
+ ["库施（努比亚）","尼罗河上游 · 今苏丹",[5,5,7,7,6,5],"黄金开采与贸易|金字塔群（数量多于埃及）|弓箭手军团","埃及的南方劲敌，黄金之国，后来还反攻占领过埃及。"]
+ ]},
+{y:-1000,label:"公元前1000年",short:"前1000",title:"铁器初现 · 列国并立",level:13,
+ desc:"铁器开始扩散，周朝的青铜礼乐、腓尼基的字母、印度的吠陀——知识的载体正在革命。",
+ data:[
+ ["西周","黄河流域 · 今中国",[7,6,8,8,7,8],"青铜铸造与礼乐制度|《周髀》天文与历法体系|井田制与农业管理","制度与学术的奠基者，礼乐文明的框架影响中国三千年。"],
+ ["新亚述（崛起）","两河流域北部 · 今伊拉克",[7,6,8,7,9,7],"铁制武器大规模列装|攻城器械与工程兵|亚述巴尼拔图书馆","军事科技的恐怖机器，顺手还建了古代最大的图书馆。"],
+ ["古埃及（第三中间期）","尼罗河流域 · 今埃及",[7,7,8,8,6,7],"神庙建筑与天文历法|医学纸草书体系|莎草纸与书写教育","老牌文明余晖尚在，工程医学底蕴仍居前列，但政治已分裂。"],
+ ["腓尼基","地中海东岸 · 今黎巴嫩",[6,5,8,6,7,7],"22个字母——后世字母文字的祖先|紫色染料与玻璃工艺|环地中海殖民与航海","字母是人类史上最伟大的「开源项目」，希腊、罗马、阿拉伯字母全是它的后代。"],
+ ["印度（吠陀时代）","恒河流域 · 今印度北部",[7,7,5,7,5,8],"《吠陀》与祭祀天文学|阿育吠陀医学萌芽|十进制数位思想萌芽","数学与医学的思想种子已经埋下，学术传统深不见底。"],
+ ["希腊（几何时代）","爱琴海 · 今希腊",[5,4,5,5,5,5],"借用腓尼基字母并加入元音|几何纹陶器|城邦萌芽","此刻还不起眼，但字母+城邦的组合即将引爆文明大爆发。"],
+ ["奥尔梅克","中美洲 · 今墨西哥",[6,4,7,6,4,5],"巨型石像雕刻|历法与文字萌芽|橡胶加工","美洲文明之母，独立于旧大陆点亮了自己的科技树。"],
+ ["以色列联合王国","黎凡特 · 今以色列/巴勒斯坦",[5,5,6,6,6,7],"圣殿建筑与水利工程|希伯来文字与律法传统|铜矿冶炼","体量不大，但文字与信仰传统的影响力远超其国土。"]
+ ]},
+{y:-500,label:"公元前500年",short:"前500",title:"轴心时代 · 思想大爆发",level:18,
+ desc:"孔子、佛陀、毕达哥拉斯、苏格拉底的老师们同处一个时代。人类第一次系统地追问世界如何运转。",
+ data:[
+ ["春秋中国","黄河—长江流域 · 今中国",[8,7,8,8,7,9],"诸子百家，孔子开私学|《考工记》工程规范|铁制农具与牛耕推广","学术教育拉满，思想市场空前繁荣，中国文明的源代码在此写就。"],
+ ["波斯阿契美尼德","伊朗高原 · 今伊朗",[7,6,9,7,9,7],"御道与驿站系统（波斯大道）|坎儿井地下引水|波斯波利斯宫殿工程","横跨三大洲的帝国工程学，行政与基建的教科书。"],
+ ["古希腊城邦","爱琴海 · 今希腊",[9,7,7,6,8,9],"毕达哥拉斯学派的数学|希波克拉底医学萌芽|重装步兵方阵与三列桨战舰","数学与学术的双冠，理性精神的策源地，小城邦大能量。"],
+ ["印度列国","恒河流域 · 今印度",[8,8,6,7,6,9],"佛陀与耆那教的思想革命|外科医学（妙闻）|语法学（波你尼）","医学与学术深不可测，语法学的严谨程度两千年后仍被惊叹。"],
+ ["罗马共和国","意大利 · 今意大利",[5,5,8,7,8,6],"道路与引水渠工程起步|军团制度|十二铜表法","工程与军事的实干派，正在从城邦长成帝国。"],
+ ["迦太基","北非地中海 · 今突尼斯",[6,5,8,8,8,6],"先进农业（马戈农书）|造船与航海技术|商业殖民网络","农业与海军强国，罗马最难缠的对手。"],
+ ["古埃及（晚期）","尼罗河流域 · 今埃及",[7,7,8,8,6,7],"神庙天文学|医学与防腐技术|莎草纸学术传统","三千年文明的底蕴还在，但政治上已沦为列强棋盘。"],
+ ["玛雅（形成期）","中美洲 · 今墨西哥/危地马拉",[8,4,7,6,4,6],"长历法与天文观测|象形文字系统|金字塔神庙建筑","天文数学独立点满，美洲的孤独天才。"]
+ ]},
+{y:1,label:"公元1年",short:"公元1年",title:"双帝国时代 · 汉与罗马",level:24,
+ desc:"丝绸之路两端，汉帝国与罗马帝国遥遥相对，各自统治着数千万人口，科技树走出完全不同的形状。",
+ data:[
+ ["西汉中国","东亚 · 今中国",[9,8,9,9,8,9],"造纸术改进（蔡伦在即）|《九章算术》与太初历|铁犁牛耕、代田法、水利工程","全科均衡的超级大国，农业工程学术无短板，造纸术即将改变世界。"],
+ ["罗马帝国","地中海世界 · 今意大利等",[7,7,9,8,9,8],"混凝土与拱券建筑（万神殿在即）|罗马大道与引水渠网|军团工程与攻城器械","工程与军事的巅峰，条条大路通罗马是字面意义上的。"],
+ ["帕提亚（安息）","伊朗高原 · 今伊朗",[7,6,7,7,9,6],"重装骑兵与帕提亚回马箭|丝绸之路中转贸易|坎儿井灌溉","骑兵战术的祖师爷，罗马在东方永远啃不动的硬骨头。"],
+ ["印度（巽伽—贵霜前夜）","恒河—印度河流域 · 今印度",[8,8,7,8,7,8],"阿育吠陀医学体系化|十进制与零的概念孕育中|犍陀罗艺术与佛塔工程","数学医学双强，零的诞生只差临门一脚。"],
+ ["埃及（罗马行省）","尼罗河流域 · 今埃及",[8,8,8,9,5,8],"亚历山大图书馆与缪斯宫|欧几里得几何学遗产|帝国粮仓的农业水利","学术圣地亚历山大港，几何学与天文学的中心。"],
+ ["高句丽与三韩","朝鲜半岛 · 今朝鲜/韩国",[5,5,6,6,7,5],"铁器与骑兵|山城防御工程|水稻农业","半岛文明起步，军事见长。"],
+ ["日本（弥生时代）","日本列岛 · 今日本",[4,4,5,7,5,4],"水稻种植传入并推广|青铜器与铁器|环濠聚落","水稻革命进行中，文明读条约三成。"],
+ ["玛雅（前古典晚期）","中美洲 · 今墨西哥/危地马拉",[9,5,8,7,5,7],"精确历法（误差极小）|象形文字与零的使用|金字塔城市群","天文数学不输旧大陆，可惜没有轮子与大型牲畜，工程农业受限。"]
+ ]},
+{y:500,label:"公元500年",short:"500年",title:"古典之后 · 文明接力",level:28,
+ desc:"西罗马崩塌，欧洲进入中世纪；东方南北朝与笈多、萨珊、玛雅古典期各自闪光，知识在修道院与寺庙中保存。",
+ data:[
+ ["中国（南北朝）","东亚 · 今中国",[9,8,9,9,8,9],"祖冲之圆周率（领先世界千年）|《齐民要术》农业百科|炼钢技术与水利工程","数学农业双巅峰，祖冲之的圆周率纪录保持了一千年。"],
+ ["拜占庭帝国","东地中海 · 今土耳其/希腊",[8,8,9,7,9,9],"希腊火——中世纪黑科技|圣索菲亚大教堂在即|君士坦丁堡的学术与医学","罗马的正统继承者，希腊火的配方至今成谜。"],
+ ["萨珊波斯","伊朗高原 · 今伊朗",[8,8,8,8,9,8],"贡迪沙普尔医学院|坎儿井与灌溉系统|重装骑兵与攻城战","医学与军事强国，东西方知识的十字路口。"],
+ ["印度（笈多晚期）","恒河流域 · 今印度",[9,8,7,8,6,9],"阿耶波多天文学与圆周率|十进制数位制成熟|那烂陀寺学术中心","数学天文的世界之巅，零与十进制从这里走向世界。"],
+ ["玛雅（古典期）","中美洲 · 今墨西哥/危地马拉",[9,5,8,7,5,7],"长纪历与天文表|石刻文字与王朝记录|梯田与蓄水工程","天文历法精度惊人，美洲文明的高光时刻。"],
+ ["日本（大和时代）","日本列岛 · 今日本",[5,5,6,7,6,5],"汉字与儒学传入|古坟与水利工程|铁器与马具","疯狂吸收大陆文明中，学习能力点满。"],
+ ["高句丽","朝鲜半岛北部 · 今朝鲜/中国东北",[6,6,7,7,9,7],"山城防御体系|重装骑兵|太学教育","军事硬核，多次击退隋唐大军的前身底子。"],
+ ["法兰克（墨洛温）","西欧 · 今法国/德国",[4,4,5,6,7,4],"修道院保存古典文献|重骑兵萌芽|庄园农业","欧洲的低谷期，知识靠修道院续命，军事倒是能打。"],
+ ["阿克苏姆","东非高原 · 今埃塞俄比亚",[6,5,8,7,7,6],"巨型石碑建筑|红海贸易与铸币|梯田农业","非洲的古典强国，石碑工程不输任何人。"],
+ ["阿拉伯半岛（希木叶尔等）","阿拉伯半岛 · 今也门/沙特",[6,5,7,6,6,5],"马里卜大坝水利|乳香贸易网络|天文导航","伊斯兰文明爆发前的蓄势阶段。"]
+ ]}
+];
+ERAS.push(
+{y:800,label:"公元800年",short:"800年",title:"唐与阿拔斯 · 双峰并峙",level:33,
+ desc:"长安与巴格达是当时地球上最大的两座城市。火药、代数、造纸术——改变世界的东西正在这两端酝酿。",
+ data:[
+ ["唐朝中国","东亚 · 今中国",[9,8,9,9,9,9],"火药配方最早记录|雕版印刷与造纸术西传|大运河、曲辕犁、天文历法","全科 SSS 的超级文明，长安是当时地球的中心。"],
+ ["阿拉伯阿拔斯王朝","中东 · 今伊拉克等",[9,9,8,8,8,9],"花拉子米代数学（算法一词源于他）|智慧宫翻译运动|医院制度与临床医学","数学医学学术三冠，保存并升级了希腊与波斯的全部遗产。"],
+ ["拜占庭帝国","东地中海 · 今土耳其/希腊",[8,8,9,7,9,8],"希腊火海军|圣索菲亚穹顶工程|军区制与重装骑兵","工程军事双强，欧洲文明的防火墙。"],
+ ["吐蕃","青藏高原 · 今中国西藏",[6,7,7,6,9,7],"藏医学体系|布达拉宫前身与碉楼工程|高原骑兵，曾攻陷长安","高原军事帝国，藏医独树一帜。"],
+ ["印度（帕拉—罗湿陀罗拘陀）","南亚 · 今印度",[9,8,8,8,7,9],"那烂陀大学鼎盛|十进制与三角学|石窟与神庙工程","学术圣地，玄奘求学的地方，数学传统依然顶尖。"],
+ ["日本（奈良—平安初）","日本列岛 · 今日本",[6,6,8,7,6,7],"东大寺大佛铸造|平城京城市规划|遣唐使制度化学习","学习能力拉满，把唐朝制度整套搬回家再本地化。"],
+ ["新罗","朝鲜半岛 · 今韩国",[6,6,8,7,7,7],"佛国寺石塔工程|天文台瞻星台|国学教育","石塔工程精美，半岛统一后的文化高峰。"],
+ ["法兰克（加洛林）","西欧 · 今法国/德国",[5,5,6,7,8,6],"卡洛林文艺复兴与抄书运动|重骑兵与封建庄园|三圃制农业","欧洲开始回血，查理曼的抄书运动救了无数古典文献。"],
+ ["玛雅（晚古典期）","中美洲 · 今墨西哥/危地马拉",[9,5,8,7,5,7],"金星周期精确计算|球场与金字塔城市|象形文字石刻","天文依然封神，但文明已近崩溃边缘。"],
+ ["维京人（斯堪的纳维亚）","北欧 · 今挪威/丹麦/瑞典",[6,4,8,5,9,4],"龙头战船与远洋航海|到达北美洲（早于哥伦布五百年）|冶铁与贸易网络","航海军事双爆表，学术拉胯，靠船和斧头闯天下。"]
+ ]},
+{y:1000,label:"公元1000年",short:"1000年",title:"宋朝领跑 · 世界多极",level:38,
+ desc:"活字印刷、指南针、火药武器——宋朝手握改变世界的三张牌；伊斯兰世界学术鼎盛，欧洲在城堡里慢慢苏醒。",
+ data:[
+ ["宋朝中国","东亚 · 今中国",[9,9,9,9,8,9],"活字印刷（毕昇）|指南针用于航海|火药武器、交子纸币、沈括《梦溪笔谈》","当时的科技天花板，四大发明三样在此成熟，经济学术全面领先。"],
+ ["伊斯兰世界（后倭马亚/法蒂玛等）","中东—北非—西班牙",[9,9,8,8,8,9],"伊本·海赛姆光学|外科与药学体系|科尔多瓦图书馆（40万册）","数学医学学术与宋朝并列双峰，光学之父在此诞生。"],
+ ["拜占庭帝国","东地中海 · 今土耳其/希腊",[8,8,9,7,9,8],"希腊火与海军|君士坦丁堡城防工程|古典文献保存与注释","工程军事依然硬核，古典文明的守夜人。"],
+ ["印度（朱罗等）","南亚 · 今印度",[9,8,8,9,7,8],"大型神庙与水利灌溉网|数学与天文学传统|海上贸易至东南亚","农业工程强悍，朱罗的灌溉系统养活了稠密人口。"],
+ ["日本（平安时代）","日本列岛 · 今日本",[6,6,7,7,6,8],"假名文字与《源氏物语》|阴阳道天文历法|庄园农业","学术文化独特绽放，女性文学领先世界。"],
+ ["高丽","朝鲜半岛 · 今韩国",[7,7,8,8,7,8],"高丽青瓷|金属活字萌芽|科举与国子监","青瓷与印刷走在前列，学习吸收能力极强。"],
+ ["神圣罗马帝国","中欧 · 今德国等",[5,5,7,7,8,6],"城堡与大教堂工程|三圃制与重犁农业|修道院学术","工程农业回升，学术还在修道院里。"],
+ ["基辅罗斯","东欧 · 今乌克兰/俄罗斯",[5,5,6,6,8,6],"第聂伯河贸易网络|木构建筑与教堂|拜占庭文化输入","贸易与军事见长，文明向拜占庭取经。"],
+ ["托尔特克","中美洲 · 今墨西哥",[8,5,8,7,7,6],"图拉金字塔与巨像|黑曜石武器工艺|历法与天文","中美洲的军事工程强国，阿兹特克的精神祖先。"],
+ ["埃塞俄比亚（扎格维前夜）","东非高原 · 今埃塞俄比亚",[6,5,8,7,6,6],"拉利贝拉岩石教堂在即|梯田与咖啡原产地农业|基督教学术传统","岩石开凿教堂的工程奇迹即将登场。"]
+ ]},
+{y:1200,label:"公元1200年",short:"1200年",title:"蒙古风暴前夜",level:43,
+ desc:"南宋的经济与科技仍居世界之巅，蒙古骑兵正在草原集结，欧洲的大学刚刚诞生，伊斯兰学术开始被战争打断。",
+ data:[
+ ["南宋中国","东亚 · 今中国",[9,9,9,9,7,9],"火器与突火枪|海船水密隔舱与指南针航海|朱熹理学与书院教育","科技经济学术全面第一，唯一的短板是军事被金与蒙古压制。"],
+ ["蒙古帝国（1206建国）","蒙古高原 · 今蒙古国",[5,6,7,5,9,5],"复合弓与骑兵战术革命|驿站系统（站赤）|攻城器械的跨文明整合","军事 EX 级的征服机器，科技靠整合被征服者，但整合能力本身也是科技。"],
+ ["伊斯兰世界","中东—北非",[9,9,8,8,8,9],"医院与医学院体系|代数与三角学成熟|大马士革钢与水利工程","学术医学仍居顶峰，可惜蒙古西征即将摧毁巴格达。"],
+ ["印度（德里苏丹前夜）","南亚 · 今印度",[8,8,8,8,7,8],"数学天文传统|神庙与阶梯井工程|阿育吠陀与尤纳尼医学交汇","底蕴深厚，政治碎片化拖了后腿。"],
+ ["日本（镰仓时代）","日本列岛 · 今日本",[6,6,8,7,8,7],"武士刀锻造工艺|东大寺重建工程|禅宗与武家文化","刀剑工艺登峰造极，军事文化成型。"],
+ ["高丽","朝鲜半岛 · 今韩国",[7,7,8,8,7,8],"金属活字印刷（早于古腾堡）|高丽大藏经雕版|青瓷工艺","印刷术的隐形冠军，金属活字比欧洲早两百年。"],
+ ["法兰西王国","西欧 · 今法国",[6,6,8,8,8,8],"巴黎大学诞生|哥特式大教堂工程|三圃制与葡萄栽培","大学与哥特工程双起飞，欧洲学术中心转移中。"],
+ ["英格兰","不列颠 · 今英国",[6,6,7,8,8,7],"牛津大学诞生|长弓萌芽|普通法与行政记录","大学与制度创新起步，日后逆袭的种子。"],
+ ["拜占庭帝国","东地中海 · 今土耳其/希腊",[7,7,8,6,7,8],"古典文献保存|君士坦丁堡工程遗产|希腊火","守夜人老了，1204年将被十字军攻陷。"],
+ ["马里帝国（崛起）","西非 · 今马里",[7,6,7,7,7,8],"廷巴克图学术中心|黄金贸易与铸币|泥砖清真寺工程","西非的学术与黄金之国，廷巴克图藏书惊人。"],
+ ["安第斯文明（印加前）","南美安第斯 · 今秘鲁",[7,7,8,9,6,5],"梯田与灌溉农业|颅骨手术（开颅）|道路与仓储系统","农业医学出人意料地强，土豆驯化改变了后世世界。"]
+ ]},
+{y:1400,label:"公元1400年",short:"1400年",title:"大航海前夜",level:48,
+ desc:"明朝的宝船即将下西洋，帖木儿的撒马尔罕星光熠熠，意大利文艺复兴点火，奥斯曼火炮轰鸣在即。",
+ data:[
+ ["明朝中国","东亚 · 今中国",[8,8,9,9,8,9],"郑和宝船与远洋航海（1405起）|《永乐大典》|火器与城防工程","工程农业学术全面领先，宝船的体量让欧洲船只像玩具。"],
+ ["帖木儿帝国","中亚 · 今乌兹别克斯坦等",[9,8,9,7,9,9],"撒马尔罕天文台（兀鲁伯）|蓝穹顶建筑工程|图书馆与学术庇护","天文建筑学术三绝，兀鲁伯星表精度领先时代。"],
+ ["奥斯曼帝国","安纳托利亚—巴尔干 · 今土耳其",[7,7,8,7,9,7],"火炮与攻城战|耶尼切里常备军|驿站与行政系统","军事科技的先锋，火炮即将改写城墙的命运。"],
+ ["意大利城邦","南欧 · 今意大利",[8,8,9,7,7,9],"文艺复兴与透视法|银行与复式记账|大学与医学院（博洛尼亚/帕多瓦）","学术工程金融三开花，欧洲文明的发动机点火了。"],
+ ["印度（毗奢耶那伽罗等）","南亚 · 今印度",[8,8,8,8,7,8],"神庙城市与水利工程|数学天文传统|纺织工艺","底蕴依旧，城市与水利工程规模惊人。"],
+ ["日本（室町时代）","日本列岛 · 今日本",[6,6,8,7,8,7],"金阁寺等建筑美学|刀剑与茶道工艺|遣明贸易","工艺美学登峰，军事文化成熟。"],
+ ["朝鲜（李朝初）","朝鲜半岛 · 今韩国",[8,7,8,8,7,9],"训民正音（谚文）在即|金属活字与天文仪器|儒学教育体系","学术教育极强，世宗大王的科技班子即将封神。"],
+ ["法兰西王国","西欧 · 今法国",[6,7,8,8,8,8],"巴黎大学与医学院|哥特工程成熟|火炮引入","学术工程稳健，百年战争拖累军事。"],
+ ["英格兰","不列颠 · 今英国",[6,6,7,8,9,7],"长弓兵战术（阿金库尔在即）|牛津剑桥学术|羊毛纺织业","军事战术创新，学术底子在积累。"],
+ ["阿兹特克（崛起）","中美洲 · 今墨西哥",[8,7,8,9,8,7],"特诺奇蒂特兰湖上城市|浮田农业（奇南帕）|历法与药用植物学","湖上建都的工程奇迹，农业医学远超欧洲想象。"],
+ ["印加帝国（扩张中）","南美安第斯 · 今秘鲁",[7,7,9,9,8,6],"无砂浆石墙工程|梯田与灌溉|道路网与结绳记事","石工与农业的奇迹，没有文字却管理着庞大帝国。"],
+ ["桑海帝国","西非 · 今马里/尼日尔",[7,6,7,7,8,8],"廷巴克图大学与图书馆|尼日尔河贸易|行政与学术庇护","西非学术黄金时代，藏书量不输欧洲。"]
+ ]},
+{y:1500,label:"公元1500年",short:"1500年",title:"地理大发现 · 世界连通",level:53,
+ desc:"哥伦布与达伽马把世界缝在一起。印刷机在欧洲轰鸣，明朝的科技仍强，但创新的重心开始西移。",
+ data:[
+ ["明朝中国","东亚 · 今中国",[8,8,9,9,8,9],"《本草纲目》在即的医药传统|景德镇瓷器工业|大运河与长城工程","综合仍居前列，瓷器丝绸让欧洲疯狂，但海禁关上了大门。"],
+ ["奥斯曼帝国","中东—巴尔干 · 今土耳其",[7,8,9,8,9,8],"巨型火炮攻陷君士坦丁堡|苏莱曼清真寺工程|医院与医学院体系","军事工程双冠，横跨欧亚非的超级帝国。"],
+ ["西班牙","伊比利亚 · 今西班牙",[7,7,8,7,9,8],"远洋航海与殖民扩张|火绳枪方阵战术|萨拉曼卡大学","靠航海与火枪崛起的全球帝国，科研靠殖民红利输血。"],
+ ["葡萄牙","伊比利亚 · 今葡萄牙",[8,6,8,6,8,7],"航海天文与海图测绘|卡拉维尔帆船|环非洲航线开辟","航海科技的先锋，小国靠技术撬动全球贸易。"],
+ ["意大利城邦","南欧 · 今意大利",[9,9,9,7,7,9],"达芬奇的工程与解剖学|印刷业中心（威尼斯）|大学医学与天文学","学术工程医学三冠，文艺复兴的巅峰时刻。"],
+ ["法兰西王国","西欧 · 今法国",[7,8,8,8,8,8],"巴黎大学与印刷业|火炮与城防工程|农业与葡萄酒工艺","均衡强国，学术工程底子厚。"],
+ ["英格兰","不列颠 · 今英国",[6,6,8,8,8,7],"造船与海军萌芽|印刷机引入|羊毛工业","还在积累，海洋方向的技能点已点上。"],
+ ["印度（德里苏丹—莫卧儿前夜）","南亚 · 今印度",[8,8,8,8,7,8],"天文台与数学传统|纺织与冶金|尤纳尼—阿育吠陀医学","底蕴深厚，莫卧儿即将带来新一轮整合。"],
+ ["日本（战国时代）","日本列岛 · 今日本",[6,6,8,7,9,7],"火绳枪快速国产化|城堡工程（天守阁）|刀剑工艺","军事科技吸收速度惊人，火枪列装规模一度世界第一。"],
+ ["朝鲜李朝","朝鲜半岛 · 今韩国",[8,8,8,8,7,9],"《东医宝鉴》在即|金属活字与天文仪器|儒学书院教育","学术医学极强，世宗遗产仍在发光。"],
+ ["俄罗斯（莫斯科公国）","东欧 · 今俄罗斯",[5,5,7,7,8,6],"克里姆林宫工程|火炮铸造|皮毛贸易网络","军事扩张型选手，科技靠引进意大利工程师。"],
+ ["阿兹特克帝国","中美洲 · 今墨西哥",[8,7,8,9,8,7],"湖上城市与堤道工程|浮田农业高产|药用植物园","农业工程出色，可惜与旧大陆的病菌和火器差距是降维打击。"],
+ ["印加帝国","南美安第斯 · 今秘鲁",[7,7,9,9,8,6],"马丘比丘石工|梯田与仓储系统|道路与驿站网","工程农业的孤独巅峰，即将被西班牙征服。"]
+ ]}
+);
+ERAS.push(
+{y:1600,label:"公元1600年",short:"1600年",title:"科学革命前夜",level:58,
+ desc:"望远镜即将指向天空，伽利略、开普勒、徐光启同处一个时代。欧洲的学术机器开始加速，东方的巨人开始打盹。",
+ data:[
+ ["明朝中国（晚期）","东亚 · 今中国",[8,8,9,9,7,8],"《天工开物》《农政全书》|李时珍《本草纲目》|徐光启与利玛窦译《几何原本》","工程农业医学仍强，徐光启的翻译本是追赶科学革命的窗口。"],
+ ["荷兰共和国","西欧 · 今荷兰",[9,8,9,9,8,9],"显微镜与望远镜制造|莱顿大学与学术出版|围海造田与水利工程","光学、水利、学术三冠，小国的科技密度全球第一。"],
+ ["英格兰","不列颠 · 今英国",[8,7,8,8,9,8],"培根实验哲学|海军与造船|皇家学会在即的学术氛围","科学方法的策源地，海军军事崛起。"],
+ ["法兰西王国","西欧 · 今法国",[8,8,8,8,8,8],"笛卡尔在即的数学哲学|巴黎学术圈|运河与城防工程","数学学术底子极厚，理性主义大本营。"],
+ ["奥斯曼帝国","中东—巴尔干 · 今土耳其",[7,8,9,8,9,7],"建筑大师希南的工程遗产|火炮与海军|医院体系","工程军事仍强，但印刷禁令让知识传播慢了半拍。"],
+ ["西班牙帝国","伊比利亚—美洲 · 今西班牙",[7,7,8,7,9,8],"全球殖民与航海|萨拉曼卡学派|矿业冶金技术","体量巨大的全球帝国，科研被殖民经济稀释。"],
+ ["莫卧儿印度","南亚 · 今印度",[8,8,9,9,8,8],"泰姬陵在即的建筑工程|天文台与历法改革|纺织与农业高产","工程农业双强，阿克巴的学术庇护开明包容。"],
+ ["日本（江户初）","日本列岛 · 今日本",[7,7,9,8,8,8],"江户城市与水利工程|和算数学萌芽|兰学输入通道（长崎）","工程农业扎实，锁国中留了长崎一扇窗。"],
+ ["朝鲜李朝","朝鲜半岛 · 今韩国",[8,8,8,8,7,9],"《东医宝鉴》|实学思想萌芽|天文仪器与历法","医学学术强，实学派开始反思。"],
+ ["俄罗斯（沙皇国）","东欧—西伯利亚 · 今俄罗斯",[5,5,7,7,8,6],"西伯利亚扩张与毛皮贸易|火炮与城防|东正教学术","军事扩张优先，科技靠引进。"],
+ ["瑞典帝国（崛起）","北欧 · 今瑞典",[7,6,8,6,9,7],"冶铁与火炮铸造|军事改革（古斯塔夫）|乌普萨拉大学","军事科技的北欧黑马，火炮与战术创新。"],
+ ["波兰—立陶宛联邦","东欧 · 今波兰等",[8,7,7,8,9,8],"哥白尼日心说遗产|翼骑兵战术|克拉科夫大学","天文学的故乡，骑兵威震欧洲。"]
+ ]},
+{y:1700,label:"公元1700年",short:"1700年",title:"启蒙与蒸汽前夜",level:63,
+ desc:"牛顿已经写下万有引力，蒸汽机在矿井里喘气。欧洲的学术—工程闭环成型，清朝的体量仍大，创新开始掉队。",
+ data:[
+ ["英国","不列颠 · 今英国",[9,8,9,9,9,9],"牛顿力学与微积分|蒸汽机早期改进|皇家学会与学术期刊","数学工程学术三冠，科学革命的完成者，工业革命的发令枪在手。"],
+ ["法国","西欧 · 今法国",[9,9,9,8,9,9],"巴黎科学院与启蒙运动|外科医学与化学|运河与军事工程","学术医学工程全面顶尖，启蒙思想的首都。"],
+ ["荷兰","西欧 · 今荷兰",[8,9,9,9,7,9],"列文虎克显微镜微生物学|水利与造船|学术出版自由","医学光学水利三强，小国大科学的典范。"],
+ ["清朝中国","东亚 · 今中国",[7,8,8,9,8,8],"《古今图书集成》|康熙历法与测绘（皇舆全览图）|农业精耕与人口增长","体量与农业无敌，学术偏考据，实验科学缺席是硬伤。"],
+ ["俄罗斯帝国（彼得大帝）","东欧—北亚 · 今俄罗斯",[7,7,8,7,9,8],"圣彼得堡建城工程|科学院与海军学校|引进欧洲工程师","靠国家意志强行点科技树，军事工程跃升。"],
+ ["普鲁士（崛起）","中欧 · 今德国",[7,7,8,7,9,8],"军事改革与常备军|柏林科学院|义务教育萌芽","军事教育双驱动，日后德国崛起的底盘。"],
+ ["奥斯曼帝国","中东—巴尔干 · 今土耳其",[6,7,8,7,8,6],"建筑与水利遗产|火炮与海军|医学传统","底蕴还在，创新速度已被欧洲甩开。"],
+ ["莫卧儿印度（衰落）","南亚 · 今印度",[7,7,8,9,7,7],"建筑与纺织工艺|农业高产|天文台遗产","农业工程底子厚，政治分裂拖累。"],
+ ["日本（江户时代）","日本列岛 · 今日本",[8,7,8,9,7,8],"和算（关孝和）|兰学医学（解体新书在即）|农业精耕与城市工程","和算水平不输欧洲，锁国中靠兰学偷师。"],
+ ["西班牙","伊比利亚 · 今西班牙",[6,7,7,7,8,7],"殖民矿业与航海|大学学术|农业引入新大陆作物","帝国余晖，科研投入被殖民财政挤占。"],
+ ["瑞典","北欧 · 今瑞典",[8,7,8,7,9,8],"冶铁与军事工程|乌普萨拉大学|林奈分类学在即","军事工程强，博物学即将封神。"],
+ ["朝鲜李朝","朝鲜半岛 · 今韩国",[7,8,7,8,6,8],"实学派经世致用|医学与农书|天文历法","学术医学稳健，实学思想在萌芽。"]
+ ]},
+{y:1800,label:"公元1800年",short:"1800年",title:"工业革命起飞",level:70,
+ desc:"蒸汽机、纺织机、焦炭炼铁——英国把科技变成生产力，世界格局被机器重新洗牌，清朝还在天朝上国的梦里。",
+ data:[
+ ["英国","不列颠 · 今英国",[9,8,9,9,9,9],"瓦特蒸汽机与工厂体系|焦炭炼铁与纺织机械|皇家海军与全球贸易","工业革命的原产地，工程军事学术全面领跑。"],
+ ["法国","西欧 · 今法国",[9,9,9,8,9,9],"拉瓦锡化学革命|巴黎综合理工学院|公制单位与科学教育","数学化学学术三冠，科学教育的现代模板。"],
+ ["清朝中国","东亚 · 今中国",[6,7,7,9,7,7],"农业精耕养活四亿人口|考据学与大型类书|瓷器丝绸工艺","农业体量无敌，但蒸汽与实验科学完全缺席，差距开始拉大。"],
+ ["美国（建国初期）","北美 · 今美国",[7,7,8,9,8,8],"富兰克林电学实验|棉花轧花机|专利制度与大学扩张","农业工程创新活跃，制度设计为科技留了快车道。"],
+ ["俄罗斯帝国","东欧—北亚 · 今俄罗斯",[8,7,8,7,9,8],"欧拉数学遗产|军事工程与火炮|科学院与大学","数学军事强，工业化起步晚。"],
+ ["普鲁士 / 德意志诸邦","中欧 · 今德国",[8,8,8,8,9,9],"洪堡大学理念|化学与医学萌芽|义务教育体系","学术教育拉满，德国大学模式即将征服世界。"],
+ ["日本（江户晚期）","日本列岛 · 今日本",[8,8,8,9,7,8],"兰学医学与地理学|和算成熟|农业精耕与城市商业","锁国中偷师欧洲医学，底子比邻居扎实。"],
+ ["奥斯曼帝国","中东—巴尔干 · 今土耳其",[6,7,7,7,8,6],"军事改革（新军）|印刷术终于解禁|医学教育改革","改革起步，但步子太小。"],
+ ["西班牙","伊比利亚 · 今西班牙",[6,7,7,7,8,7],"矿业学校与植物学考察|殖民科学探险","科学探险有亮点，工业化缺席。"],
+ ["荷兰","西欧 · 今荷兰",[8,8,8,9,7,8],"水利工程|医学与植物学|农业精耕","水利农业依然顶尖，体量限制了上限。"],
+ ["印度（英属扩张中）","南亚 · 今印度",[7,7,7,9,7,7],"纺织工艺与农业|天文数学传统|英国测绘与植物园","农业纺织底子厚，殖民化打断了本土创新。"],
+ ["朝鲜李朝","朝鲜半岛 · 今韩国",[7,7,7,8,6,8],"实学派地理与农学|医学传统|天文历法","学术稳健，与工业革命擦肩而过。"]
+ ]},
+{y:1850,label:"公元1850年",short:"1850年",title:"蒸汽与电报的时代",level:76,
+ desc:"铁路与电报压缩了地球，达尔文在整理标本，德国的实验室里孕育着化学工业，东方在炮舰面前被迫开眼。",
+ data:[
+ ["英国","不列颠 · 今英国",[9,9,9,8,9,9],"铁路网与蒸汽船|达尔文进化论在即|法拉第电磁学","全科第一，日不落帝国的科技底盘。"],
+ ["法国","西欧 · 今法国",[9,9,9,8,9,9],"巴斯德微生物学在即|巴黎医学与化学|工程教育体系","数学医学学术三冠，与英国并列双峰。"],
+ ["德国（普鲁士）","中欧 · 今德国",[9,9,9,8,9,9],"李比希化学与农业化学|柏林大学研究型模式|克虏伯钢铁萌芽","学术工程医学全面起飞，第二次工业革命的主角预定。"],
+ ["美国","北美 · 今美国",[8,7,9,9,8,8],"电报与铁路扩张|农业机械化|专利与发明家文化","工程农业创新爆发，应用型科技的乐园。"],
+ ["俄罗斯帝国","东欧—北亚 · 今俄罗斯",[8,7,8,7,9,8],"罗巴切夫斯基非欧几何|军事工程|门捷列夫在即的化学传统","数学军事强，工业化被农奴制拖住。"],
+ ["清朝中国","东亚 · 今中国",[5,7,6,9,6,6],"农业养活四亿多人口|中医药体系|魏源《海国图志》开眼看世界","农业体量仍在，但科技与列强的差距已是代差，鸦片战争敲响警钟。"],
+ ["日本（幕末）","日本列岛 · 今日本",[7,8,7,8,7,8],"兰学医学与炮术|反射炉与造船尝试|藩校教育普及","识字率与医学底子好，明治维新的燃料已备齐。"],
+ ["奥斯曼帝国","中东—巴尔干 · 今土耳其",[6,7,7,7,8,7],"坦志麦特改革|医学院与军事学校|电报引入","改革加速，但工业基础薄弱。"],
+ ["意大利诸邦","南欧 · 今意大利",[8,8,8,8,7,8],"伏打电池遗产|医学与天文学|纺织与农业","学术底蕴厚，统一在即。"],
+ ["西班牙","伊比利亚 · 今西班牙",[6,7,7,7,7,7],"矿业与铁路引入|大学学术","工业化起步，政治动荡拖累。"],
+ ["英属印度","南亚 · 今印度",[7,7,7,9,7,7],"大三角测绘工程|铁路与电报引入|植物园与农业试验","测绘工程世界级，但成果服务于殖民统治。"],
+ ["巴西帝国","南美 · 今巴西",[6,6,7,8,7,7],"咖啡农业扩张|植物园与科学考察|海军建设","农业体量大，科研刚起步。"]
+ ]},
+{y:1900,label:"公元1900年",short:"1900年",title:"电气与化学的世纪之交",level:83,
+ desc:"电灯、电话、内燃机、X射线——德国的化学与物理登顶，美国的发明工厂开足马力，日本明治维新完成逆袭。",
+ data:[
+ ["德国","中欧 · 今德国",[9,9,9,8,9,9],"合成染料与化学工业|伦琴X射线、普朗克量子论在即|研究型大学与工业实验室","化学物理学术三冠，当时地球的科研中心。"],
+ ["英国","不列颠 · 今英国",[9,9,9,8,9,9],"麦克斯韦电磁理论|达尔文进化论|海军与造船工程","理论科学底蕴最深，工业被德美追赶。"],
+ ["美国","北美 · 今美国",[8,8,9,9,9,8],"爱迪生电气系统|电话与内燃机产业|农业机械化与石油工业","应用工程与产业化无敌，发明家文化的巅峰。"],
+ ["法国","西欧 · 今法国",[9,9,9,8,8,9],"居里夫妇放射性研究|巴斯德微生物学|汽车与航空萌芽","医学物理学术三强，浪漫与严谨并存。"],
+ ["日本（明治）","日本列岛 · 今日本",[8,8,9,8,9,9],"义务教育与帝国大学|造船钢铁工业|北里柴三郎细菌学","亚洲逆袭样本，三十年走完欧洲两百年的路。"],
+ ["俄罗斯帝国","东欧—北亚 · 今俄罗斯",[8,8,8,7,9,8],"门捷列夫元素周期表|巴甫洛夫生理学|西伯利亚大铁路","数学化学医学有世界级大师，工业化半程。"],
+ ["意大利","南欧 · 今意大利",[8,8,8,8,8,8],"马可尼无线电|汽车工业萌芽|医学与天文学","无线电的故乡，工程学术均衡。"],
+ ["奥匈帝国","中欧 · 今奥地利/匈牙利等",[9,9,8,8,8,9],"维也纳医学学派|玻尔兹曼统计物理|布拉格—维也纳学术圈","学术医学密度惊人，帝国晚霞中的智慧之光。"],
+ ["清朝中国（晚期）","东亚 · 今中国",[5,6,6,8,6,6],"洋务运动的工厂与船政|京师大学堂|詹天佑铁路工程","追赶起步，制度与教育改革才刚刚开始。"],
+ ["瑞士","中欧 · 今瑞士",[8,8,9,7,7,9],"精密仪器与钟表|苏黎世联邦理工|化学制药萌芽","精密工程与学术的小国天花板。"],
+ ["荷兰","西欧 · 今荷兰",[9,8,8,9,7,9],"洛伦兹物理学|水利工程|农业与植物学","物理农业双强，诺贝尔奖密度惊人。"],
+ ["瑞典","北欧 · 今瑞典",[8,8,9,7,8,9],"诺贝尔奖设立|爱立信通信|钢铁与轴承工业","工程学术双强，诺贝尔奖的故乡。"]
+ ]},
+{y:1950,label:"公元1950年",short:"1950年",title:"原子与冷战双雄",level:90,
+ desc:"原子弹、计算机、抗生素——二战把科技推上快车道，美苏双雄对峙，欧洲在废墟上重建，日本与中国重新起跑。",
+ data:[
+ ["美国","北美 · 今美国",[9,9,9,9,9,9],"曼哈顿计划与原子能|电子计算机诞生|青霉素量产与航空航天","全科 EX，科研投入与人才虹吸全球第一。"],
+ ["苏联","东欧—北亚 · 今俄罗斯等",[9,8,9,7,9,9],"核武器与火箭技术|数学与物理学派|重工业与军事工程","数学军事工程与美国掰手腕，农业与民生是短板。"],
+ ["英国","不列颠 · 今英国",[9,9,9,8,8,9],"图灵计算机理论|DNA结构在即（剑桥）|喷气发动机与雷达","理论科学依然顶尖，体量被美苏超越。"],
+ ["法国","西欧 · 今法国",[9,9,9,8,8,9],"居里研究所与核物理|数学布尔巴基学派|航空与汽车工业","数学医学学术三强，独立自主的科技路线。"],
+ ["西德","中欧 · 今德国",[9,9,9,8,7,9],"化学与汽车工业复兴|马克斯·普朗克研究所|精密机械","废墟上重建的工程学术强国，军事被限制。"],
+ ["日本（战后）","日本列岛 · 今日本",[8,8,9,8,6,9],"电子与汽车工业起步|义务教育与大学扩张|汤川秀树诺贝尔奖","工程学术底子完好，经济奇迹的燃料已备齐。"],
+ ["中国（建国初期）","东亚 · 今中国",[7,7,7,8,7,7],"两弹一星在即的布局|扫盲与基础教育|农业水利建设","百废待兴，但教育与工业的底盘在快速搭建。"],
+ ["印度（独立初期）","南亚 · 今印度",[8,7,7,8,7,8],"拉曼光谱学遗产|印度理工学院创建|原子能计划起步","数学学术底蕴厚，工业化刚起步。"],
+ ["意大利","南欧 · 今意大利",[8,8,9,8,7,8],"费米核物理遗产|汽车与设计工业|医学与物理学","工程学术均衡，设计美学独一份。"],
+ ["加拿大","北美 · 今加拿大",[8,8,9,9,7,8],"核反应堆（CANDU在即）|航空与资源工程|农业机械化","资源工程农业三强，低调的实力派。"],
+ ["瑞典","北欧 · 今瑞典",[8,9,9,8,8,9],"爱立信通信与沃尔沃汽车|医学与社会保障研究|精密工程","医学工程学术小国天花板。"],
+ ["以色列（建国初期）","中东 · 今以色列",[8,8,7,8,8,9],"希伯来大学与魏茨曼研究所|滴灌农业萌芽|军事科技起步","学术密度惊人，生存压力催生科技。"]
+ ]},
+{y:2000,label:"公元2000年",short:"2000年",title:"互联网与基因组时代",level:96,
+ desc:"人类基因组测序完成，互联网泡沫与狂欢并存，中国加入WTO前夜，科技版图开始向东方倾斜。",
+ data:[
+ ["美国","北美 · 今美国",[9,9,9,9,9,9],"互联网与硅谷|人类基因组计划主力|航天与半导体","全科 EX，信息革命的原产地。"],
+ ["日本","东亚 · 今日本",[9,9,9,8,8,9],"半导体与消费电子|汽车与机器人工业|诺贝尔奖井喷在即","工程学术双冠，电子产业的黄金时代。"],
+ ["德国","中欧 · 今德国",[9,9,9,8,8,9],"汽车与机械工程|化学制药|马克斯·普朗克学会","工程学术的欧洲锚点，制造业天花板。"],
+ ["英国","不列颠 · 今英国",[9,9,8,8,8,9],"克隆羊多莉|万维网发明（蒂姆·伯纳斯-李）|剑桥牛津学术圈","学术医学顶尖，发明了万维网却没抓住产业。"],
+ ["法国","西欧 · 今法国",[9,9,9,9,8,9],"核电与高铁（TGV）|巴斯德研究所|航空航天（空客）","工程农业学术均衡，国家主导的大工程典范。"],
+ ["中国","东亚 · 今中国",[8,8,9,9,8,8],"载人航天在即（神舟）|杂交水稻|制造业规模扩张与高校扩招","工程农业体量惊人，科研投入开始狂飙。"],
+ ["俄罗斯","东欧—北亚 · 今俄罗斯",[9,8,8,7,9,8],"航天与火箭技术|数学物理学派|军事工业","数学军事航天底蕴深，经济转型拖累投入。"],
+ ["韩国","朝鲜半岛 · 今韩国",[8,8,9,8,8,9],"半导体与显示产业|宽带互联网普及|教育投入强度全球前列","工程教育双爆发，亚洲科技新贵。"],
+ ["印度","南亚 · 今印度",[9,8,8,8,8,8],"IT软件外包|空间研究组织（ISRO）|仿制药工业","数学软件航天有亮点，基础设施拖后腿。"],
+ ["加拿大","北美 · 今加拿大",[8,9,9,9,7,9],"医学与AI萌芽（多伦多）|资源与农业工程|大学研究体系","医学学术农业三强，AI的种子已埋下。"],
+ ["意大利","南欧 · 今意大利",[8,8,9,8,7,8],"汽车与设计工业|物理学（格兰萨索实验室）|时尚科技","工程学术均衡，设计与制造结合。"],
+ ["以色列","中东 · 今以色列",[8,8,8,8,9,8],"滴灌与农业科技|网络安全与芯片设计|军事科技与学术密度","小国全科强者，创业密度全球第一。"]
+ ]},
+{y:2026,label:"2026年 · 现在",short:"2026",title:"AI 与太空竞逐的当下",level:100,
+ desc:"大模型、载人登月计划、半导体博弈、基因编辑——中美双峰领跑，科技竞争进入深水区。（当下格局的趣味估计）",
+ data:[
+ ["美国","北美",[9,9,9,9,9,9],"AI大模型与算力生态|可重复使用火箭与深空探测|生物医药与半导体设计","全科 EX，AI与航天仍领跑，但追赶者已在身后。"],
+ ["中国","东亚",[9,8,9,9,9,8],"空间站与探月工程|高铁电网与新能源产业链|AI应用、5G/6G与量子通信","工程体量与产业化无敌，AI与航天与美国并肩竞逐。"],
+ ["日本","东亚",[9,8,9,7,7,9],"半导体材料与精密制造|机器人与汽车工业|诺贝尔奖持续产出","材料与精密制造的隐形冠军，学术底蕴深。"],
+ ["德国","中欧",[8,9,9,8,7,9],"工业4.0与机械工程|化学制药（mRNA疫苗）|马克斯·普朗克学会","工程学术的欧洲锚点，制造业天花板。"],
+ ["英国","不列颠",[9,9,8,7,8,9],"AI研究（DeepMind）|生物医药与基因组学|剑桥牛津学术圈","学术医学AI研究顶尖，产业化是短板。"],
+ ["法国","西欧",[8,8,9,9,8,8],"核电与航空航天|数学学派与AI研究|农业与食品科技","均衡强国，大工程与基础科学双在线。"],
+ ["韩国","东亚",[8,8,9,7,9,8],"存储芯片与显示产业|造船与汽车电池|教育与研发投入强度","半导体工程强国，研发投入占比全球前列。"],
+ ["印度","南亚",[8,7,8,8,8,8],"月球南极着陆（月船三号）|IT与数字公共基础设施|仿制药与疫苗产能","航天软件有惊喜，人口红利与基建短板并存。"],
+ ["俄罗斯","东欧—北亚",[9,7,8,8,9,8],"航天与核技术底蕴|数学物理学派|军事工业与能源工程","基础科学底蕴深，投入受经济与制裁拖累。"],
+ ["加拿大","北美",[8,9,8,9,7,9],"AI研究重镇（多伦多/蒙特利尔）|医学与农业科技|资源工程","AI学术与医学农业三强，低调实力派。"],
+ ["以色列","中东",[8,9,8,8,9,9],"网络安全与芯片设计|农业滴灌与水处理|军事科技与创业生态","小国全科强者，科技密度全球顶尖。"],
+ ["瑞士","中欧",[9,9,8,7,6,9],"制药与生物科技|精密仪器与钟表|苏黎世联邦理工与CERN","学术医学工程小国天花板，创新指数常年第一。"],
+ ["荷兰","西欧",[8,8,9,9,7,8],"光刻机（ASML）|农业科技与种子产业|水利工程","一台光刻机卡住全球芯片，农业出口奇迹。"],
+ ["澳大利亚","大洋洲",[8,9,8,9,8,8],"矿业与农业科技|医学研究（HPV疫苗）|射电天文与南半球观测","农业医学资源三强，南半球的科研重镇。"]
+ ]}
+);
+/* ---------- 逻辑 ---------- */
+function avg(s){return s.reduce(function(a,b){return a+b},0)/s.length}
+function compGrade(s){return Math.max(1,Math.min(9,Math.round(avg(s))))}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+var eraIdx=ERAS.length-1;
+var selected=[];            /* 当前时代内选中的名称，按选择顺序 */
+var rankDim=-1;             /* -1 综合，0-5 单项 */
+var playTimer=null;
+var dispVals={};            /* 动画用：名称 -> 当前显示的六维值 */
+var animId=null;
+
+function era(){return ERAS[eraIdx]}
+function sortedData(){
+  return era().data.slice().sort(function(a,b){return avg(b[2])-avg(a[2])});
+}
+function findEntry(name){
+  var d=era().data;
+  for(var i=0;i<d.length;i++) if(d[i][0]===name) return d[i];
+  return null;
+}
+function colorOf(name){
+  var i=selected.indexOf(name);
+  return i>=0?COLORS[i%COLORS.length]:"#999";
+}
+
+/* 雷达几何 */
+var CX=280,CY=228,R=152;
+function pt(dim,val){
+  var ang=(-90+dim*60)*Math.PI/180;
+  var r=R*val/9;
+  return [CX+r*Math.cos(ang),CY+r*Math.sin(ang)];
+}
+function polyPoints(vals){
+  return vals.map(function(v,i){var p=pt(i,v);return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ");
+}
+function drawRadar(){
+  var svg=document.getElementById("radar");
+  var dark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var grid=dark?"#33415e":"#ccd5e4", axis=dark?"#3d4c6e":"#b9c4d8",
+      label=dark?"#c7d2e6":"#3c4a63", ring=dark?"#7d8dab":"#8a97ad";
+  var h="";
+  [3,6,9].forEach(function(lv){
+    h+='<polygon points="'+polyPoints([lv,lv,lv,lv,lv,lv])+'" fill="none" stroke="'+grid+'" stroke-width="'+(lv===9?1.6:1)+'"/>';
+  });
+  [1,2,4,5,7,8].forEach(function(lv){
+    h+='<polygon points="'+polyPoints([lv,lv,lv,lv,lv,lv])+'" fill="none" stroke="'+grid+'" stroke-width="0.5" opacity="0.55"/>';
+  });
+  for(var i=0;i<6;i++){
+    var p=pt(i,9);
+    h+='<line x1="'+CX+'" y1="'+CY+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="'+axis+'" stroke-width="1"/>';
+    var lp=pt(i,10.55);
+    var anchor=Math.abs(lp[0]-CX)<24?"middle":(lp[0]>CX?"start":"end");
+    h+='<text x="'+lp[0].toFixed(0)+'" y="'+(lp[1]+5).toFixed(0)+'" text-anchor="'+anchor+'" font-size="16" font-weight="700" fill="'+label+'">'+DIMS[i]+'</text>';
+  }
+  [3,6,9].forEach(function(lv){
+    var p=pt(0,lv);
+    h+='<text x="'+(p[0]+7)+'" y="'+(p[1]+4)+'" font-size="11.5" font-weight="700" fill="'+ring+'">'+GRADES[lv-1]+'</text>';
+  });
+  selected.forEach(function(name,idx){
+    var vals=dispVals[name];
+    if(!vals) return;
+    var c=COLORS[idx%COLORS.length];
+    h+='<polygon points="'+polyPoints(vals)+'" fill="'+c+'" fill-opacity="0.16" stroke="'+c+'" stroke-width="2.6" stroke-linejoin="round"/>';
+    vals.forEach(function(v,i){
+      var p=pt(i,v);
+      h+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4" fill="'+c+'" stroke="#fff" stroke-width="1.4"/>';
+    });
+  });
+  if(!selected.length){
+    h+='<text x="'+CX+'" y="'+CY+'" text-anchor="middle" font-size="15" fill="'+ring+'">尚未选择，点击下方卡片加入对比</text>';
+  }
+  svg.innerHTML=h;
+}
+function animateRadar(){
+  if(animId) cancelAnimationFrame(animId);
+  var targets={};
+  selected.forEach(function(name){
+    var e=findEntry(name);
+    if(e) targets[name]=e[2].slice();
+    if(!dispVals[name]) dispVals[name]=[0,0,0,0,0,0];
+  });
+  Object.keys(dispVals).forEach(function(k){ if(!targets[k]) delete dispVals[k]; });
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce){
+    selected.forEach(function(n){dispVals[n]=targets[n]});
+    drawRadar(); return;
+  }
+  var start=performance.now(), DUR=650;
+  var from={};
+  selected.forEach(function(n){from[n]=dispVals[n].slice()});
+  function step(now){
+    var t=Math.min(1,(now-start)/DUR);
+    var e=1-Math.pow(1-t,3);
+    selected.forEach(function(n){
+      dispVals[n]=targets[n].map(function(v,i){return from[n][i]+(v-from[n][i])*e});
+    });
+    drawRadar();
+    if(t<1) animId=requestAnimationFrame(step);
+  }
+  animId=requestAnimationFrame(step);
+}
+function miniRadar(entry,color){
+  var cx=59,cy=52,r=38;
+  function p(i,v){
+    var ang=(-90+i*60)*Math.PI/180, rr=r*v/9;
+    return (cx+rr*Math.cos(ang)).toFixed(1)+","+(cy+rr*Math.sin(ang)).toFixed(1);
+  }
+  var grid=[3,6,9].map(function(lv){
+    return '<polygon points="'+[0,1,2,3,4,5].map(function(i){return p(i,lv)}).join(" ")+'" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-width="0.8"/>';
+  }).join("");
+  var poly='<polygon points="'+entry[2].map(function(v,i){return p(i,v)}).join(" ")+'" fill="'+color+'" fill-opacity="0.22" stroke="'+color+'" stroke-width="1.8" stroke-linejoin="round"/>';
+  return '<svg class="mini-radar" viewBox="0 0 118 104" aria-hidden="true" style="color:var(--muted)">'+grid+poly+'</svg>';
+}
+
+/* 渲染各区块 */
+function renderLegend(){
+  var box=document.getElementById("legend");
+  if(!selected.length){box.innerHTML='<span class="legend-empty">未选择任何国家——点排行榜或下方卡片加入（最多 5 个）。</span>';return}
+  box.innerHTML=selected.map(function(name,i){
+    var e=findEntry(name), g=compGrade(e[2]);
+    return '<span class="legend-chip" style="border-color:'+COLORS[i]+'"><span class="dot" style="background:'+COLORS[i]+'"></span>'
+      +esc(name)+' <span class="grade g'+g+'">'+GRADES[g-1]+'</span>'
+      +'<button class="x" type="button" data-remove="'+esc(name)+'" aria-label="移除'+esc(name)+'">✕</button></span>';
+  }).join("");
+  box.querySelectorAll("[data-remove]").forEach(function(b){
+    b.addEventListener("click",function(){toggleSelect(b.getAttribute("data-remove"))});
+  });
+}
+function renderRank(){
+  var tabs=document.getElementById("rankTabs");
+  var names=["综合"].concat(DIMS);
+  tabs.innerHTML=names.map(function(n,i){
+    var d=i-1;
+    return '<button type="button" class="rank-tab'+(rankDim===d?" on":"")+'" data-dim="'+d+'">'+n+'</button>';
+  }).join("");
+  tabs.querySelectorAll("[data-dim]").forEach(function(b){
+    b.addEventListener("click",function(){rankDim=parseInt(b.getAttribute("data-dim"),10);renderRank()});
+  });
+  var list=era().data.slice().sort(function(a,b){
+    if(rankDim<0) return avg(b[2])-avg(a[2]);
+    return b[2][rankDim]-a[2][rankDim]||avg(b[2])-avg(a[2]);
+  });
+  document.getElementById("rankTitle").textContent=era().label+" · "+(rankDim<0?"综合":"「"+DIMS[rankDim]+"」单项")+"排行榜";
+  document.getElementById("rankList").innerHTML=list.map(function(e,i){
+    var g=rankDim<0?compGrade(e[2]):e[2][rankDim];
+    var val=rankDim<0?avg(e[2]):e[2][rankDim];
+    var sel=selected.indexOf(e[0])>=0;
+    return '<button type="button" class="rank-row'+(sel?" sel":"")+'" data-pick="'+esc(e[0])+'" aria-pressed="'+sel+'">'
+      +'<span class="rank-no">'+(i+1)+'</span>'
+      +'<span class="rank-name">'+esc(e[0])+'<small>'+esc(e[1])+'</small></span>'
+      +'<span class="rank-bar"><i style="width:'+(val/9*100).toFixed(0)+'%"></i></span>'
+      +'<span class="grade g'+g+'">'+GRADES[g-1]+'</span></button>';
+  }).join("");
+  document.querySelectorAll("#rankList [data-pick]").forEach(function(b){
+    b.addEventListener("click",function(){toggleSelect(b.getAttribute("data-pick"))});
+  });
+}
+function renderCompare(){
+  var box=document.getElementById("compareTable");
+  if(!selected.length){box.innerHTML='<p class="sub">选择国家后，这里会出现逐项对照表。</p>';return}
+  var head='<tr><th>维度</th>'+selected.map(function(n,i){
+    return '<th><span class="cdot" style="background:'+COLORS[i]+'"></span>'+esc(n)+'</th>';
+  }).join("")+'</tr>';
+  var rows=DIMS.map(function(d,di){
+    var max=Math.max.apply(null,selected.map(function(n){return findEntry(n)[2][di]}));
+    return '<tr><td>'+d+'</td>'+selected.map(function(n){
+      var v=findEntry(n)[2][di];
+      return '<td>'+(v===max?'<b>':'')+'<span class="grade g'+v+'">'+GRADES[v-1]+'</span>'+(v===max?'</b>':'')+'</td>';
+    }).join("")+'</tr>';
+  }).join("");
+  var comp='<tr><td>综合</td>'+selected.map(function(n){
+    var g=compGrade(findEntry(n)[2]);
+    return '<td><span class="grade g'+g+'" style="font-size:15px;padding:4px 14px">'+GRADES[g-1]+'</span></td>';
+  }).join("")+'</tr>';
+  box.innerHTML='<table><thead>'+head+'</thead><tbody>'+rows+comp+'</tbody></table>';
+}
+function renderCards(){
+  var q=document.getElementById("searchInput").value.trim();
+  var list=sortedData();
+  var rankOf={};
+  list.forEach(function(e,i){rankOf[e[0]]=i+1});
+  if(q){
+    list=list.filter(function(e){
+      return e[0].indexOf(q)>=0||e[1].indexOf(q)>=0||e[3].indexOf(q)>=0;
+    });
+  }
+  document.getElementById("cardsTitle").textContent=era().label+" · 当时主要国家 / 文明（"+era().data.length+" 个）";
+  var box=document.getElementById("cards");
+  if(!list.length){
+    box.innerHTML='<div class="empty">本时代没有匹配「'+esc(q)+'」的国家。<br>试试在上方搜索框里点其他时代的结果，可直接穿越过去。</div>';
+    return;
+  }
+  box.innerHTML=list.map(function(e){
+    var g=compGrade(e[2]);
+    var selIdx=selected.indexOf(e[0]);
+    var sel=selIdx>=0;
+    var color=sel?COLORS[selIdx]:"#8a97ad";
+    var chips=DIMS.map(function(d,i){
+      return '<span class="dim-chip">'+d+'<span class="grade g'+e[2][i]+'">'+GRADES[e[2][i]-1]+'</span></span>';
+    }).join("");
+    var ach=e[3].split("|").map(function(a){return "<li>"+esc(a)+"</li>"}).join("");
+    return '<article class="card'+(sel?" sel":"")+'" style="--sel-color:'+color+'">'
+      +'<div class="card-head"><span class="card-rank">#'+rankOf[e[0]]+'</span>'
+      +'<div><h3>'+esc(e[0])+'</h3><div class="card-region">'+esc(e[1])+'</div></div>'
+      +'<span class="grade g'+g+'" title="综合档位">'+GRADES[g-1]+'</span></div>'
+      +'<div class="card-mid">'+miniRadar(e,color)+'<div class="dim-chips">'+chips+'</div></div>'
+      +'<div class="ach"><b>代表性科技成就</b><ul>'+ach+'</ul></div>'
+      +'<p class="comment">'+esc(e[4])+'</p>'
+      +'<button type="button" class="pick-btn'+(sel?" on":"")+'" data-pick="'+esc(e[0])+'" aria-pressed="'+sel+'">'
+      +(sel?"✓ 已加入对比（点击移除）":"＋ 加入雷达对比")+'</button>'
+      +'</article>';
+  }).join("");
+  box.querySelectorAll("[data-pick]").forEach(function(b){
+    b.addEventListener("click",function(){toggleSelect(b.getAttribute("data-pick"))});
+  });
+}
+function renderAll(){
+  renderLegend(); renderRank(); renderCompare(); renderCards(); animateRadar();
+}
+function toggleSelect(name){
+  var i=selected.indexOf(name);
+  if(i>=0){ selected.splice(i,1); }
+  else{
+    if(selected.length>=5){
+      var btn=document.getElementById("top4Btn");
+      btn.textContent="最多同时对比 5 个，先移除一个";
+      setTimeout(function(){btn.textContent="选综合前四"},1800);
+      return;
+    }
+    selected.push(name);
+  }
+  renderAll();
+}
+
+/* 时代切换 */
+function setEra(idx,keepSearch){
+  eraIdx=Math.max(0,Math.min(ERAS.length-1,idx));
+  var e=era();
+  document.getElementById("eraYear").textContent=e.label;
+  document.getElementById("eraTitle").textContent=e.title;
+  document.getElementById("eraDesc").textContent=e.desc;
+  document.getElementById("timeSlider").value=eraIdx;
+  document.getElementById("levelFill").style.width=e.level+"%";
+  document.getElementById("levelNum").textContent=e.level;
+  document.getElementById("prevBtn").disabled=eraIdx===0;
+  document.getElementById("nextBtn").disabled=eraIdx===ERAS.length-1;
+  document.querySelectorAll(".era-chip").forEach(function(c,i){
+    c.classList.toggle("on",i===eraIdx);
+    c.setAttribute("aria-pressed",i===eraIdx?"true":"false");
+  });
+  if(!keepSearch) document.getElementById("searchInput").value="";
+  hideSearchResults();
+  selected=sortedData().slice(0,4).map(function(x){return x[0]});
+  dispVals={};
+  renderAll();
+}
+function stopPlay(){
+  if(playTimer){clearInterval(playTimer);playTimer=null}
+  document.getElementById("playBtn").textContent="▶ 播放历史";
+}
+
+/* 搜索（跨时代） */
+function hideSearchResults(){
+  var r=document.getElementById("searchResults");
+  r.classList.remove("show"); r.innerHTML="";
+}
+function onSearch(){
+  var q=document.getElementById("searchInput").value.trim();
+  renderCards();
+  var box=document.getElementById("searchResults");
+  if(!q){hideSearchResults();return}
+  var hits=[];
+  ERAS.forEach(function(e,ei){
+    e.data.forEach(function(d){
+      if(d[0].indexOf(q)>=0||d[1].indexOf(q)>=0) hits.push({ei:ei,name:d[0],label:e.label});
+    });
+  });
+  if(!hits.length){
+    box.innerHTML='<div class="sr-item">全历史未找到「'+esc(q)+'」，换个关键词试试</div>';
+  }else{
+    box.innerHTML=hits.slice(0,30).map(function(h){
+      return '<button type="button" class="sr-item" data-era="'+h.ei+'" data-name="'+esc(h.name)+'"><b>'+esc(h.name)+'</b><span>'+h.label+'</span></button>';
+    }).join("");
+    box.querySelectorAll("[data-era]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var ei=parseInt(b.getAttribute("data-era"),10), name=b.getAttribute("data-name");
+        setEra(ei);
+        if(selected.indexOf(name)<0){
+          selected=[name].concat(selected.filter(function(n){return n!==name})).slice(0,4);
+          dispVals={};
+          renderAll();
+        }
+        document.querySelector(".timebar").scrollIntoView({behavior:"smooth",block:"start"});
+      });
+    });
+  }
+  box.classList.add("show");
+}
+
+/* 初始化 */
+(function init(){
+  var chips=document.getElementById("eraChips");
+  chips.innerHTML=ERAS.map(function(e,i){
+    return '<button type="button" class="era-chip" data-era="'+i+'">'+e.short+'</button>';
+  }).join("");
+  chips.querySelectorAll("[data-era]").forEach(function(b){
+    b.addEventListener("click",function(){stopPlay();setEra(parseInt(b.getAttribute("data-era"),10))});
+  });
+  var slider=document.getElementById("timeSlider");
+  slider.max=ERAS.length-1;
+  slider.addEventListener("input",function(){stopPlay();setEra(parseInt(slider.value,10))});
+  document.getElementById("prevBtn").addEventListener("click",function(){stopPlay();setEra(eraIdx-1)});
+  document.getElementById("nextBtn").addEventListener("click",function(){stopPlay();setEra(eraIdx+1)});
+  document.getElementById("playBtn").addEventListener("click",function(){
+    if(playTimer){stopPlay();return}
+    if(eraIdx>=ERAS.length-1) setEra(0);
+    document.getElementById("playBtn").textContent="⏸ 暂停";
+    playTimer=setInterval(function(){
+      if(eraIdx>=ERAS.length-1){stopPlay();return}
+      setEra(eraIdx+1);
+      if(eraIdx>=ERAS.length-1) stopPlay();
+    },2200);
+  });
+  document.getElementById("top4Btn").addEventListener("click",function(){
+    selected=sortedData().slice(0,4).map(function(x){return x[0]});
+    renderAll();
+  });
+  document.getElementById("clearBtn").addEventListener("click",function(){
+    selected=[]; renderAll();
+  });
+  var input=document.getElementById("searchInput");
+  input.addEventListener("input",onSearch);
+  input.addEventListener("focus",function(){if(input.value.trim())onSearch()});
+  document.addEventListener("click",function(ev){
+    if(!ev.target.closest(".search-box")) hideSearchResults();
+  });
+  if(window.matchMedia){
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",drawRadar);
+  }
+  setEra(ERAS.length-1);
+})();
+</script>
+</body>
+</html>
