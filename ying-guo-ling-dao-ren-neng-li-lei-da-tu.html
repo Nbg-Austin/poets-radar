@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>英国领导人能力雷达图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;800;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f6;--panel:#fff;--ink:#14213a;--mut:#5c6b84;--line:#d7deea;--navy:#10294f;--red:#b51f2d;--gold:#b8860b;--goldbg:#fdf3d7;--bluebg:#e3ebf8;--chip:#e8edf5;--shadow:0 10px 30px rgba(16,41,79,.12)}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1220;--panel:#141e30;--ink:#e8edf6;--mut:#9fb0c9;--line:#2a3a55;--navy:#9db9e2;--red:#ff7a86;--gold:#e3b94e;--goldbg:#2e2a17;--bluebg:#1b2c49;--chip:#1d2a42;--shadow:0 10px 30px rgba(0,0,0,.4)}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans SC",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input{min-height:40px;font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 64px}
+.hero{background:linear-gradient(135deg,#0d2447 0%,#173a6e 55%,#7c1622 130%);color:#fff;border-radius:0 0 28px 28px;padding:34px 22px 26px;margin:0 -16px 18px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:230px;height:230px;border:26px solid rgba(255,255,255,.08);border-radius:50%}
+.hero h1{font-family:"Noto Serif SC",serif;font-size:clamp(28px,6vw,46px);margin:0 0 8px;line-height:1.15}
+.hero p{margin:0;color:#cfdcf2;max-width:760px;line-height:1.7}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:1}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:10px 16px}
+.stat b{font-size:22px;display:block}.stat span{font-size:12px;color:#cfdcf2}
+.note{font-size:13px;color:var(--mut);line-height:1.7;margin:10px 2px}
+.controls{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search{flex:1 1 240px;padding:10px 16px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font-size:16px}
+.chip{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 18px;cursor:pointer;font-weight:700}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+@media(prefers-color-scheme:dark){.chip.on{background:#2c4a7c}}
+select{padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
+.count{color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;margin-top:8px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow);cursor:pointer;text-align:left;color:var(--ink);width:100%}
+.card:hover{border-color:var(--navy)}
+.cardtop{display:flex;gap:14px;align-items:flex-start}
+.mini{flex:0 0 104px}
+.card h3{font-family:"Noto Serif SC",serif;font-size:21px;margin:0;line-height:1.3}
+.en{color:var(--mut);font-size:13px;margin:2px 0 6px}
+.badge{display:inline-block;font-size:12px;font-weight:900;padding:2px 10px;border-radius:999px;margin-right:6px}
+.badge.m{background:var(--goldbg);color:var(--gold)}
+.badge.p{background:var(--bluebg);color:var(--navy)}
+.term{font-size:13px;color:var(--mut)}
+.overall{margin-left:auto;text-align:center;flex:0 0 auto}
+.overall b{font-family:"Noto Serif SC",serif;font-size:30px;color:var(--red);display:block;line-height:1}
+.overall span{font-size:11px;color:var(--mut)}
+.ach{margin:14px 0 0;padding:12px 14px;background:var(--chip);border-radius:14px}
+.ach h4{margin:0 0 6px;font-size:12px;letter-spacing:.12em;color:var(--mut)}
+.ach ul{margin:0;padding-left:18px;line-height:1.65;font-size:14.5px;font-weight:500}
+.dims{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.dim{font-size:12.5px;background:var(--chip);border-radius:8px;padding:4px 9px}
+.dim b{color:var(--red)}
+section.block{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;margin-top:26px;box-shadow:var(--shadow)}
+section.block h2{font-family:"Noto Serif SC",serif;margin:0 0 6px;font-size:24px}
+section.block .sub{color:var(--mut);margin:0 0 16px;line-height:1.7;font-size:14px}
+.vs{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.vs select{flex:1 1 200px;border-radius:12px}
+.vsgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px;align-items:start}
+@media(max-width:720px){.vsgrid{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:center}
+th:first-child,td:first-child{text-align:left;color:var(--mut)}
+.win{color:var(--red);font-weight:900}
+.rankbtns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.ranklist{list-style:none;margin:0;padding:0}
+.ranklist li{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.ranklist .no{font-family:"Noto Serif SC",serif;font-weight:900;width:30px;color:var(--mut)}
+.ranklist li:nth-child(-n+3) .no{color:var(--red);font-size:19px}
+.ranklist .nm{font-weight:700}
+.ranklist .tm{color:var(--mut);font-size:12.5px}
+.ranklist .gr{margin-left:auto;font-family:"Noto Serif SC",serif;font-weight:900;color:var(--red);font-size:19px}
+.bar{height:8px;background:var(--chip);border-radius:99px;flex:0 0 110px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#173a6e,#b51f2d)}
+@media(max-width:560px){.bar{display:none}}
+dialog{border:none;border-radius:24px;background:var(--panel);color:var(--ink);max-width:680px;width:calc(100% - 28px);padding:0;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(5,12,26,.62)}
+.modal{padding:24px;max-height:88vh;overflow:auto}
+.modal h3{font-family:"Noto Serif SC",serif;font-size:28px;margin:0}
+.close{float:right;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;width:42px;height:42px;cursor:pointer;font-size:18px}
+.quote{font-family:"Noto Serif SC",serif;font-size:17px;line-height:1.8;border-left:4px solid var(--red);padding:4px 0 4px 14px;margin:16px 0}
+.sw{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+@media(max-width:560px){.sw{grid-template-columns:1fr}}
+.sw div{background:var(--chip);border-radius:14px;padding:12px 14px;line-height:1.65;font-size:14.5px}
+.sw h4{margin:0 0 4px;font-size:13px}
+.big-radar{display:flex;justify-content:center;margin:8px 0}
+.addbtn{margin-top:16px;background:var(--navy);color:#fff;border:none;border-radius:999px;padding:10px 22px;font-weight:700;cursor:pointer}
+@media(prefers-color-scheme:dark){.addbtn{background:#2c4a7c}}
+.empty{text-align:center;color:var(--mut);padding:48px 0}
+footer{color:var(--mut);font-size:13px;line-height:1.8;margin-top:30px;text-align:center}
+svg{max-width:100%;height:auto}
+.vs select{min-width:0;width:100%}
+.vsgrid>*{min-width:0}
+.cardtop>div{min-width:0;overflow-wrap:anywhere}
+select{max-width:100%}
+section.block{overflow:hidden}
+.ranklist .nm,.ranklist .tm{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<h1>英国领导人能力雷达图</h1>
+<p>从阿尔弗雷德大帝到现任首相——君主与历任首相同台，按年代顺序排列。六维能力以 E → D → C → B → A → S → SS → SSS → EX 九档评级，越靠外圈越强。</p>
+<div class="stats">
+<div class="stat"><b id="st-total">–</b><span>位领导人</span></div>
+<div class="stat"><b id="st-m">–</b><span>位君主（含护国公）</span></div>
+<div class="stat"><b id="st-p">–</b><span>位首相（1721 年至今）</span></div>
+<div class="stat"><b>871—今</b><span>跨越一千一百余年</span></div>
+</div>
+</header>
+<p class="note">评级为趣味评议，综合历史声望、治绩与影响力的主观打分，非学术定论；名言中标「传为」者为后世归属、原文存疑。点任意卡片看大雷达图、点评与长短板。</p>
+<div class="controls">
+<input class="search" id="q" type="search" placeholder="搜姓名 / 英文名 / 成就，如：丘吉尔、脱欧、无敌舰队…" aria-label="搜索领导人">
+<button class="chip on" data-f="all">全部</button>
+<button class="chip" data-f="君主">君主</button>
+<button class="chip" data-f="首相">首相</button>
+<select id="sort" aria-label="排序">
+<option value="year">按年代</option>
+<option value="score">按综合评级</option>
+<option value="name">按姓名</option>
+</select>
+<span class="count" id="count"></span>
+</div>
+<main class="grid" id="grid"></main>
+<div class="empty" id="empty" hidden>没找到这位领导人，换个关键词试试。</div>
+
+<section class="block" id="compare">
+<h2>双人对比</h2>
+<p class="sub">选两位领导人同图叠加：<span style="color:#b51f2d;font-weight:900">红</span> 为甲，<span style="color:#2563eb;font-weight:900">蓝</span> 为乙。试试伊丽莎白一世 vs 维多利亚、丘吉尔 vs 撒切尔。</p>
+<div class="vs">
+<select id="selA" aria-label="对比甲"></select>
+<span style="font-family:'Noto Serif SC',serif;font-weight:900">VS</span>
+<select id="selB" aria-label="对比乙"></select>
+</div>
+<div class="vsgrid">
+<div class="big-radar" id="vsRadar"></div>
+<div id="vsTable"></div>
+</div>
+</section>
+
+<section class="block">
+<h2>单项排行榜</h2>
+<p class="sub">按某一维能力或综合评级取前 15 名，点名字可看详情。</p>
+<div class="rankbtns" id="rankBtns"></div>
+<ol class="ranklist" id="rankList"></ol>
+</section>
+<footer>六维：领导力 · 经济治理 · 外交军事 · 内政改革 · 演讲魅力 · 历史影响<br>等级：E &lt; D &lt; C &lt; B &lt; A &lt; S &lt; SS &lt; SSS &lt; EX（趣味评议，仅供一乐）</footer>
+</div>
+
+<dialog id="dlg"><div class="modal" id="modalBody"></div></dialog>
+
+<script>
+var DIMS=["领导力","经济治理","外交军事","内政改革","演讲魅力","历史影响"];
+var GRADES=["E","D","C","B","A","S","SS","SSS","EX"];
+function grade(v){return GRADES[Math.max(1,Math.min(9,Math.round(v)))-1];}
+var DATA=[
+{n:"阿尔弗雷德大帝",e:"Alfred the Great",t:"君主",y:871,term:"871—899",p:"威塞克斯国王",s:[9,7,9,9,7,9],a:["击退维京人入侵，收复伦敦","编纂法典、兴办学校，推广英语著述","建堡垒城镇体系（burh）与海军雏形"],q:"没有智慧，财富与权力毫无价值。（传为）",c:"英国历史上唯一称「大帝」的君主，文治武功兼备，被尊为英格兰奠基人。",g:"绝境翻盘的意志与重文教的远见",w:"版图仍限于英格兰南部"},
+{n:"埃塞尔斯坦",e:"Æthelstan",t:"君主",y:924,term:"924—939",p:"英格兰国王",s:[8,7,9,7,5,8],a:["937年布鲁南堡之战大胜苏格兰与维京联军","首次统一英格兰，被称第一位英格兰国王","整顿铸币与法律"],q:"—",c:"阿尔弗雷德之孙，把祖父的基业变成真正的英格兰王国。",g:"军事统一能力一流",w:"身后王国一度分裂"},
+{n:"克努特大帝",e:"Cnut the Great",t:"君主",y:1016,term:"1016—1035",p:"英格兰、丹麦、挪威国王",s:[8,8,9,7,6,8],a:["建立横跨北海的「北海帝国」","尊重英格兰法律与教会，统治稳健","促进北海贸易"],q:"让世人知道，国王的权力是虚空的。（海浪典故）",c:"维京征服者却以明君姿态治国，海浪退潮的故事流传千年。",g:"征服后迅速转为建设者",w:"帝国随其去世而瓦解"},
+{n:"威廉一世（征服者威廉）",e:"William the Conqueror",t:"君主",y:1066,term:"1066—1087",p:"诺曼王朝",s:[9,7,10,8,6,9],a:["1066年黑斯廷斯之战征服英格兰","编纂《末日审判书》清查全国土地财产","引入诺曼封建制与城堡体系"],q:"—",c:"一战改写英国命运，英语、法律、贵族结构至今仍留诺曼印记。",g:"组织与征服能力拉满",w:"北方蹂躏（Harrying of the North）手段残酷"},
+{n:"亨利二世",e:"Henry II",t:"君主",y:1154,term:"1154—1189",p:"金雀花王朝",s:[8,8,8,9,7,9],a:["建立普通法体系与巡回法庭","版图囊括英格兰与法国大片领地（安茹帝国）","整顿财政与行政"],q:"谁来为我除掉这个好管闲事的教士？（传为，指贝克特）",c:"英国法律传统的真正奠基者，能量惊人的工作狂君主。",g:"制度建设极强",w:"与贝克特及亲生儿子们冲突不断"},
+{n:"理查一世（狮心王）",e:"Richard I the Lionheart",t:"君主",y:1189,term:"1189—1199",p:"金雀花王朝",s:[7,4,10,3,7,8],a:["第三次十字军东征主将，雅法之战扬名","与萨拉丁签订停战协定","骑士精神的象征"],q:"—",c:"在位十年只在英格兰待了约半年，是传奇战士而非治国者。",g:"个人武勇与军事天才",w:"为军费横征暴敛，内政几乎放手"},
+{n:"约翰王",e:"John",t:"君主",y:1199,term:"1199—1216",p:"金雀花王朝",s:[4,5,4,5,5,8],a:["1215年被迫签署《大宪章》","丢失诺曼底等法国领地","整顿海军与财政管理"],q:"—",c:"生前声名狼藉，却因大宪章意外成为宪政史的起点人物。",g:"行政细节能力不差",w:"失地、内战、与教皇决裂，众叛亲离"},
+{n:"爱德华一世",e:"Edward I",t:"君主",y:1272,term:"1272—1307",p:"金雀花王朝",s:[9,7,9,9,6,9],a:["征服威尔士，建城堡群并封长子为威尔士亲王","召开「模范议会」，立法整顿王国","号称「苏格兰之锤」"],q:"—",c:"中世纪英格兰最强势的君主之一，议会与法律皆因他成型。",g:"立法与征服双强",w:"对苏格兰与犹太人的政策严酷"},
+{n:"爱德华三世",e:"Edward III",t:"君主",y:1327,term:"1327—1377",p:"金雀花王朝",s:[8,6,9,7,7,8],a:["发动百年战争，克雷西、普瓦捷大胜法国","创立嘉德骑士团","在位五十年，王权与议会并进"],q:"心怀邪念者蒙羞。（嘉德勋章格言）",c:"骑士时代的明星君主，晚年却看着战果一点点流失。",g:"军事威望与宫廷魅力",w:"战争耗竭财政，晚年昏聩"},
+{n:"亨利五世",e:"Henry V",t:"君主",y:1413,term:"1413—1422",p:"兰开斯特王朝",s:[9,6,10,6,8,8],a:["1415年阿金库尔战役以少胜多","《特鲁瓦条约》成为法国王位继承人","统一国内派系出征"],q:"我们少数人，我们幸运的少数人，我们兄弟连。（莎士比亚笔下）",c:"英格兰民族英雄模板，35岁英年早逝，功业未竟。",g:"领袖气质与战场指挥",w:"早逝使法国基业迅速崩塌"},
+{n:"亨利七世",e:"Henry VII",t:"君主",y:1485,term:"1485—1509",p:"都铎王朝开创者",s:[8,9,7,8,5,8],a:["博斯沃思之战结束玫瑰战争，建立都铎王朝","重建王室财政，精打细算充实国库","以联姻与外交孤立法国"],q:"—",c:"低调的开国者，用账本而非刀剑稳住了王位。",g:"财政与政治手腕",w:"晚年苛敛，声望不高"},
+{n:"亨利八世",e:"Henry VIII",t:"君主",y:1509,term:"1509—1547",p:"都铎王朝",s:[8,5,7,9,8,10],a:["推动英国宗教改革，脱离罗马教廷，创立英国国教会","解散修道院，重塑土地与权力格局","扩建海军，合并威尔士"],q:"—",c:"六位王后与宗教改革让他成为英国史上最具戏剧性的君主。",g:"敢于掀桌子的决断力",w:"挥霍父辈积蓄，晚年暴戾"},
+{n:"伊丽莎白一世",e:"Elizabeth I",t:"君主",y:1558,term:"1558—1603",p:"都铎王朝",s:[10,8,9,8,9,10],a:["1588年击退西班牙无敌舰队","确立新教定居方案，宗教相对宽容","扶持航海、贸易与文艺，莎士比亚时代的君主"],q:"我有一颗国王的心与胃。（蒂尔伯里演说）",c:"「童贞女王」以四十五年统治把英格兰带上强国之路。",g:"政治平衡术与用人眼光顶级",w:"终身未嫁，继承问题悬置"},
+{n:"詹姆斯一世",e:"James I",t:"君主",y:1603,term:"1603—1625",p:"斯图亚特王朝",s:[6,5,5,5,7,8],a:["统一英格兰与苏格兰王冠","主持钦定版《圣经》翻译（1611年）","推动北美殖民（詹姆斯敦）"],q:"君权神授，国王只对上帝负责。（其政治主张）",c:"学识渊博却与议会处处别扭，为儿子埋下内战伏笔。",g:"学问与著述",w:"财政挥霍，宠臣当道"},
+{n:"查理一世",e:"Charles I",t:"君主",y:1625,term:"1625—1649",p:"斯图亚特王朝",s:[5,4,4,3,6,8],a:["坚持君权神授，与议会决裂引发内战","1649年被审判处决，英国君主制中断","艺术收藏与宫廷文化造诣高"],q:"我从腐朽的王冠，走向不朽的王冠。（临刑传语）",c:"英国唯一被处决的国王，固执成就了他的悲剧与历史地位。",g:"个人品格与艺术品味",w:"政治判断灾难级"},
+{n:"奥利弗·克伦威尔",e:"Oliver Cromwell",t:"君主",y:1653,term:"1653—1658（护国公）",p:"英联邦护国公",s:[9,6,10,7,8,9],a:["内战中组建新模范军，击败王党","处决查理一世后建立共和国","击败荷兰、夺取牙买加，扩张海权"],q:"信靠上帝，保持火药干燥。（传为）",c:"英国史上最具争议的统治者：军事天才、共和国缔造者，也是爱尔兰的征服者。",g:"军事与组织能力极强",w:"军事独裁与宗教严苛"},
+{n:"查理二世",e:"Charles II",t:"君主",y:1660,term:"1660—1685",p:"斯图亚特王朝复辟",s:[7,6,6,6,8,7],a:["1660年复辟王朝，宽赦内战旧账","创立皇家学会，科学文化复兴","应对伦敦大瘟疫与大火后重建"],q:"先生们，我为自己死得这么久而抱歉。（临终传语）",c:"「快乐君主」，风流机智，在议会与王权间走钢丝二十五年。",g:"政治柔韧性与个人魅力",w:"私生活与财政皆不检点"},
+{n:"威廉三世",e:"William III",t:"君主",y:1689,term:"1689—1702",p:"奥兰治王朝",s:[8,8,8,9,5,9],a:["光荣革命后与玛丽二世共治","签署《权利法案》，确立君主立宪","创立英格兰银行与国债体系"],q:"—",c:"荷兰来的国王，却奠定了现代英国的宪政与金融根基。",g:"制度变革的推手",w:"在英格兰人气不高，语言不通"},
+{n:"安妮女王",e:"Anne",t:"君主",y:1702,term:"1702—1714",p:"斯图亚特王朝末代",s:[6,6,8,7,5,8],a:["1707年《联合法案》合并英格兰与苏格兰为大不列颠","西班牙王位继承战争中马尔伯勒连战连捷","17次生育无一存活，王位传于汉诺威家族"],q:"—",c:"命运多舛的女王，却完成了大不列颠的诞生。",g:"在派系间维持平衡",w:"健康与继承问题始终无解"},
+{n:"乔治三世",e:"George III",t:"君主",y:1760,term:"1760—1820",p:"汉诺威王朝",s:[6,6,6,5,5,8],a:["在位六十年，见证帝国扩张与工业革命开端","任内丢失北美殖民地（美国独立）","晚年精神疾病，由摄政王理政"],q:"—",c:"「疯王乔治」之外，他也是勤勉、节俭、爱农事的君主，评价近年回升。",g:"勤勉与爱国形象",w:"对北美政策强硬，晚年失智"},
+{n:"维多利亚女王",e:"Victoria",t:"君主",y:1837,term:"1837—1901",p:"汉诺威王朝",s:[8,9,9,7,6,10],a:["在位63年，英国成为「日不落帝国」与世界工厂","与阿尔伯特亲王推动1851年万国工业博览会","子孙遍布欧洲王室，称「欧洲祖母」"],q:"我们并不感到有趣。（传为）",c:"一个时代以她命名：维多利亚时代即英国的巅峰岁月。",g:"象征凝聚力与长寿在位",w:"夫君去世后长期隐退，共和情绪一度高涨"},
+{n:"爱德华七世",e:"Edward VII",t:"君主",y:1901,term:"1901—1910",p:"萨克森-科堡-哥达王朝",s:[7,7,8,6,8,7],a:["促成英法协约（1904年），结束长期敌对","以社交外交闻名，称「欧洲的叔叔」","推动海军与军事改革"],q:"—",c:"等了近六十年才登基，却以魅力外交为英国拉来盟友。",g:"社交与外交亲和力",w:"早年声名放荡，登基太晚"},
+{n:"乔治五世",e:"George V",t:"君主",y:1910,term:"1910—1936",p:"温莎王朝开创者",s:[7,6,8,7,6,8],a:["带领英国度过第一次世界大战","1917年改王室姓为温莎，疏远德国血统","见证爱尔兰独立与工党崛起"],q:"—",c:"沉稳的战时君主，把王室带进现代大众时代。",g:"稳重与责任感",w:"保守，错失庇护俄国沙皇表亲"},
+{n:"爱德华八世",e:"Edward VIII",t:"君主",y:1936,term:"1936（退位）",p:"温莎王朝",s:[4,4,3,3,7,7],a:["为迎娶离异的辛普森夫人而退位，在位仅325天","退位后称温莎公爵","其退位危机考验了君主立宪制"],q:"若没有我所爱女人的帮助与支持，我无法承担这份重任。（退位广播）",c:"「不爱江山爱美人」的原型，浪漫故事背后是宪政危机。",g:"个人魅力与时尚影响力",w:"责任感与政治判断备受质疑"},
+{n:"乔治六世",e:"George VI",t:"君主",y:1936,term:"1936—1952",p:"温莎王朝",s:[8,6,9,7,7,9],a:["临危受命登基，带领英国熬过二战与伦敦大轰炸","克服口吃发表战时广播（《国王的演讲》原型）","任内印度独立，帝国开始转型为英联邦"],q:"—",c:"不情愿的国王，却成为二战中英国坚韧的象征。",g:"责任感与亲民形象",w:"健康不佳，56岁早逝"},
+{n:"伊丽莎白二世",e:"Elizabeth II",t:"君主",y:1952,term:"1952—2022",p:"温莎王朝",s:[9,7,8,7,8,10],a:["在位70年，英国史上在位最久君主，历经15位首相","见证帝国终结与英联邦转型","以稳定、克制与幽默成为全球最知名的国家元首"],q:"我的一生，无论长短，都将奉献给你们。（21岁生日誓言）",c:"七十年如一日的在位本身，就是一种统治艺术。",g:"稳定性与象征意义无出其右",w:"王室丑闻年代应对迟缓"},
+{n:"查理三世",e:"Charles III",t:"君主",y:2022,term:"2022—今",p:"温莎王朝",s:[6,6,6,6,7,7],a:["等待王位逾70年，73岁登基为最年长新君","长期倡导环保、有机农业与建筑保护","登基后推动王室精简与现代化"],q:"—",c:"史上准备时间最长的君主，环保议题是他鲜明的个人印记。",g:"议题倡导与耐心",w:"民望与王室争议仍是考验"},
+{n:"罗伯特·沃波尔",e:"Robert Walpole",t:"首相",y:1721,term:"1721—1742",p:"辉格党 · 首位首相",s:[9,8,6,7,8,9],a:["被视为英国首位首相，在位近21年为历任最长","南海泡沫危机后稳定财政与政局","维持和平、降低税负，促进贸易"],q:"让睡着的狗继续睡吧。（传为）",c:"首相制度的实际开创者，深谙议会政治的艺术。",g:"议会操控与财政稳健",w:"被指以腐败与庇护维持权力"},
+{n:"威尔明顿伯爵",e:"Spencer Compton, Earl of Wilmington",t:"首相",y:1742,term:"1742—1743",p:"辉格党",s:[4,5,5,4,4,4],a:["沃波尔倒台后出任名义首相","奥地利王位继承战争初期执政"],q:"—",c:"过渡型人物，实权在卡特雷特等人手中。",g:"资历深厚",w:"缺乏领导力，在位短暂"},
+{n:"亨利·佩勒姆",e:"Henry Pelham",t:"首相",y:1743,term:"1743—1754",p:"辉格党",s:[7,8,6,6,6,6],a:["整顿国债、降低利息，财政稳健","平定1745年詹姆斯党叛乱后的政局","维持辉格党长期执政"],q:"—",c:"低调能干的财政型首相，沃波尔的得意门生。",g:"财政管理",w:"外交上偏保守"},
+{n:"纽卡斯尔公爵",e:"Thomas Pelham-Holles, Duke of Newcastle",t:"首相",y:1754,term:"1754—1756，1757—1762",p:"辉格党",s:[6,6,7,5,5,6],a:["与老皮特搭档打赢七年战争关键阶段","长期经营辉格党庇护网络","两度出任首相"],q:"—",c:"党务机器大师，与老皮特一文一武的组合堪称经典。",g:"组织与人脉",w:"优柔寡断，军事判断弱"},
+{n:"德文郡公爵",e:"William Cavendish, Duke of Devonshire",t:"首相",y:1756,term:"1756—1757",p:"辉格党",s:[4,5,5,4,4,4],a:["七年战争初期短暂执政","与老皮特合作组阁"],q:"—",c:"贵族过渡首相，任期不足一年。",g:"家世与人缘",w:"无显著政绩"},
+{n:"布特伯爵",e:"John Stuart, Earl of Bute",t:"首相",y:1762,term:"1762—1763",p:"托利党",s:[5,5,7,4,5,5],a:["1763年《巴黎条约》结束七年战争，英国大获全胜","乔治三世的宠臣，首位苏格兰首相"],q:"—",c:"和平条约谈得漂亮，却因苹果酒税等争议迅速倒台。",g:"谈判成果",w:"不得人心，缺乏议会根基"},
+{n:"乔治·格伦维尔",e:"George Grenville",t:"首相",y:1763,term:"1763—1765",p:"辉格党",s:[5,6,4,5,6,6],a:["1765年《印花税法》激化北美殖民地矛盾","整顿财政、打击走私","威尔克斯事件处理引发争议"],q:"—",c:"财政认真却不懂殖民地人心，间接点燃美国独立的导火索。",g:"财政纪律",w:"政治敏感度差"},
+{n:"罗金汉侯爵",e:"Charles Watson-Wentworth, Marquess of Rockingham",t:"首相",y:1765,term:"1765—1766，1782",p:"辉格党",s:[6,6,6,7,5,6],a:["废除《印花税法》，缓和北美关系","1782年二度组阁，开启与美国和谈","辉格党改革派领袖"],q:"—",c:"两次短暂执政都站在历史转折点上。",g:"改革立场清晰",w:"任期太短，难有建树"},
+{n:"老威廉·皮特（查塔姆伯爵）",e:"William Pitt the Elder",t:"首相",y:1766,term:"1766—1768",p:"辉格党",s:[9,6,10,6,10,9],a:["七年战争的实际指挥者，奠定英国全球霸权","演讲极具煽动力，称「大演说家」","反对对北美殖民地强硬征税"],q:"我知道我能拯救这个国家，而且只有我能。（传为）",c:"首相任期虽短，作为战时领袖的历史地位却极高。",g:"战略眼光与演讲天才",w:"健康与脾气，晚年力不从心"},
+{n:"格拉夫顿公爵",e:"Augustus FitzRoy, Duke of Grafton",t:"首相",y:1768,term:"1768—1770",p:"辉格党",s:[4,5,4,5,5,4],a:["应对威尔克斯事件引发的政治风波","北美殖民地紧张局势中执政"],q:"—",c:"年轻贵族首相，被时局推着走。",g:"改革意愿",w:"缺乏权威，辞职收场"},
+{n:"诺斯勋爵",e:"Frederick North, Lord North",t:"首相",y:1770,term:"1770—1782",p:"托利党",s:[6,7,4,5,7,7],a:["任内爆发美国独立战争并最终战败","财政与议会管理能力出众","战败后成为首位因议会不信任而辞职的首相"],q:"—",c:"能干的议会政治家，却输掉了美国。",g:"议会辩论与财政",w:"战争指挥与殖民政策失败"},
+{n:"谢尔本伯爵",e:"William Petty, Earl of Shelburne",t:"首相",y:1782,term:"1782—1783",p:"辉格党",s:[6,7,7,7,6,6],a:["谈判1783年《巴黎条约》，承认美国独立","推动自由贸易与行政改革"],q:"—",c:"思想超前的改革者，可惜同僚不买账。",g:"改革远见",w:"人际关系差，迅速倒台"},
+{n:"波特兰公爵",e:"William Cavendish-Bentinck, Duke of Portland",t:"首相",y:1783,term:"1783，1807—1809",p:"辉格党/托利党",s:[4,5,5,5,4,5],a:["1783年名义首相，实权在福克斯与诺斯手中","1807年二度组阁，任内通过废除奴隶贸易法案"],q:"—",c:"两次都是「挂名」首相，真正的权力在别人手里。",g:"德高望重",w:"缺乏实权与主见"},
+{n:"小威廉·皮特",e:"William Pitt the Younger",t:"首相",y:1783,term:"1783—1801，1804—1806",p:"托利党",s:[10,9,8,8,9,10],a:["24岁出任首相，为史上最年轻首相","整顿财政、引入所得税，领导英国对抗拿破仑","1801年《联合法案》合并爱尔兰"],q:"英格兰靠自己的努力拯救了自己，我相信她也将以榜样拯救欧洲。",c:"与父亲并称英国政治史上的父子双璧，危机中的定海神针。",g:"财政、演讲与危机领导力全面",w:"天主教解放承诺落空，积劳早逝"},
+{n:"亨利·阿丁顿",e:"Henry Addington",t:"首相",y:1801,term:"1801—1804",p:"托利党",s:[5,6,5,5,5,5],a:["1802年与法国签订《亚眠和约》","延续所得税以应对战争财政"],q:"—",c:"小皮特的继任者，和平短暂，终被战争逼退。",g:"稳重务实",w:"缺乏战争领袖气场"},
+{n:"威廉·格伦维尔",e:"William Grenville",t:"首相",y:1806,term:"1806—1807",p:"辉格党",s:[6,6,6,8,6,7],a:["1807年通过《废除奴隶贸易法案》","组建「全才内阁」"],q:"—",c:"任期虽短，废除奴隶贸易一项足以留名。",g:"原则性强",w:"因天主教解放问题辞职"},
+{n:"斯宾塞·珀西瓦尔",e:"Spencer Perceval",t:"首相",y:1809,term:"1809—1812",p:"托利党",s:[7,6,8,5,6,6],a:["坚持半岛战争，支持威灵顿在伊比利亚作战","1812年在议会大厅被刺杀，为唯一遇刺身亡的英国首相"],q:"—",c:"在最艰难的战争岁月顶住压力，死于刺客枪下。",g:"意志坚定",w:"国内经济困境应对有限"},
+{n:"利物浦伯爵",e:"Robert Jenkinson, Earl of Liverpool",t:"首相",y:1812,term:"1812—1827",p:"托利党",s:[8,7,9,6,6,8],a:["领导英国打赢拿破仑战争，滑铁卢大捷","战后维持欧洲均势","1820年代开启贸易自由化改革"],q:"—",c:"在位近15年的稳健派，功劳常被威灵顿的光芒掩盖。",g:"团队管理与战略耐心",w:"1819年彼得卢屠杀在其任内"},
+{n:"乔治·坎宁",e:"George Canning",t:"首相",y:1827,term:"1827",p:"托利党",s:[7,7,8,7,9,7],a:["外交大臣任内支持拉美独立，抗衡神圣同盟","演讲才华出众，任首相仅119天病逝"],q:"我召唤新世界来平衡旧世界。（传为）",c:"才华横溢的外交家，首相生涯被疾病截断。",g:"外交与演讲",w:"性格强势，树敌众多"},
+{n:"戈德里奇子爵",e:"Frederick John Robinson, Viscount Goderich",t:"首相",y:1827,term:"1827—1828",p:"托利党",s:[4,6,5,5,5,4],a:["坎宁去世后短暂接任","财政大臣任内以「繁荣罗宾逊」闻名"],q:"—",c:"被时局推上台又迅速下台的过渡首相。",g:"财政经验",w:"缺乏领导权威"},
+{n:"威灵顿公爵",e:"Arthur Wellesley, Duke of Wellington",t:"首相",y:1828,term:"1828—1830，1834",p:"托利党",s:[8,5,10,6,6,9],a:["1815年滑铁卢击败拿破仑，民族英雄","首相任内通过《天主教解放法案》（1829年）","反对议会改革而下台"],q:"发表吧，该死的！（回应敲诈传为）",c:"军事声望无与伦比，政治上却保守固执。",g:"军事天才与威望",w:"抗拒改革，脱离民意"},
+{n:"格雷伯爵",e:"Charles Grey, Earl Grey",t:"首相",y:1830,term:"1830—1834",p:"辉格党",s:[7,6,6,9,7,8],a:["1832年《改革法案》扩大选举权，开启民主化","1833年废除大英帝国奴隶制","伯爵茶以他命名（传说）"],q:"—",c:"一纸改革法案避免了英国革命，功在千秋。",g:"改革决心",w:"改革仍属有限"},
+{n:"墨尔本子爵",e:"William Lamb, Viscount Melbourne",t:"首相",y:1834,term:"1834，1835—1841",p:"辉格党",s:[6,6,6,6,7,7],a:["维多利亚女王登基初期的导师型首相","维持辉格党执政，推进市政改革"],q:"—",c:"女王的良师益友，政治上偏于守成。",g:"人际魅力与沉稳",w:"缺乏改革雄心"},
+{n:"罗伯特·皮尔",e:"Robert Peel",t:"首相",y:1834,term:"1834—1835，1841—1846",p:"保守党",s:[9,9,7,9,8,9],a:["创立现代保守党与伦敦警察（「皮尔的警察」）","1846年废除《谷物法》，推动自由贸易","整顿财政与银行体系"],q:"—",c:"现代英国政治的塑造者之一，为自由贸易牺牲了自己的政府。",g:"制度与经济改革双强",w:"废除谷物法导致党内分裂"},
+{n:"约翰·罗素",e:"John Russell",t:"首相",y:1846,term:"1846—1852，1865—1866",p:"辉格党/自由党",s:[7,6,6,8,7,7],a:["推动议会改革与宗教宽容","任内应对爱尔兰大饥荒，备受批评","两度出任首相"],q:"—",c:"改革派老将，爱尔兰饥荒是其生涯最大阴影。",g:"改革信念",w:"饥荒应对迟缓"},
+{n:"德比伯爵",e:"Edward Smith-Stanley, Earl of Derby",t:"首相",y:1852,term:"1852，1858—1859，1866—1868",p:"保守党",s:[7,6,6,7,8,7],a:["三度出任首相，保守党领袖","1867年通过第二次《改革法案》大幅扩大选举权","以赛马与古典学养闻名"],q:"—",c:"与迪斯雷利搭档，把保守党带进大众政治时代。",g:"演讲与党务",w:"健康不佳，多次短暂执政"},
+{n:"阿伯丁伯爵",e:"George Hamilton-Gordon, Earl of Aberdeen",t:"首相",y:1852,term:"1852—1855",p:"皮尔派",s:[6,7,5,6,6,6],a:["组建联合政府，财政稳健","克里米亚战争初期指挥失当而辞职"],q:"—",c:"和平主义外交家，却被拖入一场准备不足的战争。",g:"外交与财政",w:"战争管理失败"},
+{n:"帕默斯顿子爵",e:"Henry John Temple, Viscount Palmerston",t:"首相",y:1855,term:"1855—1858，1859—1865",p:"自由党",s:[8,7,9,6,8,8],a:["强势外交，炮舰政策维护英国利益","打赢克里米亚战争收尾","80岁仍在任上去世，精力惊人"],q:"我是罗马公民。（Civis Romanus sum）",c:"维多利亚时代最具人气的首相，民族主义外交的代言人。",g:"外交强硬与民意嗅觉",w:"好战名声，国内改革平平"},
+{n:"本杰明·迪斯雷利",e:"Benjamin Disraeli",t:"首相",y:1868,term:"1868，1874—1880",p:"保守党",s:[9,7,9,8,10,9],a:["购入苏伊士运河股份，巩固帝国命脉","1876年加冕维多利亚为印度女皇","推动社会改革与工会合法化，作家出身的首相"],q:"谎言、该死的谎言，还有统计数字。（传为）",c:"小说家首相，与格莱斯顿的瑜亮之争定义了一个时代。",g:"魅力、文采与帝国视野",w:"外交冒险，经济治理一般"},
+{n:"威廉·格莱斯顿",e:"William Ewart Gladstone",t:"首相",y:1868,term:"1868—1874，1880—1885，1886，1892—1894",p:"自由党",s:[9,9,7,10,10,10],a:["四度出任首相，推行教育、选举、文官改革","财政大师，坚持自由贸易与低税负","晚年力推爱尔兰自治，84岁退休"],q:"正义迟到即正义被剥夺。（传为）",c:"「伟大的老人」，维多利亚时代改革与道德政治的化身。",g:"改革、财政、演讲三绝",w:"爱尔兰自治两度失败"},
+{n:"索尔兹伯里侯爵",e:"Robert Gascoyne-Cecil, Marquess of Salisbury",t:"首相",y:1885,term:"1885—1886，1886—1892，1895—1902",p:"保守党",s:[8,7,9,6,7,8],a:["三度组阁，长期主导外交，瓜分非洲时期维护英国利益","任内打赢布尔战争","贵族政治的最后代表之一"],q:"—",c:"冷静的外交棋手，在帝国巅峰期掌舵十余年。",g:"外交谋略",w:"国内改革保守"},
+{n:"罗斯伯里伯爵",e:"Archibald Primrose, Earl of Rosebery",t:"首相",y:1894,term:"1894—1895",p:"自由党",s:[6,6,7,6,8,6],a:["格莱斯顿继任者，任期仅一年余","任内引入遗产税（哈考特预算）","赛马与传记写作名家"],q:"—",c:"才华横溢却厌倦政治的贵族首相。",g:"文采与魅力",w:"缺乏执政耐力"},
+{n:"阿瑟·贝尔福",e:"Arthur Balfour",t:"首相",y:1902,term:"1902—1905",p:"保守党",s:[7,6,8,7,7,8],a:["首相任内推进教育与军事改革","1917年发表《贝尔福宣言》支持犹太民族家园","哲学家出身，著述颇丰"],q:"—",c:"首相生涯平淡，一纸宣言却影响中东百年。",g:"智识与外交",w:"关税改革争议撕裂保守党"},
+{n:"坎贝尔-班纳曼",e:"Henry Campbell-Bannerman",t:"首相",y:1905,term:"1905—1908",p:"自由党",s:[7,7,7,8,7,7],a:["1906年自由党大胜，开启社会改革时代","布尔战争后推动南非自治与和解","通过《劳资纠纷法》保障工会权利"],q:"—",c:"温和的改革者，为劳合·乔治的福利国家铺路。",g:"团结党内各派",w:"健康不佳，任期短"},
+{n:"H·H·阿斯奎斯",e:"H. H. Asquith",t:"首相",y:1908,term:"1908—1916",p:"自由党",s:[8,7,8,9,8,8],a:["推行养老金与国民保险，奠基福利国家","1911年《议会法》削弱上议院否决权","领导英国进入一战，1916年因战争指挥下台"],q:"等着瞧。（Wait and see）",c:"改革成就卓著，却被一战的巨浪拍下台。",g:"立法与议会功夫",w:"战时决策迟缓，酗酒传闻"},
+{n:"大卫·劳合·乔治",e:"David Lloyd George",t:"首相",y:1916,term:"1916—1922",p:"自由党（联合政府）",s:[10,8,10,9,10,10],a:["一战后期强力动员，带领英国获胜","财政大臣任内推行「人民预算」与社会保险","巴黎和会三巨头之一，处理爱尔兰独立"],q:"—",c:"「赢得战争的人」，威尔士平民出身的政治天才。",g:"动员力、演讲与手腕全满",w:"私生活与卖爵丑闻"},
+{n:"博纳·劳",e:"Andrew Bonar Law",t:"首相",y:1922,term:"1922—1923",p:"保守党",s:[7,7,7,6,7,6],a:["带领保守党脱离联合政府独立执政","任首相仅209天因喉癌辞职"],q:"—",c:"「无名首相」，却是保守党现代政治的奠基人之一。",g:"务实与党务",w:"健康与任期太短"},
+{n:"斯坦利·鲍德温",e:"Stanley Baldwin",t:"首相",y:1923,term:"1923—1924，1924—1929，1935—1937",p:"保守党",s:[8,7,6,7,8,8],a:["三度出任首相，1926年化解全国大罢工","1936年妥善处理爱德华八世退位危机","以沉稳亲民形象赢得中产阶级"],q:"—",c:"两次大战之间英国的「定心丸」，绥靖政策是其阴影。",g:"危机沟通与民意把握",w:"对纳粹崛起警惕不足"},
+{n:"拉姆齐·麦克唐纳",e:"Ramsay MacDonald",t:"首相",y:1924,term:"1924，1929—1935",p:"工党",s:[7,5,6,7,8,8],a:["首位工党首相，1924年组建少数政府","大萧条中组建国民政府，被工党开除","推动外交缓和与裁军"],q:"—",c:"把工党带进唐宁街的人，也被工党视为叛徒。",g:"演讲与外交形象",w:"大萧条应对乏力"},
+{n:"内维尔·张伯伦",e:"Neville Chamberlain",t:"首相",y:1937,term:"1937—1940",p:"保守党",s:[6,7,4,7,6,7],a:["1938年《慕尼黑协定》绥靖希特勒，宣称带来和平","国内推行住房与社会改革颇有建树","1939年对德宣战，1940年因挪威战役失败下台"],q:"我们这一代的和平。（慕尼黑归来语）",c:"绥靖的代名词，但国内政绩与动机近年被重新评估。",g:"行政与国内改革",w:"对希特勒的判断致命错误"},
+{n:"温斯顿·丘吉尔",e:"Winston Churchill",t:"首相",y:1940,term:"1940—1945，1951—1955",p:"保守党",s:[10,6,10,6,10,10],a:["二战中领导英国抵抗纳粹，演说激励全国","与罗斯福、斯大林并称三巨头，塑造战后秩序","1953年获诺贝尔文学奖，著述等身"],q:"我所能奉献的，只有热血、辛劳、眼泪和汗水。",c:"英国历史上最伟大的战时领袖，演讲与意志的化身。",g:"领导力、演讲、历史影响全 EX 级",w:"加里波利之败、战后印度政策、经济治理平平"},
+{n:"克莱门特·艾德礼",e:"Clement Attlee",t:"首相",y:1945,term:"1945—1951",p:"工党",s:[9,8,8,10,6,10],a:["创建国民保健服务（NHS）与现代福利国家","推动印度独立，开启非殖民化","国有化煤矿、铁路等基础产业"],q:"—",c:"沉默寡言却改变了英国的社会结构，常被评为最伟大的和平时期首相。",g:"改革执行力与团队管理",w:"个人魅力与演讲平淡"},
+{n:"安东尼·艾登",e:"Anthony Eden",t:"首相",y:1955,term:"1955—1957",p:"保守党",s:[6,6,4,6,7,6],a:["长期担任外交大臣，经验丰富","1956年苏伊士运河危机决策失败而辞职"],q:"—",c:"等了二十年才当上首相，却毁于苏伊士一场豪赌。",g:"外交资历",w:"苏伊士危机判断灾难"},
+{n:"哈罗德·麦克米伦",e:"Harold Macmillan",t:"首相",y:1957,term:"1957—1963",p:"保守党",s:[8,8,8,7,8,8],a:["苏伊士危机后重振保守党，经济繁荣","1960年「变革之风」演讲，顺应非洲独立浪潮","推动英国申请加入欧共体"],q:"你们从未过得这么好。（传为大意）",c:"「超级麦克」，以从容姿态带领英国走出帝国黄昏。",g:"政治手腕与气度",w:"普罗富莫丑闻重创政府"},
+{n:"亚历克·道格拉斯-霍姆",e:"Alec Douglas-Home",t:"首相",y:1963,term:"1963—1964",p:"保守党",s:[6,6,7,5,6,5],a:["放弃伯爵爵位出任首相","外交大臣经验丰富，任首相不足一年"],q:"—",c:"贵族政治的尾声人物，为威尔逊时代让路。",g:"外交与人品",w:"缺乏现代竞选魅力"},
+{n:"哈罗德·威尔逊",e:"Harold Wilson",t:"首相",y:1964,term:"1964—1970，1974—1976",p:"工党",s:[8,6,7,8,8,8],a:["推动科技现代化（「白热化」演讲）","社会自由化改革：废除死刑、堕胎与同性恋合法化","拒绝派兵参加越战"],q:"科技革命的白热化。（演讲语）",c:"精明的议会政治家，社会改革影响深远。",g:"政治智慧与媒体感",w:"经济停滞与英镑贬值"},
+{n:"爱德华·希思",e:"Edward Heath",t:"首相",y:1970,term:"1970—1974",p:"保守党",s:[7,6,8,7,6,8],a:["1973年带领英国加入欧洲共同体","与工会冲突激烈，1974年大选落败"],q:"—",c:"把英国带进欧洲的人，性格强硬不讨喜。",g:"欧洲视野与决心",w:"人际冷漠，经济政策摇摆"},
+{n:"詹姆斯·卡拉汉",e:"James Callaghan",t:"首相",y:1976,term:"1976—1979",p:"工党",s:[7,6,7,6,7,6],a:["应对英镑危机，向国际货币基金组织求援","1978—79年「不满之冬」罢工潮中下台"],q:"危机？什么危机？（报纸标题式概括）",c:"老练的工党政治家，被罢工浪潮吞没。",g:"沉稳与经验",w:"未能控制工会与通胀"},
+{n:"玛格丽特·撒切尔",e:"Margaret Thatcher",t:"首相",y:1979,term:"1979—1990",p:"保守党",s:[10,9,9,10,9,10],a:["首位女首相，在位11年为20世纪最长","私有化、削弱工会、金融大爆炸，重塑英国经济","1982年马岛战争获胜，冷战中与里根并肩"],q:"这位女士绝不转弯。",c:"「铁娘子」争议与影响并存，英国政治至今仍在她的影子下运行。",g:"意志、改革魄力与演讲",w:"社区撕裂、人头税引发众怒"},
+{n:"约翰·梅杰",e:"John Major",t:"首相",y:1990,term:"1990—1997",p:"保守党",s:[7,8,8,7,6,7],a:["海湾战争中领导英国参战","推动北爱尔兰和平进程","经济在任内后期稳步复苏"],q:"—",c:"低调务实的继任者，常被低估的稳健派。",g:"务实与经济管理",w:"党内欧洲派系分裂，形象平淡"},
+{n:"托尼·布莱尔",e:"Tony Blair",t:"首相",y:1997,term:"1997—2007",p:"工党",s:[9,8,6,9,10,9],a:["1997年工党大胜，连续赢得三次大选","1998年《贝尔法斯特协议》带来北爱和平","最低工资、权力下放苏格兰与威尔士","2003年参与伊拉克战争，声誉重创"],q:"教育，教育，还是教育。",c:"魅力与改革俱佳的首相，伊拉克战争是其最大污点。",g:"沟通魅力与竞选能力顶级",w:"伊拉克战争情报争议"},
+{n:"戈登·布朗",e:"Gordon Brown",t:"首相",y:2007,term:"2007—2010",p:"工党",s:[7,9,7,7,6,7],a:["财政大臣十年，经济长期增长","2008年金融危机中果断救市，获国际赞誉","推动国际发展援助"],q:"—",c:"经济智囊型首相，金融危机中的表现远胜其民望。",g:"经济专业能力",w:"沟通与形象管理弱"},
+{n:"大卫·卡梅伦",e:"David Cameron",t:"首相",y:2010,term:"2010—2016",p:"保守党",s:[7,7,7,7,8,8],a:["组建战后首个联合政府，推行紧缩财政","推动同性婚姻合法化","2016年脱欧公投失败后辞职"],q:"—",c:"现代化保守党的面孔，脱欧公投的豪赌葬送了自己。",g:"形象与沟通",w:"公投决策失算"},
+{n:"特蕾莎·梅",e:"Theresa May",t:"首相",y:2016,term:"2016—2019",p:"保守党",s:[6,6,6,6,5,6],a:["第二位女首相，接手脱欧谈判","脱欧协议三次被议会否决后辞职","任内政大臣时以强硬移民政策闻名"],q:"脱欧就是脱欧。",c:"勤勉坚韧，却困在脱欧的死局里动弹不得。",g:"韧性与责任感",w:"沟通僵硬，党内管理失败"},
+{n:"鲍里斯·约翰逊",e:"Boris Johnson",t:"首相",y:2019,term:"2019—2022",p:"保守党",s:[7,6,7,6,10,8],a:["2019年大选大胜，完成脱欧","新冠疫情初期执政，疫苗接种推进迅速","「派对门」丑闻后被迫辞职"],q:"搞定脱欧。（Get Brexit Done）",c:"魅力与混乱并存的首相，演讲天赋与纪律缺失同样突出。",g:"演讲魅力与竞选直觉",w:"诚信争议与治理混乱"},
+{n:"莉兹·特拉斯",e:"Liz Truss",t:"首相",y:2022,term:"2022（49天）",p:"保守党",s:[4,3,5,4,5,6],a:["第三位女首相，在位仅49天为史上最短","激进减税预算引发金融市场动荡后辞职","任内伊丽莎白二世女王逝世"],q:"—",c:"一颗生菜的保质期都比她的任期长——英国媒体的经典调侃。",g:"决心与行动速度",w:"经济方案未经测算，公信力崩塌"},
+{n:"里希·苏纳克",e:"Rishi Sunak",t:"首相",y:2022,term:"2022—2024",p:"保守党",s:[7,8,7,6,7,7],a:["首位亚裔首相，财政大臣任内推行疫情纾困","接手后稳定金融市场，通胀回落","2024年大选保守党惨败后辞职"],q:"—",c:"技术官僚型首相，止住了崩盘却救不了选情。",g:"经济专业与沉稳",w:"缺乏民意连接"},
+{n:"基尔·斯塔默",e:"Keir Starmer",t:"首相",y:2024,term:"2024—今",p:"工党",s:[7,7,7,7,6,7],a:["2024年带领工党赢得压倒性大选胜利","前皇家检察署署长，法律背景深厚","推动工党向中间路线回归"],q:"—",c:"现任首相，任期尚在进行中，评级为阶段性观察。",g:"稳健与组织能力",w:"个人魅力与改革速度受质疑"},
+];
+DATA.forEach(function(d,i){d.id=i;d.s=d.s.map(function(v){return Math.max(1,v-1);});d.avg=d.s.reduce(function(a,b){return a+b;},0)/6;});
+var state={f:"all",q:"",sort:"year",rank:-1};
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function pt(cx,cy,r,i){var a=-Math.PI/2+i*Math.PI/3;return (cx+r*Math.cos(a)).toFixed(1)+","+(cy+r*Math.sin(a)).toFixed(1);}
+function radarSVG(list,size,labels){
+ var cx=size/2,cy=size/2,R=size/2-(labels?44:8),out="";
+ for(var ring=1;ring<=9;ring++){var pts=[];for(var i=0;i<6;i++)pts.push(pt(cx,cy,R*ring/9,i));
+  out+='<polygon points="'+pts.join(" ")+'" fill="none" stroke="var(--line)" stroke-width="'+(ring===9?1.4:.7)+'"/>';}
+ for(var i2=0;i2<6;i2++){var p=pt(cx,cy,R,i2).split(",");
+  out+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="var(--line)"/>';
+  if(labels){var lp=pt(cx,cy,R+22,i2).split(",");
+   out+='<text x="'+lp[0]+'" y="'+lp[1]+'" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="700" fill="var(--ink)">'+DIMS[i2]+'</text>';}}
+ if(labels){for(var g=1;g<=9;g++){out+='<text x="'+(cx+3)+'" y="'+(cy-R*g/9+4)+'" font-size="9" fill="var(--mut)">'+GRADES[g-1]+'</text>';}}
+ list.forEach(function(item){
+  var pts2=item.d.s.map(function(v,i3){return pt(cx,cy,R*v/9,i3);});
+  out+='<polygon points="'+pts2.join(" ")+'" fill="'+item.c+'" fill-opacity="0.28" stroke="'+item.c+'" stroke-width="2.2" stroke-linejoin="round"/>';
+  pts2.forEach(function(p2){var q=p2.split(",");out+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3" fill="'+item.c+'"/>';});
+ });
+ return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" role="img" aria-label="雷达图">'+out+'</svg>';
+}
+function colorOf(d){return d.t==="君主"?"#b8860b":"#b51f2d";}
+function cardHTML(d){
+ var ach=d.a.map(function(x){return "<li>"+esc(x)+"</li>";}).join("");
+ var dims=d.s.map(function(v,i){return '<span class="dim">'+DIMS[i]+' <b>'+grade(v)+'</b></span>';}).join("");
+ return '<button class="card" data-id="'+d.id+'"><div class="cardtop"><div class="mini">'+radarSVG([{d:d,c:colorOf(d)}],104,false)+'</div>'
+ +'<div><h3>'+esc(d.n)+'</h3><div class="en">'+esc(d.e)+'</div>'
+ +'<span class="badge '+(d.t==="君主"?"m":"p")+'">'+d.t+'</span><span class="term">'+esc(d.term)+' · '+esc(d.p)+'</span></div>'
+ +'<div class="overall"><b>'+grade(d.avg)+'</b><span>综合</span></div></div>'
+ +'<div class="ach"><h4>代表政策 / 历史成就</h4><ul>'+ach+'</ul></div>'
+ +'<div class="dims">'+dims+'</div></button>';
+}
+function render(){
+ var list=DATA.filter(function(d){
+  if(state.f!=="all"&&d.t!==state.f)return false;
+  if(state.q){var hay=(d.n+" "+d.e+" "+d.p+" "+d.term+" "+d.a.join(" ")+" "+d.c).toLowerCase();
+   if(hay.indexOf(state.q.toLowerCase())<0)return false;}
+  return true;
+ });
+ if(state.sort==="year")list.sort(function(a,b){return a.y-b.y||a.id-b.id;});
+ if(state.sort==="score")list.sort(function(a,b){return b.avg-a.avg||a.y-b.y;});
+ if(state.sort==="name")list.sort(function(a,b){return a.n.localeCompare(b.n,"zh");});
+ document.getElementById("grid").innerHTML=list.map(cardHTML).join("");
+ document.getElementById("empty").hidden=list.length>0;
+ document.getElementById("count").textContent="共 "+list.length+" 位";
+ var cards=document.querySelectorAll(".card");
+ for(var i=0;i<cards.length;i++)cards[i].addEventListener("click",function(){openDetail(+this.getAttribute("data-id"));});
+}
+function openDetail(id){
+ var d=DATA[id];
+ var rows=d.s.map(function(v,i){return "<tr><td>"+DIMS[i]+"</td><td class='win'>"+grade(v)+"</td><td>"+v+" / 9</td></tr>";}).join("");
+ document.getElementById("modalBody").innerHTML=
+ '<button class="close" id="closeBtn" aria-label="关闭">×</button>'
+ +'<h3>'+esc(d.n)+'</h3><div class="en">'+esc(d.e)+'</div>'
+ +'<span class="badge '+(d.t==="君主"?"m":"p")+'">'+d.t+'</span><span class="term">任期 '+esc(d.term)+' · '+esc(d.p)+' · 综合 <b style="color:var(--red)">'+grade(d.avg)+'</b></span>'
+ +'<div class="big-radar">'+radarSVG([{d:d,c:colorOf(d)}],320,true)+'</div>'
+ +'<div class="ach"><h4>代表政策 / 历史成就</h4><ul>'+d.a.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul></div>'
+ +(d.q&&d.q!=="—"?'<div class="quote">「'+esc(d.q)+'」</div>':'<p class="note">无广为流传的名言。</p>')
+ +'<p style="line-height:1.8">'+esc(d.c)+'</p>'
+ +'<table><tr><th>维度</th><th>等级</th><th>分值</th></tr>'+rows+'</table>'
+ +'<div class="sw"><div><h4>长板</h4>'+esc(d.g)+'</div><div><h4>短板</h4>'+esc(d.w)+'</div></div>'
+ +'<button class="addbtn" id="toCompare">把 TA 放进双人对比（甲）</button>';
+ var dlg=document.getElementById("dlg");
+ if(!dlg.open)dlg.showModal();
+ document.getElementById("closeBtn").addEventListener("click",function(){dlg.close();});
+ document.getElementById("toCompare").addEventListener("click",function(){
+  document.getElementById("selA").value=id;renderCompare();dlg.close();
+  document.getElementById("compare").scrollIntoView({behavior:"smooth"});
+ });
+}
+function fillSelects(){
+ var sorted=DATA.slice().sort(function(a,b){return a.y-b.y;});
+ var opts=sorted.map(function(d){return '<option value="'+d.id+'">'+esc(d.n)+'（'+esc(d.term)+'）</option>';}).join("");
+ document.getElementById("selA").innerHTML=opts;
+ document.getElementById("selB").innerHTML=opts;
+ var churchill=DATA.filter(function(d){return d.e==="Winston Churchill";})[0];
+ var thatcher=DATA.filter(function(d){return d.e==="Margaret Thatcher";})[0];
+ document.getElementById("selA").value=churchill.id;
+ document.getElementById("selB").value=thatcher.id;
+}
+function renderCompare(){
+ var a=DATA[+document.getElementById("selA").value];
+ var b=DATA[+document.getElementById("selB").value];
+ document.getElementById("vsRadar").innerHTML=radarSVG([{d:a,c:"#b51f2d"},{d:b,c:"#2563eb"}],330,true);
+ var rows=DIMS.map(function(name,i){
+  var ca=a.s[i]>b.s[i]?"win":"",cb=b.s[i]>a.s[i]?"win":"";
+  return "<tr><td>"+name+"</td><td class='"+ca+"'>"+grade(a.s[i])+"</td><td class='"+cb+"'>"+grade(b.s[i])+"</td></tr>";
+ }).join("");
+ document.getElementById("vsTable").innerHTML="<table><tr><th>维度</th><th>"+esc(a.n)+"</th><th>"+esc(b.n)+"</th></tr>"+rows
+ +"<tr><td>综合</td><td class='"+(a.avg>b.avg?"win":"")+"'>"+grade(a.avg)+"</td><td class='"+(b.avg>a.avg?"win":"")+"'>"+grade(b.avg)+"</td></tr></table>"
+ +'<p class="note">'+esc(a.n)+'：'+esc(a.c)+'<br>'+esc(b.n)+'：'+esc(b.c)+'</p>';
+}
+function renderRank(){
+ var btns=[{k:-1,label:"综合"}].concat(DIMS.map(function(d,i){return{k:i,label:d};}));
+ document.getElementById("rankBtns").innerHTML=btns.map(function(b){
+  return '<button class="chip'+(state.rank===b.k?" on":"")+'" data-r="'+b.k+'">'+b.label+'</button>';}).join("");
+ var rb=document.querySelectorAll("#rankBtns .chip");
+ for(var i=0;i<rb.length;i++)rb[i].addEventListener("click",function(){state.rank=+this.getAttribute("data-r");renderRank();});
+ var val=function(d){return state.rank<0?d.avg:d.s[state.rank];};
+ var top=DATA.slice().sort(function(a,b){return val(b)-val(a)||b.avg-a.avg||a.y-b.y;}).slice(0,15);
+ document.getElementById("rankList").innerHTML=top.map(function(d,i){
+  return '<li data-id="'+d.id+'"><span class="no">'+(i+1)+'</span><span><span class="nm">'+esc(d.n)+'</span> '
+  +'<span class="badge '+(d.t==="君主"?"m":"p")+'">'+d.t+'</span><br><span class="tm">'+esc(d.term)+' · '+esc(d.p)+'</span></span>'
+  +'<span class="bar"><i style="width:'+(val(d)/9*100)+'%"></i></span><span class="gr">'+grade(val(d))+'</span></li>';
+ }).join("");
+ var lis=document.querySelectorAll("#rankList li");
+ for(var j=0;j<lis.length;j++)lis[j].addEventListener("click",function(){openDetail(+this.getAttribute("data-id"));});
+}
+document.getElementById("st-total").textContent=DATA.length;
+document.getElementById("st-m").textContent=DATA.filter(function(d){return d.t==="君主";}).length;
+document.getElementById("st-p").textContent=DATA.filter(function(d){return d.t==="首相";}).length;
+document.getElementById("q").addEventListener("input",function(){state.q=this.value.trim();render();});
+var chips=document.querySelectorAll(".controls .chip");
+for(var i=0;i<chips.length;i++)chips[i].addEventListener("click",function(){
+ for(var j=0;j<chips.length;j++)chips[j].classList.remove("on");
+ this.classList.add("on");state.f=this.getAttribute("data-f");render();});
+document.getElementById("sort").addEventListener("change",function(){state.sort=this.value;render();});
+document.getElementById("selA").addEventListener("change",renderCompare);
+document.getElementById("selB").addEventListener("change",renderCompare);
+document.getElementById("dlg").addEventListener("click",function(e){if(e.target===this)this.close();});
+fillSelects();render();renderCompare();renderRank();
+</script>
+</body>
+</html>

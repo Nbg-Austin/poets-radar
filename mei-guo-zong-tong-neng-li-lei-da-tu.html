@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>美国总统能力雷达图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f6; --surface:#ffffff; --surface2:#f4f6fa; --ink:#17233b; --muted:#5c6a82;
+  --line:#d8dfea; --navy:#1b3560; --navy2:#122544; --red:#b23a3a; --gold:#b98a1d;
+  --accent:#1b3560; --accent-ink:#fff; --chip:#e7ecf5; --work-bg:#fdf3e3; --work-line:#e3c98f;
+  --shadow:0 10px 30px rgba(18,37,68,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0c1322; --surface:#141f33; --surface2:#18263e; --ink:#e9eef7; --muted:#a3b0c6;
+    --line:#2a3a57; --navy:#8fb0e6; --navy2:#0a1526; --red:#e07070; --gold:#d9ae4a;
+    --accent:#2c4f8f; --chip:#1e2f4d; --work-bg:#2a2416; --work-line:#6b5726;
+    --shadow:0 10px 30px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:40px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 56px}
+
+/* ---------- hero ---------- */
+.hero{background:linear-gradient(160deg,var(--navy2),#1d3a68 70%,#274a82);color:#f2f5fb;
+  border-bottom:4px solid var(--red);position:relative;overflow:hidden}
+.hero::after{content:"★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★";
+  position:absolute;left:0;right:0;bottom:10px;text-align:center;letter-spacing:.55em;
+  font-size:11px;color:rgba(255,255,255,.28);white-space:nowrap;overflow:hidden}
+.hero-in{max-width:1180px;margin:0 auto;padding:34px 16px 44px}
+.hero h1{font-family:"Noto Serif SC",serif;font-size:clamp(30px,6vw,52px);margin:0 0 8px;letter-spacing:.02em}
+.hero p{margin:0;max-width:720px;color:#c9d6ee;line-height:1.7;font-size:15px}
+.hero-stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.hstat{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:12px;padding:10px 16px;min-width:118px}
+.hstat b{display:block;font-size:22px;line-height:1.15}
+.hstat span{font-size:12px;color:#b9c9e4}
+.scale-note{margin-top:16px;font-size:13px;color:#dbe5f5;line-height:1.8}
+.scale-note .g{display:inline-block;padding:1px 8px;border-radius:6px;margin:0 2px;
+  background:rgba(255,255,255,.14);font-weight:700;font-size:12px}
+
+/* ---------- controls ---------- */
+.controls{position:sticky;top:0;z-index:20;background:var(--bg);
+  padding:14px 0 10px;border-bottom:1px solid var(--line)}
+.search-row{display:flex;gap:10px;flex-wrap:wrap}
+.search-box{flex:1 1 260px;display:flex;align-items:center;gap:8px;background:var(--surface);
+  border:1px solid var(--line);border-radius:12px;padding:0 14px;min-height:46px}
+.search-box svg{flex:none;opacity:.55}
+.search-box input{flex:1;border:0;background:transparent;outline:none;min-height:44px;font-size:16px;min-width:0}
+.count-note{align-self:center;color:var(--muted);font-size:14px;white-space:nowrap}
+.filter-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.filter-label{font-size:13px;color:var(--muted);font-weight:700;margin-right:2px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;
+  padding:6px 14px;font-size:14px;min-height:38px}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+
+/* ---------- detail ---------- */
+section{margin-top:26px}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sec-head h2{font-family:"Noto Serif SC",serif;font-size:24px;margin:0}
+.sec-head p{margin:0;color:var(--muted);font-size:13px}
+.detail{background:var(--surface);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow);padding:22px;display:grid;grid-template-columns:400px 1fr;gap:26px}
+.radar-box{text-align:center}
+.radar-box svg{width:100%;max-width:400px;height:auto}
+.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.d-name{font-family:"Noto Serif SC",serif;font-size:32px;margin:0;line-height:1.25}
+.d-en{color:var(--muted);font-size:14px;margin-top:2px}
+.d-meta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tag{background:var(--chip);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:500}
+.tag.party-d{background:#dbe7fb;color:#1c4486}
+.tag.party-r{background:#f9dede;color:#8c2727}
+.tag.party-o{background:#e8e2d2;color:#6b5a26}
+@media (prefers-color-scheme: dark){
+  .tag.party-d{background:#1d3358;color:#a9c6f5}.tag.party-r{background:#4a2222;color:#f0aaaa}
+  .tag.party-o{background:#3d3520;color:#ddca8f}
+}
+.overall{display:flex;align-items:center;gap:14px;margin:6px 0 14px}
+.overall .big{font-size:44px;font-weight:900;line-height:1}
+.overall small{color:var(--muted);display:block;font-size:12px}
+.works{background:var(--work-bg);border:1px solid var(--work-line);border-radius:14px;padding:14px 16px;margin:14px 0}
+.works h3{margin:0 0 8px;font-size:15px;color:var(--gold)}
+.works ul{margin:0;padding-left:20px;line-height:1.85;font-size:15px}
+.quote{font-family:"Noto Serif SC",serif;font-size:18px;line-height:1.7;margin:14px 0;
+  padding:4px 0 4px 16px;border-left:4px solid var(--red)}
+.comment{line-height:1.85;font-size:15px;margin:10px 0}
+.sw{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.sw div{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7}
+.sw b{display:block;margin-bottom:4px}
+.dim-list{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px 22px}
+.dim-row{display:flex;align-items:center;gap:10px;font-size:14px}
+.dim-row .dn{width:74px;flex:none;font-weight:500}
+.dim-row .bar{flex:1;height:9px;background:var(--chip);border-radius:99px;overflow:hidden}
+.dim-row .fill{height:100%;border-radius:99px}
+.dim-row .dg{width:36px;text-align:right;font-weight:900}
+.vs-note{margin-top:14px;font-size:14px;color:var(--muted);line-height:1.8}
+.vs-note button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 14px;min-height:38px}
+
+/* ---------- ranking ---------- */
+.rank-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.rank-list{background:var(--surface);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow);padding:10px 18px}
+.rank-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;
+  border:0;border-bottom:1px solid var(--line);padding:10px 2px;min-height:48px}
+.rank-row:last-child{border-bottom:0}
+.rank-row .no{width:30px;flex:none;font-weight:900;color:var(--muted);text-align:center}
+.rank-row:nth-child(1) .no{color:var(--gold);font-size:19px}
+.rank-row .rn{flex:1;min-width:0}
+.rank-row .rn b{font-size:16px}
+.rank-row .rn span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-row .rbar{flex:0 1 220px;height:9px;background:var(--chip);border-radius:99px;overflow:hidden}
+.rank-row .rfill{height:100%}
+.rank-row .rg{width:42px;text-align:right;font-weight:900;font-size:17px}
+@media (max-width:640px){.rank-row .rbar{display:none}}
+
+/* ---------- cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;
+  text-align:left;width:100%;display:block;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--navy)}
+.card.sel{border:2px solid var(--navy);padding:15px}
+.card.cmp{border:2px solid var(--red);padding:15px}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.card .no-badge{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.card h3{margin:3px 0 2px;font-size:20px;font-family:"Noto Serif SC",serif}
+.card .en{font-size:12px;color:var(--muted)}
+.card .og{font-size:30px;font-weight:900;line-height:1;text-align:right}
+.card .og small{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-top:3px}
+.card .meta{font-size:13px;color:var(--muted);margin:8px 0;line-height:1.6}
+.card .work1{font-size:13px;line-height:1.65;background:var(--work-bg);
+  border:1px solid var(--work-line);border-radius:10px;padding:8px 10px;margin:8px 0}
+.mini-dims{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.mini-dims span{background:var(--surface2);border:1px solid var(--line);border-radius:8px;
+  font-size:12px;padding:5px 4px;text-align:center;color:var(--muted)}
+.mini-dims b{display:block;font-size:14px}
+.card-actions{display:flex;gap:8px;margin-top:12px}
+.card-actions span{flex:1;text-align:center;border-radius:10px;padding:9px 0;font-size:14px;
+  border:1px solid var(--line);background:var(--surface2);min-height:40px}
+.card-actions .act-view{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:16px;
+  padding:40px 20px;text-align:center;color:var(--muted);line-height:1.8}
+footer{margin-top:40px;color:var(--muted);font-size:13px;line-height:1.9;
+  border-top:1px solid var(--line);padding-top:18px}
+
+@media (max-width:860px){
+  .detail{grid-template-columns:1fr;padding:18px}
+  .radar-box svg{max-width:340px}
+}
+@media (max-width:560px){
+  .grid{grid-template-columns:1fr}
+  .sw,.dim-list{grid-template-columns:1fr}
+  .d-name{font-size:27px}
+  .hero-in{padding:26px 16px 40px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <h1>美国总统能力雷达图</h1>
+    <p>从华盛顿到现任，全部 45 位总统（47 任）按任期顺序收录。六维能力逐项评级，点开任意一位看雷达图、代表政策与名言，也可以拉两个人同图对比。</p>
+    <div class="hero-stats">
+      <div class="hstat"><b>45 位</b><span>总统 · 共 47 任</span></div>
+      <div class="hstat"><b>1789 — 今</b><span>跨越四个世纪</span></div>
+      <div class="hstat"><b>六维</b><span>领导 · 经济 · 外交军事 · 内政 · 演讲 · 影响</span></div>
+      <div class="hstat"><b>九档</b><span>E 到 EX，越往后越厉害</span></div>
+    </div>
+    <div class="scale-note">评级标尺：
+      <span class="g">E</span>→<span class="g">D</span>→<span class="g">C</span>→<span class="g">B</span>→<span class="g">A</span>→<span class="g">S</span>→<span class="g">SS</span>→<span class="g">SSS</span>→<span class="g">EX</span>
+      雷达图一圈一档，最外圈为 EX。评级为趣味评议，参考史学界常见评价，不代表任何官方结论。</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="controls">
+    <div class="search-row">
+      <label class="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="q" type="search" placeholder="搜姓名或代表政策，如：林肯、登月、新政、医保……" autocomplete="off">
+      </label>
+      <span class="count-note" id="countNote"></span>
+    </div>
+    <div class="filter-row" id="centuryRow"><span class="filter-label">世纪</span></div>
+    <div class="filter-row" id="partyRow"><span class="filter-label">党派</span></div>
+  </div>
+
+  <section id="detailSec">
+    <div class="sec-head"><h2>总统详情</h2><p>在下方卡片点「对比」，可把另一位叠到同一张雷达图上</p></div>
+    <div class="detail" id="detail"></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>单项排行榜</h2><p>按所选维度取前 10 名，点击任意一行查看详情</p></div>
+    <div class="rank-tabs" id="rankTabs"></div>
+    <div class="rank-list" id="rankList"></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>全部总统</h2><p>按就职先后排列；克利夫兰与特朗普为非连续两度任职</p></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>没有找到符合条件的总统。<br>换个关键词，或清除世纪 / 党派筛选再试。</div>
+  </section>
+
+  <footer>
+    说明：任期、党派、代表政策与名言为史实信息；六维评级与综合评级是趣味评议，综合评级由六维平均后四舍五入得出。现任总统的评价随任期进展仍会变化，仅供参考。名言为通行译法，个别为广为流传的归属语录。
+  </footer>
+</div>
+
+<script>
+var GRADES=["E","D","C","B","A","S","SS","SSS","EX"];
+var GRADE_COLORS=["#9aa5b5","#8a93a5","#7d8aa0","#5b84b8","#3f7fbf","#2e9e6b","#1f9d8a","#c98a12","#c0392b"];
+var DIMS=["领导力","经济治理","外交军事","内政改革","演讲魅力","历史影响"];
+
+/* scores: 领导力 经济治理 外交军事 内政改革 演讲魅力 历史影响 (1=E … 9=EX) */
+var P=[
+{n:"第1任",name:"乔治·华盛顿",en:"George Washington",term:"1789–1797",party:"无党派",pg:"o",s:[9,6,7,7,5,9],
+ works:["组建首届联邦政府，立下总统制先例","《告别演说》确立两届任期惯例","镇压威士忌叛乱，维护联邦权威"],
+ quote:"如果言论自由被夺走，我们就会像待宰的羔羊一样，被沉默地牵走。",
+ comment:"开国之父。手握军权却主动交权、拒绝称王，两次功成身退，为共和国定下了最重要的规矩。",
+ good:"威望与自制力无人能及，立规矩的人",bad:"演讲平淡，内政多靠汉密尔顿操盘"},
+{n:"第2任",name:"约翰·亚当斯",en:"John Adams",term:"1797–1801",party:"联邦党",pg:"o",s:[6,5,6,5,4,6],
+ works:["顶住主战压力，避免与法国全面开战","创设海军部，扩建美国海军","1801年和平交接权力，开政党轮替先例"],
+ quote:"事实是顽固的东西。",
+ comment:"独立运动的功臣、平庸的总统。最伟大的成就是把权力和平交给政敌，证明了制度比人可靠。",
+ good:"原则性强，外交克制",bad:"脾气暴躁，《客籍法与煽动法》损害自由"},
+{n:"第3任",name:"托马斯·杰斐逊",en:"Thomas Jefferson",term:"1801–1809",party:"民主共和党",pg:"o",s:[7,6,7,7,6,8],
+ works:["路易斯安那购地，国土一夜翻倍","刘易斯与克拉克远征，探明西部","削减联邦税负与债务，推行小政府"],
+ quote:"我已在上帝的祭坛前宣誓，永远与一切形式的暴政为敌。",
+ comment:"《独立宣言》起草者。嘴上小政府，手上却用总统权力买下半个大陆，理想主义与现实手腕并存。",
+ good:"扩张国土的魄力，文笔与思想影响深远",bad:"蓄奴与自由理念的矛盾，禁运法案重创经济"},
+{n:"第4任",name:"詹姆斯·麦迪逊",en:"James Madison",term:"1809–1817",party:"民主共和党",pg:"o",s:[6,4,5,7,4,7],
+ works:["主持制宪与《权利法案》，「宪法之父」","1812年战争中保全共和国，战后民族意识高涨","推动第二合众国银行设立"],
+ quote:"如果人都是天使，就不需要政府了。",
+ comment:"理论巨人、战时统帅平平。宪法框架出自他手，但打起仗来首都都被英军烧了。",
+ good:"制度设计能力历史级",bad:"军事指挥与行政魄力不足"},
+{n:"第5任",name:"詹姆斯·门罗",en:"James Monroe",term:"1817–1825",party:"民主共和党",pg:"o",s:[6,5,7,5,4,6],
+ works:["发表《门罗主义》，划定美洲势力范围","从西班牙手中购入佛罗里达","《密苏里妥协》暂时压住奴隶制争端"],
+ quote:"美洲大陆今后不应再被视为欧洲列强殖民的对象。",
+ comment:"「和谐时代」的总统，门罗主义影响了美国两百年外交，直到今天仍被反复引用。",
+ good:"外交眼光长远，任内政局平稳",bad:"奴隶制矛盾只是拖延，未能解决"},
+{n:"第6任",name:"约翰·昆西·亚当斯",en:"John Quincy Adams",term:"1825–1829",party:"民主共和党",pg:"o",s:[5,5,6,6,5,5],
+ works:["力推道路、运河与国立大学等基建愿景","任国务卿时谈成横贯大陆的边界条约","卸任后任众议员，坚持为废奴请愿辩护"],
+ quote:"勇气与坚持，是一种神奇的护身符。",
+ comment:"可能是最博学、最正直的总统之一，可惜生不逢时，改革蓝图全被国会挡下。",
+ good:"学识与操守一流，外交老练",bad:"不善政治交易，「腐败交易」阴影缠身"},
+{n:"第7任",name:"安德鲁·杰克逊",en:"Andrew Jackson",term:"1829–1837",party:"民主党",pg:"d",s:[7,5,6,6,7,7],
+ works:["扩大白人男性选举权，开启大众民主时代","摧毁第二合众国银行，否决权用得强势","签署《印第安人迁移法》，酿成「血泪之路」"],
+ quote:"银行想杀了我，但我会先杀了它。",
+ comment:"平民总统的开创者，强悍、记仇、说一不二。民主的扩围与对原住民的驱逐，都是他的遗产。",
+ good:"动员与决断力惊人，敢跟精英集团硬碰",bad:"迁移法造成惨剧，毁银行引发金融动荡"},
+{n:"第8任",name:"马丁·范布伦",en:"Martin Van Buren",term:"1837–1841",party:"民主党",pg:"d",s:[4,3,4,4,5,4],
+ works:["一手打造现代政党机器与竞选打法","建立独立财政体系，隔离政府与银行","1837年大恐慌中坚持不救市，声望崩盘"],
+ quote:"把事情做对，比事后解释为什么没做对容易得多。",
+ comment:"杰克逊的接班人，政治操盘手出身，却被经济危机吞没，成了「范·毁灭」的代名词。",
+ good:"政党组织能力开创性",bad:"危机应对僵化，缺乏个人魅力"},
+{n:"第9任",name:"威廉·亨利·哈里森",en:"William Henry Harrison",term:"1841",party:"辉格党",pg:"o",s:[4,4,4,2,5,3],
+ works:["蒂珀卡努战役成名，竞选口号传遍全国","就职演说史上最长，冒雨演讲两小时","任职仅31天病逝，史上最短任期"],
+ quote:"唯一合法的统治权，来自被统治者明确的授权。",
+ comment:"还没来得及施政就去世了。他的历史作用，是无意中测试了副总统继任制度。",
+ good:"军事声望高，竞选造势成功",bad:"任期太短，无从施展"},
+{n:"第10任",name:"约翰·泰勒",en:"John Tyler",term:"1841–1845",party:"辉格党（后被开除）",pg:"o",s:[4,4,5,4,4,4],
+ works:["确立副总统继任为完整总统的先例","任期末推动兼并得克萨斯","与英国签订韦伯斯特-阿什伯顿条约，定东北边界"],
+ quote:"我绝不同意被人发号施令。",
+ comment:"「他的偶然阁下」。跟自己政党闹翻被开除，却硬是把继任规矩和得克萨斯都办成了。",
+ good:"维护总统职位尊严有功",bad:"与国会全面对立，内阁集体辞职"},
+{n:"第11任",name:"詹姆斯·波尔克",en:"James K. Polk",term:"1845–1849",party:"民主党",pg:"d",s:[7,6,7,5,4,7],
+ works:["美墨战争夺得加利福尼亚与西南大片土地","与英国谈判拿下俄勒冈，版图直达太平洋","降低关税、建立独立财政，竞选承诺全部兑现"],
+ quote:"忠实履职的总统，不会有任何闲暇。",
+ comment:"史上最高效的「一届总统」：上任列好清单，四年全部打勾，然后主动退休。扩张的代价则由后人偿还。",
+ good:"目标清晰、执行力极强",bad:"扩张加剧奴隶制争端，埋下内战伏笔"},
+{n:"第12任",name:"扎卡里·泰勒",en:"Zachary Taylor",term:"1849–1850",party:"辉格党",pg:"o",s:[5,4,6,4,4,4],
+ works:["美墨战争名将，「老粗糙与现成」","反对把奴隶制扩张到新领土，态度强硬","任职16个月病逝，妥协案由继任者签署"],
+ quote:"我已尽力履行了我的职责。",
+ comment:"军人总统，政治新手。立场出人意料地强硬，可惜去世太早，南北妥协走向另一条路。",
+ good:"正直无私，军事威望高",bad:"缺乏政治经验，内阁管理混乱"},
+{n:"第13任",name:"米勒德·菲尔莫尔",en:"Millard Fillmore",term:"1850–1853",party:"辉格党",pg:"o",s:[4,4,4,4,4,3],
+ works:["签署《1850年妥协案》，换取短暂和平","派遣佩里舰队，打开日本国门","任内加利福尼亚加入联邦"],
+ quote:"光荣的失败，胜过不光彩的胜利。",
+ comment:"妥协换来的和平只维持了十年。打开日本是他最具长远影响的一笔，国内评价却长期垫底。",
+ good:"外交布局有远见",bad:"逃奴法执行激化南北对立"},
+{n:"第14任",name:"富兰克林·皮尔斯",en:"Franklin Pierce",term:"1853–1857",party:"民主党",pg:"d",s:[3,4,4,3,4,3],
+ works:["签署《堪萨斯-内布拉斯加法案》，引爆流血冲突","加兹登购地，补齐南部铁路走廊","任内个人悲剧不断，施政意志消沉"],
+ quote:"你们在我的软弱中召唤了我，就必须用你们的力量支撑我。",
+ comment:"英俊、和气、没主见。一纸法案把奴隶制争端重新点燃，美国一步步滑向内战。",
+ good:"为人亲和，行政不算腐败",bad:"优柔寡断，被南方势力牵着走"},
+{n:"第15任",name:"詹姆斯·布坎南",en:"James Buchanan",term:"1857–1861",party:"民主党",pg:"d",s:[3,4,3,2,4,3],
+ works:["任内南方各州相继脱离联邦","公开支持德雷德·斯科特判决","坚称自己无权阻止分裂，坐等交接"],
+ quote:"投票箱是自由人之间解决争端最可靠的仲裁者。",
+ comment:"履历最完整的总统之一，表现却最差。国家在他眼皮底下分裂，他选择什么都不做。",
+ good:"外交资历深厚",bad:"危机时刻毫无担当，史家排名常年垫底"},
+{n:"第16任",name:"亚伯拉罕·林肯",en:"Abraham Lincoln",term:"1861–1865",party:"共和党",pg:"r",s:[9,5,8,8,9,9],
+ works:["领导北方赢得内战，维护联邦统一","《解放奴隶宣言》与第十三修正案，终结奴隶制","《葛底斯堡演说》定义美国民主理想"],
+ quote:"民有、民治、民享的政府，永世长存。",
+ comment:"自学成才的乡村律师，扛住了国家分裂与四年血战。演讲、用人、战略无一不顶级，美国总统的天花板。",
+ good:"战略定力、用人眼光与文字功力俱佳",bad:"战时扩权引发争议，重建蓝图未及实施"},
+{n:"第17任",name:"安德鲁·约翰逊",en:"Andrew Johnson",term:"1865–1869",party:"民主党（国民联盟）",pg:"d",s:[3,4,4,3,4,3],
+ works:["推行宽松重建，与国会全面冲突","成为首位被弹劾的总统，后获参议院无罪","任内从俄国购入阿拉斯加"],
+ quote:"真诚的信念是我的勇气，宪法是我的向导。",
+ comment:"林肯的副手，路线却与林肯背道而驰。差一票就被赶下台，南方黑人权利在他任内大幅倒退。",
+ good:"出身寒微，坚持宪法程序",bad:"种族立场顽固，政治手腕拙劣"},
+{n:"第18任",name:"尤利西斯·格兰特",en:"Ulysses S. Grant",term:"1869–1877",party:"共和党",pg:"r",s:[6,5,6,5,4,7],
+ works:["内战总司令，迫使李将军投降（任前）","强力执法打击三K党，维护黑人选举权","第十五修正案通过，黑人男性获得投票权"],
+ quote:"让我们拥有和平。",
+ comment:"战场上是天才，办公室里是老好人。重建执法真心实意，身边却贪腐成风，拖累了他的名声。",
+ good:"军事才能与维护民权的决心",bad:"识人不明，政府丑闻不断"},
+{n:"第19任",name:"拉瑟福德·海斯",en:"Rutherford B. Hayes",term:"1877–1881",party:"共和党",pg:"r",s:[5,5,4,5,4,5],
+ works:["1877年妥协上台，结束南方重建","启动公务员制度改革，整顿海关","任内平息1877年全国铁路大罢工"],
+ quote:"服务国家最好的人，才是服务政党最好的人。",
+ comment:"靠争议选举上台，却守规矩、只做一届。结束重建换来稳定，代价是南方黑人被抛弃近百年。",
+ good:"操守清廉，改革有起步",bad:"合法性阴影，南方政策代价沉重"},
+{n:"第20任",name:"詹姆斯·加菲尔德",en:"James A. Garfield",term:"1881",party:"共和党",pg:"r",s:[5,4,4,5,6,4],
+ works:["就职数月即遇刺，伤重拖延两个多月去世","其死推动《彭德尔顿公务员法》出台","生前为著名演说家与学者型政治家"],
+ quote:"我宁愿在正义中落败，也不愿在错误中成功。",
+ comment:"苦出身的学霸总统，任期被子弹截断。他最大的遗产，是让美国下决心改革分赃制。",
+ good:"才学与口才出众",bad:"任期太短，改革未及展开"},
+{n:"第21任",name:"切斯特·阿瑟",en:"Chester A. Arthur",term:"1881–1885",party:"共和党",pg:"r",s:[5,5,5,5,4,5],
+ works:["签署《彭德尔顿法》，公务员考试制落地","重建美国海军，开启现代化","整顿关税与财政，任内盈余可观"],
+ quote:"人会死去，但我们自由制度的根基依然稳固。",
+ comment:"本是分赃制的受益者，上台后却亲手改革分赃制。衣着讲究、施政意外地靠谱。",
+ good:"出人意料的改革担当",bad:"健康不佳，未能连任"},
+{n:"第22/24任",name:"格罗弗·克利夫兰",en:"Grover Cleveland",term:"1885–1889 · 1893–1897（两度任职）",party:"民主党",pg:"d",s:[5,4,5,5,4,5],
+ works:["史上首位非连续两度当选的总统","大量否决铺张法案，以清廉著称","第二任期遭遇1893年大恐慌，处置备受争议"],
+ quote:"公职是公众的信托。",
+ comment:"诚实得近乎固执。第一任期口碑不错，第二任期被经济危机淹没，民主党为此沉寂多年。",
+ good:"廉洁与财政纪律",bad:"危机应对僵化，不懂安抚民心"},
+{n:"第23任",name:"本杰明·哈里森",en:"Benjamin Harrison",term:"1889–1893",party:"共和党",pg:"r",s:[5,4,5,5,4,5],
+ works:["签署《谢尔曼反托拉斯法》","任内六个州加入联邦，创纪录","扩充海军，推动海外影响力"],
+ quote:"伟大的生命不会熄灭，它们会延续下去。",
+ comment:"祖父是总统，自己也不差。反托拉斯法的出台比老罗斯福早了十多年，常被低估。",
+ good:"立法成果扎实",bad:"性格冷淡，竞选连任失利"},
+{n:"第25任",name:"威廉·麦金利",en:"William McKinley",term:"1897–1901",party:"共和党",pg:"r",s:[6,6,7,5,5,7],
+ works:["美西战争获胜，美国成为海外殖民强国","恢复金本位，经济进入繁荣期","就职第二任期不久遇刺身亡"],
+ quote:"这是上帝的方式，他的旨意，而非我们的，应当成就。",
+ comment:"把美国推上世界舞台的人。温和、稳重、善于团结党内，可惜倒在无政府主义者的枪下。",
+ good:"党内整合与经济复苏",bad:"殖民扩张的道德争议"},
+{n:"第26任",name:"西奥多·罗斯福",en:"Theodore Roosevelt",term:"1901–1909",party:"共和党",pg:"r",s:[8,6,8,8,8,8],
+ works:["「平方交易」：反托拉斯、护劳工、管食品药品","开凿巴拿马运河，调停日俄战争获诺贝尔和平奖","创建国家公园与自然保护体系"],
+ quote:"说话温和，但手持大棒。",
+ comment:"精力过剩的行动派，重新定义了现代总统：既是立法推动者，也是全国舆论的领袖。",
+ good:"行动力、魅力与改革广度俱佳",bad:"强势扩张，巴拿马事件手段争议"},
+{n:"第27任",name:"威廉·塔夫脱",en:"William Howard Taft",term:"1909–1913",party:"共和党",pg:"r",s:[5,5,5,5,4,5],
+ works:["继续拆分托拉斯，起诉数量超过老罗斯福","任内通过联邦所得税与参议员直选修正案","卸任后任最高法院首席大法官，独一份"],
+ quote:"不要写得让人能看懂，要写得让人无法误解。",
+ comment:"夹在老罗斯福与威尔逊之间被低估的总统。做总统不开心，做大法官倒是如鱼得水。",
+ good:"法治观念强，行政稳健",bad:"缺乏政治魅力，与老罗斯福决裂"},
+{n:"第28任",name:"伍德罗·威尔逊",en:"Woodrow Wilson",term:"1913–1921",party:"民主党",pg:"d",s:[7,5,8,7,8,8],
+ works:["建立联邦储备系统，推行累进所得税","领导美国参加一战，提出「十四点」和平纲领","倡议成立国际联盟，获诺贝尔和平奖"],
+ quote:"必须让世界为民主而安全。",
+ comment:"教授总统，理想主义的巅峰。国内改革与战时领导都强，晚年中风与国联被否决是悲剧收尾。",
+ good:"思想高度与改革魄力",bad:"种族隔离政策倒退，固执导致国联流产"},
+{n:"第29任",name:"沃伦·哈丁",en:"Warren G. Harding",term:"1921–1923",party:"共和党",pg:"r",s:[4,5,4,4,5,4],
+ works:["以「恢复常态」赢得大选，结束战时管制","主持华盛顿海军会议，限制军备竞赛","任内爆出茶壶山石油丑闻，本人病逝"],
+ quote:"美国现在需要的不是英雄主义，而是疗愈。",
+ comment:"长得像总统，干得不像。自己未必贪，身边人却贪成一团，任期以丑闻与猝死收场。",
+ good:"减税与放松管制带来复苏",bad:"用人失察，丑闻缠身"},
+{n:"第30任",name:"卡尔文·柯立芝",en:"Calvin Coolidge",term:"1923–1929",party:"共和党",pg:"r",s:[5,6,4,4,4,5],
+ works:["减税、节支，任内经济持续繁荣","以「沉默的卡尔」形象塑造廉洁政府","拒绝连任，功成身退避开大萧条"],
+ quote:"美国的事业，就是做生意。",
+ comment:"话少、事少、账算得清。繁荣是真的，泡沫也是真的，他在泡沫破裂前一年潇洒离场。",
+ good:"财政纪律与自制",bad:"对投机泡沫与农业困境无动于衷"},
+{n:"第31任",name:"赫伯特·胡佛",en:"Herbert Hoover",term:"1929–1933",party:"共和党",pg:"r",s:[4,3,4,4,4,5],
+ works:["大萧条爆发，救济与公共工程杯水车薪","推动胡佛大坝等大型基建","一战后组织欧洲粮食救济，声望曾极高（任前）"],
+ quote:"老人宣战，年轻人却必须去战斗和牺牲。",
+ comment:"能力极强的人道主义者，却被大萧条定义。不是没做事，而是做得太少、太慢、太信市场。",
+ good:"行政与组织能力一流",bad:"危机规模判断失误，形象冷漠"},
+{n:"第32任",name:"富兰克林·罗斯福",en:"Franklin D. Roosevelt",term:"1933–1945",party:"民主党",pg:"d",s:[9,6,9,9,9,9],
+ works:["「新政」救市：以工代赈、社会保障、金融监管","领导美国打赢二战，塑造战后世界秩序","连任四届，任期最长，推动总统任期修正案"],
+ quote:"唯一值得恐惧的，就是恐惧本身。",
+ comment:"轮椅上的巨人。先把美国从大萧条里拖出来，再带它赢下世界大战，现代美国基本是他设计的。",
+ good:"危机领导、沟通与制度创新全满格",bad:"日裔拘禁是污点，最高法院扩编计划失败"},
+{n:"第33任",name:"哈里·杜鲁门",en:"Harry S. Truman",term:"1945–1953",party:"民主党",pg:"d",s:[8,5,8,7,5,8],
+ works:["下令使用原子弹，结束二战","杜鲁门主义、马歇尔计划、北约，奠定冷战格局","下令解除军队种族隔离"],
+ quote:"责任到此为止。",
+ comment:"接班时没人看好，离任时民调垫底，历史评价却一路走高。决断快、不甩锅，是他的招牌。",
+ good:"重大决策果断，冷战布局深远",bad:"朝鲜战争陷入僵局，国内通胀与罢工频发"},
+{n:"第34任",name:"德怀特·艾森豪威尔",en:"Dwight D. Eisenhower",term:"1953–1961",party:"共和党",pg:"r",s:[7,6,8,5,5,8],
+ works:["诺曼底登陆总指挥（任前），二战欧洲盟军统帅","结束朝鲜战争，任内无大战","建成州际高速公路系统，警告「军工复合体」"],
+ quote:"我们必须警惕军工复合体获得不当的影响力。",
+ comment:"将军总统，稳字当头。表面打高尔夫，暗地里把冷战、经济与基建都安排得明明白白。",
+ good:"战略克制与大局观",bad:"民权议题行动迟缓，麦卡锡时期沉默"},
+{n:"第35任",name:"约翰·肯尼迪",en:"John F. Kennedy",term:"1961–1963",party:"民主党",pg:"d",s:[7,5,7,5,9,7],
+ works:["古巴导弹危机中迫使苏联撤走导弹","宣布十年内登月目标，点燃太空竞赛","创立和平队，任内在达拉斯遇刺"],
+ quote:"不要问你的国家能为你做什么，要问你能为你的国家做什么。",
+ comment:"魅力与悲剧的化身。任期不到三年，演讲与形象却定义了一代人，实际立法成果多在身后完成。",
+ good:"演讲与危机沟通顶级",bad:"猪湾事件惨败，民权立法推进缓慢"},
+{n:"第36任",name:"林登·约翰逊",en:"Lyndon B. Johnson",term:"1963–1969",party:"民主党",pg:"d",s:[7,5,3,8,6,7],
+ works:["《民权法案》《选举权法案》，终结种族隔离","「伟大社会」：医保、医疗补助、反贫困计划","升级越南战争，国内反战浪潮吞没其任期"],
+ quote:"我们终将克服。",
+ comment:"立法大师加战争泥潭。国内成就是罗斯福之后最大的一波，越南却把一切都拖垮了。",
+ good:"国会操盘与立法效率无人能及",bad:"越战决策灾难，信誉崩塌"},
+{n:"第37任",name:"理查德·尼克松",en:"Richard Nixon",term:"1969–1974",party:"共和党",pg:"r",s:[6,5,8,5,5,7],
+ works:["访华破冰，中美关系正常化起步","结束越南战争，与苏联缓和、签军控条约","成立环保局，水门事件后被迫辞职"],
+ quote:"我不是骗子。",
+ comment:"外交天才、政治偏执狂。打开中国、结束越战，然后被自己的窃听丑闻赶下台，独一无二的剧本。",
+ good:"外交战略眼光极高",bad:"水门事件摧毁公众对政府的信任"},
+{n:"第38任",name:"杰拉尔德·福特",en:"Gerald Ford",term:"1974–1977",party:"共和党",pg:"r",s:[5,4,5,4,4,5],
+ works:["赦免尼克松，试图为国家疗伤","史上唯一未经选举上任的副总统兼总统","任内经济滞胀，竞选连任惜败"],
+ quote:"我们漫长的国家噩梦结束了。",
+ comment:"老实人接烂摊子。赦免尼克松当时骂声一片，后来被普遍认为是正确的决定。",
+ good:"正直、稳定、修复信任",bad:"缺乏个人号召力，经济无良策"},
+{n:"第39任",name:"吉米·卡特",en:"Jimmy Carter",term:"1977–1981",party:"民主党",pg:"d",s:[5,4,6,5,4,5],
+ works:["促成埃及与以色列《戴维营协议》","推动能源节约、环保与人权外交","伊朗人质危机与滞胀压垮连任，卸任后投身公益"],
+ quote:"我们必须适应变化的时代，同时坚守不变的原则。",
+ comment:"总统做得挣扎，前总统做得封神。任内运气极差，卸任后的人道工作让他赢得诺贝尔和平奖。",
+ good:"操守与长远议题眼光",bad:"危机沟通弱，经济与人质问题双输"},
+{n:"第40任",name:"罗纳德·里根",en:"Ronald Reagan",term:"1981–1989",party:"共和党",pg:"r",s:[7,6,7,5,8,8],
+ works:["减税与放松监管，「里根经济学」开启新时代","强硬对苏并与戈尔巴乔夫谈判，冷战走向终结","以乐观叙事重塑美国自信，伊朗门事件为污点"],
+ quote:"戈尔巴乔夫先生，推倒这堵墙！",
+ comment:"演员出身的「伟大沟通者」。改变了美国政治的方向盘，保守主义自此成为主流叙事之一。",
+ good:"演讲与议程设置能力极强",bad:"财政赤字飙升，伊朗门丑闻"},
+{n:"第41任",name:"乔治·H·W·布什",en:"George H. W. Bush",term:"1989–1993",party:"共和党",pg:"r",s:[6,4,8,5,4,7],
+ works:["冷战和平结束，德国统一平稳落地","组建多国联军打赢海湾战争","签署《美国残疾人法》，因增税违背承诺丢掉连任"],
+ quote:"读我的嘴唇：不再增税。",
+ comment:"外交履历最厚的总统之一，世界大事处理得漂亮，国内经济与一句承诺葬送了连任。",
+ good:"外交老练，危机联盟组建能力强",bad:"国内议程乏力，政治嗅觉迟钝"},
+{n:"第42任",name:"比尔·克林顿",en:"Bill Clinton",term:"1993–2001",party:"民主党",pg:"d",s:[6,8,5,6,8,7],
+ works:["经济长周期繁荣，联邦财政转入盈余","北美自贸协定、福利改革、犯罪法案","莱温斯基丑闻后被弹劾，参议院宣告无罪"],
+ quote:"美国没有什么问题，是不能被美国的优点治愈的。",
+ comment:"天才型政治动物：政策通、魅力足、丑闻也足。经济成绩单耀眼，私德争议同样醒目。",
+ good:"经济治理与沟通能力顶级",bad:"丑闻不断，金融监管放松埋隐患"},
+{n:"第43任",name:"乔治·W·布什",en:"George W. Bush",term:"2001–2009",party:"共和党",pg:"r",s:[5,3,6,4,4,7],
+ works:["9·11后领导反恐战争，推翻塔利班政权","发动伊拉克战争，推翻萨达姆但陷入泥潭","任期末爆发2008年金融危机；非洲艾滋病救助计划获好评"],
+ quote:"自由本身今晨遭到无面懦夫的袭击，而自由必将得到捍卫。",
+ comment:"任期被9·11彻底改写。决断果敢但情报误判代价惨重，离任时声望极低，近年评价略有回升。",
+ good:"危机初期凝聚力，救助非洲的遗产",bad:"伊拉克战争与金融危机双重重创"},
+{n:"第44任",name:"贝拉克·奥巴马",en:"Barack Obama",term:"2009–2017",party:"民主党",pg:"d",s:[7,6,6,7,8,8],
+ works:["《平价医疗法案》让两千多万人获得医保","下令击毙本·拉登，结束伊拉克战争","金融危机后经济复苏，首位非裔总统"],
+ quote:"是的，我们能！",
+ comment:"希望与变革的化身。医保改革是半个世纪的突破，演讲魅力顶级；叙利亚红线与党派僵局是任内遗憾。",
+ good:"演讲、沉稳气质与医保改革",bad:"外交红线失信，国会僵局难破"},
+{n:"第45/47任",name:"唐纳德·特朗普",en:"Donald Trump",term:"2017–2021 · 2025–今（两度任职，现任）",party:"共和党",pg:"r",s:[6,5,5,5,8,8],
+ works:["减税与大规模放松监管，任命三位最高法院大法官","对华贸易战与「美国优先」外交重塑格局","非连续两度当选，第二任期强推关税与移民政策"],
+ quote:"让美国再次伟大。",
+ comment:"地产商兼真人秀明星，两度入主白宫。动员能力与议程设置极强，争议与制度摩擦同样前所未有，评价高度两极。",
+ good:"动员与打破常规的议程能力",bad:"疫情应对与国会山事件阴影，盟友关系紧张"},
+{n:"第46任",name:"乔·拜登",en:"Joe Biden",term:"2021–2025",party:"民主党",pg:"d",s:[5,6,6,6,5,7],
+ works:["《基础设施法案》与《芯片与科学法案》落地","疫情后经济复苏强劲，通胀先升后降","阿富汗撤军仓促收尾；任命首位非裔女性大法官"],
+ quote:"这是一场为美国灵魂而战的战斗。",
+ comment:"政坛老将，任期夹在两任特朗普之间。立法成果扎实，年龄与通胀成为最大的政治包袱。",
+ good:"立法谈判与联盟修复",bad:"撤军与边境问题，年龄争议贯穿任期"}
+];
+
+var sel=15, cmp=-1; /* default Lincoln */
+var fCentury="all", fParty="all", query="", rankDim=-1; /* -1 = 综合 */
+
+function grade(v){return GRADES[v-1];}
+function gColor(v){return GRADE_COLORS[v-1];}
+function overall(p){var t=0;for(var i=0;i<6;i++)t+=p.s[i];return Math.round(t/6);}
+function centuryOf(p){var y=parseInt(p.term.slice(0,4),10);return Math.floor((y-1)/100)+1;}
+function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+/* ---------- radar svg ---------- */
+function radarSVG(p, q){
+  var cx=200, cy=190, R=128, out="";
+  function pt(i,v){var a=-Math.PI/2 + i*Math.PI/3, r=R*v/9;
+    return (cx+r*Math.cos(a)).toFixed(1)+","+(cy+r*Math.sin(a)).toFixed(1);}
+  for(var ring=9;ring>=1;ring--){
+    var pts=[];for(var i=0;i<6;i++)pts.push(pt(i,ring));
+    out+='<polygon points="'+pts.join(" ")+'" fill="'+(ring%2?"var(--surface2)":"none")+
+      '" stroke="var(--line)" stroke-width="1"/>';
+  }
+  for(var j=0;j<6;j++){
+    var a=-Math.PI/2 + j*Math.PI/3;
+    out+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+R*Math.cos(a)).toFixed(1)+'" y2="'+(cy+R*Math.sin(a)).toFixed(1)+'" stroke="var(--line)"/>';
+    var lx=cx+(R+30)*Math.cos(a), ly=cy+(R+24)*Math.sin(a);
+    var anchor=Math.abs(Math.cos(a))<0.3?"middle":(Math.cos(a)>0?"start":"end");
+    out+='<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="'+anchor+
+      '" font-size="14" font-weight="700" fill="var(--ink)">'+DIMS[j]+'</text>';
+    var gv=p.s[j], gx=cx+(R+30)*Math.cos(a), gy=ly+17;
+    out+='<text x="'+gx.toFixed(1)+'" y="'+gy.toFixed(1)+'" text-anchor="'+anchor+
+      '" font-size="13" font-weight="900" fill="'+gColor(gv)+'">'+grade(gv)+
+      (q?' <tspan fill="'+gColor(q.s[j])+'">/ '+grade(q.s[j])+'</tspan>':"")+'</text>';
+  }
+  function poly(person,fill,stroke){
+    var pts=[];for(var i=0;i<6;i++)pts.push(pt(i,person.s[i]));
+    var s='<polygon points="'+pts.join(" ")+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2.5" stroke-linejoin="round"/>';
+    for(var k=0;k<6;k++){var c=pt(k,person.s[k]).split(",");
+      s+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="4" fill="'+stroke+'"/>';}
+    return s;
+  }
+  if(q) out+=poly(q,"rgba(178,58,58,.20)","#b23a3a");
+  out+=poly(p,"rgba(43,94,176,.28)","#2b5eb0");
+  out+='<text x="'+(cx+R+6)+'" y="'+(cy-4)+'" font-size="11" fill="var(--muted)">EX</text>';
+  return '<svg viewBox="0 0 400 380" role="img" aria-label="'+esc(p.name)+'六维能力雷达图">'+out+"</svg>";
+}
+
+/* ---------- detail ---------- */
+function renderDetail(){
+  var p=P[sel], q=cmp>=0?P[cmp]:null, ov=overall(p);
+  var dims=p.s.map(function(v,i){
+    return '<div class="dim-row"><span class="dn">'+DIMS[i]+'</span>'+
+      '<span class="bar"><span class="fill" style="display:block;width:'+(v/9*100)+'%;background:'+gColor(v)+'"></span></span>'+
+      '<span class="dg" style="color:'+gColor(v)+'">'+grade(v)+'</span></div>';
+  }).join("");
+  var vs="";
+  if(q){
+    var wins=p.s.map(function(v,i){return v>q.s[i]?DIMS[i]:null;}).filter(Boolean);
+    var loses=p.s.map(function(v,i){return v<q.s[i]?DIMS[i]:null;}).filter(Boolean);
+    vs='<div class="vs-note">对比中：<b style="color:#2b5eb0">'+esc(p.name)+'</b>（综合 '+grade(ov)+'） vs '+
+      '<b style="color:#b23a3a">'+esc(q.name)+'</b>（综合 '+grade(overall(q))+'）<br>'+
+      esc(p.name)+'领先：'+(wins.join("、")||"无")+'；'+esc(q.name)+'领先：'+(loses.join("、")||"无")+
+      ' <button id="clearCmp" type="button">取消对比</button></div>';
+  }
+  document.getElementById("detail").innerHTML=
+    '<div class="radar-box">'+radarSVG(p,q)+
+      '<div class="legend"><span><i style="background:#2b5eb0"></i>'+esc(p.name)+'</span>'+
+      (q?'<span><i style="background:#b23a3a"></i>'+esc(q.name)+'</span>':"")+'</div></div>'+
+    '<div>'+
+      '<h3 class="d-name">'+esc(p.name)+'</h3><div class="d-en">'+esc(p.en)+' · '+esc(p.n)+'总统</div>'+
+      '<div class="d-meta"><span class="tag">任期 '+esc(p.term)+'</span>'+
+      '<span class="tag party-'+p.pg+'">'+esc(p.party)+'</span>'+
+      '<span class="tag">'+centuryOf(p)+'世纪就职</span></div>'+
+      '<div class="overall"><span class="big" style="color:'+gColor(ov)+'">'+grade(ov)+'</span>'+
+      '<span><small>综合评级（六维平均）</small><small>趣味评议，仅供参考</small></span></div>'+
+      '<div class="works"><h3>代表作 · 代表政策 / 历史成就</h3><ul>'+
+        p.works.map(function(w){return "<li>"+esc(w)+"</li>";}).join("")+'</ul></div>'+
+      '<blockquote class="quote">“'+esc(p.quote)+'”</blockquote>'+
+      '<p class="comment">'+esc(p.comment)+'</p>'+
+      '<div class="sw"><div><b>长板</b>'+esc(p.good)+'</div><div><b>短板</b>'+esc(p.bad)+'</div></div>'+
+      '<div class="dim-list">'+dims+'</div>'+vs+
+    '</div>';
+  var cc=document.getElementById("clearCmp");
+  if(cc)cc.onclick=function(){cmp=-1;renderAll(false);};
+}
+
+/* ---------- ranking ---------- */
+function renderRank(){
+  var tabs=[{v:-1,t:"综合"}].concat(DIMS.map(function(d,i){return{v:i,t:d};}));
+  document.getElementById("rankTabs").innerHTML=tabs.map(function(t){
+    return '<button type="button" class="chip'+(rankDim===t.v?" on":"")+'" data-rd="'+t.v+'">'+t.t+"</button>";
+  }).join("");
+  var idx=P.map(function(p,i){return i;}).sort(function(a,b){
+    var va=rankDim<0?P[a].s.reduce(function(x,y){return x+y;},0):P[a].s[rankDim];
+    var vb=rankDim<0?P[b].s.reduce(function(x,y){return x+y;},0):P[b].s[rankDim];
+    return vb-va || a-b;
+  }).slice(0,10);
+  document.getElementById("rankList").innerHTML=idx.map(function(i,r){
+    var p=P[i], v=rankDim<0?overall(p):p.s[rankDim];
+    return '<button type="button" class="rank-row" data-sel="'+i+'">'+
+      '<span class="no">'+(r+1)+'</span>'+
+      '<span class="rn"><b>'+esc(p.name)+'</b><span>'+esc(p.n)+' · '+esc(p.term)+' · '+esc(p.works[0])+'</span></span>'+
+      '<span class="rbar"><span class="rfill" style="display:block;width:'+(v/9*100)+'%;background:'+gColor(v)+'"></span></span>'+
+      '<span class="rg" style="color:'+gColor(v)+'">'+grade(v)+'</span></button>';
+  }).join("");
+}
+
+/* ---------- grid ---------- */
+function visible(p){
+  if(fCentury!=="all" && centuryOf(p)!==+fCentury)return false;
+  if(fParty!=="all" && p.pg!==fParty)return false;
+  if(query){
+    var hay=(p.name+p.en+p.party+p.term+p.works.join("")+p.quote+p.comment).toLowerCase();
+    if(hay.indexOf(query.toLowerCase())<0)return false;
+  }
+  return true;
+}
+function renderGrid(){
+  var list=P.map(function(p,i){return i;}).filter(function(i){return visible(P[i]);});
+  document.getElementById("countNote").textContent="共 "+list.length+" / 45 位";
+  document.getElementById("empty").hidden=list.length>0;
+  document.getElementById("grid").innerHTML=list.map(function(i){
+    var p=P[i], ov=overall(p);
+    var mini=p.s.map(function(v,d){
+      return '<span>'+DIMS[d]+'<b style="color:'+gColor(v)+'">'+grade(v)+'</b></span>';
+    }).join("");
+    return '<article class="card'+(i===sel?" sel":i===cmp?" cmp":"")+'">'+
+      '<div class="card-top"><div><div class="no-badge">'+esc(p.n)+'总统</div>'+
+      '<h3>'+esc(p.name)+'</h3><div class="en">'+esc(p.en)+'</div></div>'+
+      '<div class="og" style="color:'+gColor(ov)+'">'+grade(ov)+'<small>综合</small></div></div>'+
+      '<div class="meta">任期 '+esc(p.term)+'<br>'+esc(p.party)+'</div>'+
+      '<div class="work1">代表作：'+esc(p.works[0])+'</div>'+
+      '<div class="mini-dims">'+mini+'</div>'+
+      '<div class="card-actions">'+
+        '<span class="act-view" role="button" tabindex="0" data-view="'+i+'">'+(i===sel?"正在查看":"查看详情")+'</span>'+
+        '<span role="button" tabindex="0" data-cmp="'+i+'">'+(i===cmp?"取消对比":"加入对比")+'</span>'+
+      '</div></article>';
+  }).join("");
+}
+
+function renderAll(scroll){
+  renderDetail(); renderRank(); renderGrid();
+  if(scroll)document.getElementById("detailSec").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* ---------- controls ---------- */
+function chipRow(id,items,cur,fn){
+  var el=document.getElementById(id);
+  items.forEach(function(it){
+    var b=document.createElement("button");
+    b.type="button"; b.className="chip"+(String(cur)===String(it.v)?" on":""); b.textContent=it.t;
+    b.onclick=function(){fn(it.v);
+      Array.prototype.forEach.call(el.querySelectorAll(".chip"),function(c){c.classList.remove("on");});
+      b.classList.add("on"); renderGrid();};
+    el.appendChild(b);
+  });
+}
+chipRow("centuryRow",[{v:"all",t:"全部"},{v:18,t:"18世纪"},{v:19,t:"19世纪"},{v:20,t:"20世纪"},{v:21,t:"21世纪"}],
+  fCentury,function(v){fCentury=v;});
+chipRow("partyRow",[{v:"all",t:"全部"},{v:"d",t:"民主党"},{v:"r",t:"共和党"},{v:"o",t:"早期党派 / 无党派"}],
+  fParty,function(v){fParty=v;});
+
+document.getElementById("q").addEventListener("input",function(e){query=e.target.value.trim();renderGrid();});
+
+document.addEventListener("click",function(e){
+  var t=e.target;
+  var view=t.closest("[data-view]"), cp=t.closest("[data-cmp]"),
+      rk=t.closest("[data-sel]"), rd=t.closest("[data-rd]");
+  if(view){sel=+view.getAttribute("data-view"); if(cmp===sel)cmp=-1; renderAll(true);}
+  else if(cp){var i=+cp.getAttribute("data-cmp");
+    if(i===sel){/* viewing self: ignore */}
+    else{cmp=(cmp===i?-1:i); renderAll(true);}}
+  else if(rk){sel=+rk.getAttribute("data-sel"); if(cmp===sel)cmp=-1; renderAll(true);}
+  else if(rd){rankDim=+rd.getAttribute("data-rd"); renderRank();}
+});
+document.addEventListener("keydown",function(e){
+  if((e.key==="Enter"||e.key===" ")&&e.target.getAttribute&&
+     (e.target.hasAttribute("data-view")||e.target.hasAttribute("data-cmp"))){
+    e.preventDefault(); e.target.click();
+  }
+});
+
+renderAll(false);
+</script>
+</body>
+</html>

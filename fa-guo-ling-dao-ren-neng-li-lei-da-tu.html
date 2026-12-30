@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>法国领导人能力雷达图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f4f6; --panel:#ffffff; --panel2:#e8ebf0; --ink:#141a26; --muted:#5c6675;
+  --line:#d7dce4; --accent:#0055a4; --accent2:#d63a2f; --accent-soft:#e3ecf7; --gold:#9a7418;
+  --shadow:0 10px 30px rgba(20,35,70,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f131c;--panel:#171e2b;--panel2:#212b3d;--ink:#eceaf2;--muted:#a3adbd;--line:#2c3850;--accent:#5b9bd9;--accent2:#e0654f;--accent-soft:#1d2c44;--gold:#d9b45c;--shadow:0 10px 30px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans SC",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;cursor:pointer;min-height:40px}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 18px 56px}
+.tricolor{display:flex;height:8px;border-radius:99px;overflow:hidden;margin-bottom:22px}
+.tricolor i{flex:1}
+.tricolor i:nth-child(1){background:#0055a4}
+.tricolor i:nth-child(2){background:#f4f4f2;box-shadow:inset 0 0 0 1px var(--line)}
+.tricolor i:nth-child(3){background:#d63a2f}
+.hero{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;margin-bottom:8px}
+.hero h1{font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(32px,6vw,56px);line-height:1.1;margin:0 0 10px;letter-spacing:.02em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero h1 .r{color:var(--accent2)}
+.hero p{margin:0;color:var(--muted);line-height:1.7;max-width:660px}
+.seal{flex:0 0 auto;width:78px;height:78px;border:3px solid var(--accent);color:var(--accent);border-radius:8px;display:grid;place-items:center;font-family:"Noto Serif SC",serif;font-weight:900;font-size:24px;line-height:1.2;text-align:center;transform:rotate(3deg)}
+.search-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 4px}
+.search-box{flex:1 1 280px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 8px 0 16px;box-shadow:var(--shadow)}
+.search-box svg{flex:0 0 auto;color:var(--muted)}
+.search-box input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;min-height:48px;outline:none}
+.search-box input::placeholder{color:var(--muted)}
+.search-clear{border:0;background:var(--panel2);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700}
+.search-count{color:var(--muted);font-size:14px}
+.no-result{border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted);line-height:1.8;width:100%}
+.no-result b{color:var(--ink);font-family:"Noto Serif SC",serif;font-size:18px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 12px}
+.toolbar .label{font-size:13px;color:var(--muted);margin-right:2px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.leaders{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:20px}
+.leader-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:9px 14px;display:flex;align-items:center;gap:9px;text-align:left;transition:border-color .15s,transform .15s}
+.leader-btn:hover{transform:translateY(-1px)}
+.leader-btn .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+.leader-btn b{font-family:"Noto Serif SC",serif;font-size:16px}
+.leader-btn span{font-size:12px;color:var(--muted)}
+.leader-btn.active{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+.leader-btn.compare-active{border-style:dashed;box-shadow:inset 0 0 0 1px currentColor}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.card h2{font-family:"Noto Serif SC",serif;margin:0;font-size:24px}
+.radar-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#radar{width:100%;height:auto;display:block}
+.dim-note{color:var(--muted);font-size:13px;line-height:1.7;margin:4px 0 0}
+.grade-scale{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.grade-scale .gs-label{font-size:13px;color:var(--muted);margin-right:2px}
+.grade-scale .gs{font-family:"Noto Serif SC",serif;font-weight:900;font-size:15px;border:1px solid var(--line);border-radius:9px;padding:4px 10px;background:var(--panel2);line-height:1.3}
+.grade-scale .gs-arrow{color:var(--muted);font-size:12px}
+.grade-scale .gs-top{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.bar-row output,.rank-row output{font-family:"Noto Serif SC",serif;font-weight:900}
+.compare-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding-top:16px;border-top:1px solid var(--line)}
+.compare-row select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:6px 10px;font:inherit;max-width:100%}
+.toggle{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700}
+.toggle[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.detail-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.detail-top h2{font-size:36px;line-height:1.15}
+.meta{color:var(--muted);margin-top:6px;line-height:1.6;font-size:14px}
+.score-badge{text-align:center;background:var(--accent-soft);border-radius:16px;padding:10px 16px;flex:0 0 auto}
+.score-badge b{display:block;font-size:30px;line-height:1;color:var(--accent);font-family:"Noto Serif SC",serif}
+.score-badge span{font-size:12px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}
+.tag{font-size:13px;background:var(--panel2);border-radius:999px;padding:5px 11px}
+.quote{font-family:"Noto Serif SC",serif;font-size:19px;line-height:1.75;border-left:3px solid var(--accent2);padding:2px 0 2px 16px;margin:18px 0}
+.quote small{display:block;font-family:"Noto Sans SC",sans-serif;font-size:13px;color:var(--muted);margin-top:4px}
+.comment{line-height:1.8;color:var(--ink)}
+.deeds{background:var(--accent-soft);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:16px 0 4px}
+.deeds h3{margin:0 0 10px;font-family:"Noto Serif SC",serif;font-size:17px;color:var(--accent);letter-spacing:.06em}
+.deeds-list{display:flex;flex-wrap:wrap;gap:8px}
+.deed-chip{font-family:"Noto Serif SC",serif;font-weight:700;font-size:15px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 12px;line-height:1.5}
+.cmp-deeds{margin-top:14px;line-height:1.8;font-size:14px;color:var(--muted)}
+.cmp-deeds b{color:var(--ink);font-family:"Noto Serif SC",serif}
+.bars{margin-top:20px;display:grid;gap:11px}
+.bar-row{display:grid;grid-template-columns:76px 1fr 46px;gap:10px;align-items:center;font-size:14px}
+.bar-track{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:99px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.bar-cmp{position:absolute;top:0;height:100%;width:3px;background:var(--ink);opacity:.75;border-radius:2px;transition:left .6s}
+.bar-row output{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.verdict{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.verdict div{background:var(--panel2);border-radius:14px;padding:14px}
+.verdict h3{margin:0 0 6px;font-size:14px}
+.verdict p{margin:0;line-height:1.65;font-size:14px;color:var(--muted)}
+.section{margin-top:34px}
+.section h2{font-family:"Noto Serif SC",serif;font-size:28px;margin:0 0 6px}
+.section>p{color:var(--muted);margin:0 0 16px;line-height:1.7}
+.dim-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.rank{display:grid;gap:8px}
+.rank-row{display:grid;grid-template-columns:34px 140px 1fr 52px;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:10px 14px}
+.rank-row .no{font-family:"Noto Serif SC",serif;font-weight:900;color:var(--muted);font-size:18px}
+.rank-row:nth-child(1) .no{color:var(--gold)}
+.rank-row b{font-family:"Noto Serif SC",serif;font-size:16px}
+.rank-track{height:9px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.rank-fill{height:100%;border-radius:99px}
+.rank-row output{font-weight:700;text-align:right}
+.foot{margin-top:36px;color:var(--muted);font-size:13px;line-height:1.8;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:820px){
+  .grid{grid-template-columns:1fr}
+  .seal{display:none}
+  .wrap{padding:20px 14px 48px}
+  .card{padding:18px 16px}
+  .rank-row{grid-template-columns:28px 104px 1fr 46px;gap:8px;padding:10px 12px}
+  .rank-row b{font-size:14px}
+  .verdict{grid-template-columns:1fr}
+  .detail-top h2{font-size:30px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="tricolor" aria-hidden="true"><i></i><i></i><i></i></div>
+  <header class="hero">
+    <div>
+      <h1>法国领导人<em>能力</em><span class="r">雷达图</span></h1>
+      <p>从克洛维到马克龙，七十九位法国领导人按年代排队：国王、皇帝、历任共和国总统与重要首相、总理。六项能力，每项按 E、D、C、B、A、S、SS、SSS、EX 九档评级，越往后越厉害。搜姓名或成就找人，点一位看长短板，再拉一位来同台对比——拿破仑和路易十四，谁更强？</p>
+    </div>
+    <div class="seal" aria-hidden="true">法兰西<br>品鉴</div>
+  </header>
+
+  <div class="search-row">
+    <label class="search-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+      <input id="searchInput" type="search" placeholder="搜领导人：姓名或成就，如「拿破仑」「凡尔赛宫」「戴高乐」" aria-label="搜索法国领导人">
+      <button class="search-clear" id="searchClear" type="button" hidden>清除</button>
+    </label>
+    <span class="search-count" id="searchCount" aria-live="polite"></span>
+  </div>
+
+  <div class="toolbar" role="group" aria-label="按时期筛选">
+    <span class="label">时期</span>
+    <button class="chip" data-period="全部" aria-pressed="true">全部</button>
+    <button class="chip" data-period="王朝时代" aria-pressed="false">王朝时代</button>
+    <button class="chip" data-period="革命与帝国" aria-pressed="false">革命与帝国</button>
+    <button class="chip" data-period="共和国" aria-pressed="false">共和国</button>
+    <button class="chip" data-period="第五共和国" aria-pressed="false">第五共和国</button>
+  </div>
+  <div class="leaders" id="leaders" aria-label="选择领导人"></div>
+
+  <div class="grid">
+    <section class="card" aria-label="能力雷达图">
+      <div class="radar-head">
+        <h2>能力雷达</h2>
+        <div class="legend" id="legend"></div>
+      </div>
+      <svg id="radar" viewBox="0 0 520 460" role="img" aria-label="法国领导人六维能力雷达图"></svg>
+      <div class="grade-scale" id="gradeScale" aria-label="评级档位，从低到高"></div>
+      <p class="dim-note">六维：领导力 · 经济治理 · 外交军事 · 内政改革 · 演讲魅力 · 历史影响。每项分九档，雷达图一圈一档，最外圈是 EX。评级为趣味评议，不是学术定论——不服可以心里默默改档。</p>
+      <div class="compare-row">
+        <button class="toggle" id="compareToggle" aria-pressed="false">＋ 拉一位来对比</button>
+        <label id="comparePick" hidden>对比对象
+          <select id="compareSelect" aria-label="选择对比领导人"></select>
+        </label>
+      </div>
+    </section>
+
+    <section class="card" id="detail" aria-live="polite"></section>
+  </div>
+
+  <section class="section">
+    <h2>单项排行榜</h2>
+    <p>换一个维度，看谁是这一项的法国第一。点任意一行，跳回上方看他的完整雷达。</p>
+    <div class="dim-tabs" id="dimTabs" role="group" aria-label="选择排行维度"></div>
+    <div class="rank" id="rank"></div>
+  </section>
+
+  <p class="foot">任期、代表政策与历史成就均为通行说法；名言多为通行译法，个别为相传或大意，已在出处中注明。共和国总统自第二共和国起历任全收（拿破仑三世以总统兼皇帝身份列入），首相与总理只收重要者，总理名单截至2025年；现任总统为马克龙（2017年就任，任期至2027年）。能力评级（E 到 EX）是为方便比较而设的趣味评议，依据各人政绩与历史地位粗估，图一乐，也图一眼看清各人长短。</p>
+</main>
+
+<script>
+var DIMS = ["领导力","经济治理","外交军事","内政改革","演讲魅力","历史影响"];
+var LEADERS = [
+ {name:"克洛维一世", years:"481–511年在位", period:"王朝时代", title:"法兰克国王 · 墨洛温王朝", color:"#2e6da4",
+  scores:[88,62,90,80,66,90], tags:["法国奠基人","皈依基督教","统一高卢"],
+  deeds:["统一法兰克各部、征服高卢大部","皈依天主教，结盟教会","颁布《萨利克法典》雏形"],
+  quote:"低头吧，骄傲的西卡姆布里人；崇拜你曾焚烧的，焚烧你曾崇拜的。", quoteFrom:"兰斯主教雷米为克洛维施洗时的话（相传）",
+  comment:"法国人认的「第一位国王」。他皈依天主教这一步棋，让法兰克王国和教会绑在一起，一绑就是一千多年。",
+  strong:"军事征服与宗教结盟双管齐下，奠定法国雏形。", weak:"王国靠分封维系，他一死就被儿子们瓜分。"},
+ {name:"查理·马特", years:"714–741年掌权", period:"王朝时代", title:"宫相 · 加洛林家族", color:"#8a6b4a",
+  scores:[86,64,92,74,62,84], tags:["铁锤","图尔战役","实际统治者"],
+  deeds:["732年图尔战役击败倭马亚军队","整顿法兰克军队与采邑制","名为宫相，实掌王国大权"],
+  quote:"「马特」意为铁锤——图尔一战，他像铁锤一样砸碎了北上的倭马亚骑兵。", quoteFrom:"绰号由来",
+  comment:"没当过国王，却是当时法兰克真正的老大。图尔战役挡住了伊斯兰势力北进西欧，历史课本必提。",
+  strong:"军事天才，救西欧于危局，威望压过国王。", weak:"终身只是宫相，名分上始终差一步。"},
+ {name:"丕平三世", years:"751–768年在位", period:"王朝时代", title:"法兰克国王 · 加洛林王朝", color:"#6a7a5a",
+  scores:[82,68,84,78,64,80], tags:["矮子丕平","开创新王朝","丕平献土"],
+  deeds:["废黜墨洛温末王，开创加洛林王朝","出兵意大利，「丕平献土」奠定教皇国","改革教会与王国行政"],
+  quote:"谁拥有实权，谁就应当拥有王冠。", quoteFrom:"相传为丕平向教皇请示时的逻辑（大意）",
+  comment:"查理·马特的儿子，把老爸的实权换成了名分，还顺手送了教皇一片土地，教皇国从此存在了一千多年。",
+  strong:"名实相副，合法性经营得漂亮。", weak:"个子矮被叫「矮子丕平」，光芒被儿子盖过。"},
+ {name:"查理曼", years:"768–814年在位", period:"王朝时代", title:"法兰克国王 · 皇帝", color:"#b7372a",
+  scores:[95,80,96,92,78,97], tags:["欧洲之父","查理曼帝国","卡洛林文艺复兴"],
+  deeds:["征服西欧大部，建立查理曼帝国","800年加冕为皇帝","推行教育、法令与巡按使制度"],
+  quote:"他被称为「欧洲之父」——法德两国都认他是自家祖宗。", quoteFrom:"后世评价",
+  comment:"中世纪欧洲的天花板。打仗、立法、办学样样来，法语和德语的祖先都在他的帝国里。他死后帝国三分，法国和德国的雏形就此分家。",
+  strong:"文治武功俱全，中世纪罕有其匹。", weak:"帝国靠个人维系，子孙守不住，分裂不可避免。"},
+ {name:"路易一世", years:"814–840年在位", period:"王朝时代", title:"皇帝 · 虔诚者", color:"#7a5a8a",
+  scores:[70,66,72,74,68,72], tags:["虔诚者","帝国分裂前夜"],
+  deeds:["维护帝国统一与教会改革","多次修订继承安排","镇压子嗣叛乱未果"],
+  quote:"虔诚有余，威严不足——儿子们在他生前就开始分家产。", quoteFrom:"后世评价（大意）",
+  comment:"查理曼的儿子，守成之君。最大的「政绩」是没能阻止儿子们内斗，他一死，《凡尔登条约》就把帝国切成了三块。",
+  strong:"重视教会与文化，帝国表面维持完整。", weak:"压不住儿子们，继承安排反复无常。"},
+ {name:"查理二世", years:"843–877年在位", period:"王朝时代", title:"西法兰克国王 · 秃头", color:"#5a7a8a",
+  scores:[72,64,70,76,72,74], tags:["秃头查理","西法兰克","法国直系源头"],
+  deeds:["843年《凡尔登条约》得西法兰克","多次抵御维京人入侵","875年短暂加冕皇帝"],
+  quote:"他分到的西法兰克，就是后来法国的直系祖先。", quoteFrom:"历史定位",
+  comment:"名字不好听，位置却关键：他这一块地，就是法国的根。任内维京人年年上门，他只能边打边交保护费。",
+  strong:"保住了西法兰克的基本盘与王统。", weak:"对维京人以赎买为主，王权威信受损。"},
+ {name:"于格·卡佩", years:"987–996年在位", period:"王朝时代", title:"法兰克国王 · 卡佩王朝", color:"#2e7d6b",
+  scores:[78,62,74,72,60,82], tags:["卡佩王朝开创者","巴黎伯爵出身"],
+  deeds:["987年当选国王，开创卡佩王朝","以巴黎为权力中心","预立子嗣为共治王，确立世袭"],
+  quote:"谁立你为王？——谁立你为伯爵？", quoteFrom:"与阿达尔贝隆的著名对答（相传）",
+  comment:"地盘不大、名气不响，但他开创的卡佩王朝直系加旁支统治法国八百多年，从987年一直到1792年，耐力惊人。",
+  strong:"世袭安排高明，王朝绵延八个世纪。", weak:"实际控制范围只在巴黎周边，王令不出王畿。"},
+ {name:"路易六世", years:"1108–1137年在位", period:"王朝时代", title:"法兰西国王 · 胖子", color:"#8a5a3a",
+  scores:[82,72,80,84,66,78], tags:["胖子路易","收拾诸侯","公社运动"],
+  deeds:["征讨王畿内不法诸侯","扶持城市公社对抗领主","扩充王室领地与权威"],
+  quote:"胖归胖，亲自带兵打了三十年，诸侯见了他都头疼。", quoteFrom:"后世评价（大意）",
+  comment:"卡佩王朝的「实干家」：国王亲自下场收拾不听话的贵族，还给城市发自治特许状，法国王权就是这样一寸寸涨起来的。",
+  strong:"脚踏实地扩王权，善用城市力量。", weak:"影响力仍局限于法兰西岛一带。"},
+ {name:"路易七世", years:"1137–1180年在位", period:"王朝时代", title:"法兰西国王", color:"#6b8e5a",
+  scores:[74,68,70,76,72,74], tags:["第二次十字军","与埃莉诺离婚"],
+  deeds:["参加第二次十字军东征","与阿基坦的埃莉诺离婚","扶持巴黎大学与哥特建筑兴起"],
+  quote:"他离的婚，比他打的仗影响大得多。", quoteFrom:"后世评价（大意）",
+  comment:"娶了带大片嫁妆的埃莉诺，又把她离了——埃莉诺转头嫁给英格兰国王，法国西南大片土地成了英国王室的，英法纠缠几百年由此而起。",
+  strong:"虔诚勤政，巴黎文化地位上升。", weak:"离婚是战略级失误，十字军也无功而返。"},
+ {name:"腓力二世", years:"1180–1223年在位", period:"王朝时代", title:"法兰西国王 · 奥古斯都", color:"#0055a4",
+  scores:[90,82,92,90,70,90], tags:["奥古斯都","布汶战役","收复诺曼底"],
+  deeds:["从英格兰手中收复诺曼底等地","1214年布汶战役大胜联军","整顿财政、修建卢浮宫雏形与巴黎城墙"],
+  quote:"布汶一战之后，再没人敢小看卡佩王朝的国王。", quoteFrom:"历史评价（大意）",
+  comment:"中世纪法国最能干的国王之一。王室领地在他手里翻了几倍，巴黎从一座城变成真正的首都，「奥古斯都」的绰号实至名归。",
+  strong:"军事、财政、行政全面开花，王权大涨。", weak:"与教会关系紧张，曾被开除教籍。"},
+ {name:"路易九世", years:"1226–1270年在位", period:"王朝时代", title:"法兰西国王 · 圣路易", color:"#9a7418",
+  scores:[88,78,80,92,80,92], tags:["圣路易","司法改革","十字军"],
+  deeds:["司法改革，设王室法庭与巡回法官","修建圣礼拜堂，购入荆棘冠","两度亲征十字军，死于突尼斯"],
+  quote:"他被封为圣人，是法国历代国王中唯一的一位。", quoteFrom:"历史定位",
+  comment:"法国人心中的理想国王：公正、虔诚、亲民，橡树下断案的故事流传至今。两次十字军都失败了，却不妨碍他成为道德标杆。",
+  strong:"司法与王权声望达到中世纪顶峰。", weak:"十字军耗费巨大，客死异乡。"},
+ {name:"腓力四世", years:"1285–1314年在位", period:"王朝时代", title:"法兰西国王 · 美男子", color:"#4a5a8a",
+  scores:[86,84,82,88,68,86], tags:["美男子","三级会议","圣殿骑士团"],
+  deeds:["1302年首次召集三级会议","镇压圣殿骑士团并没收财产","逼教廷迁往阿维尼翁"],
+  quote:"他把教皇请到了法国「做客」，一住就是七十年。", quoteFrom:"阿维尼翁之囚（大意）",
+  comment:"长得帅，下手狠。跟教皇斗、跟圣殿骑士斗、跟佛兰德斗，法国的中央集权在他手里又进了一大步，代价是树敌无数。",
+  strong:"集权手腕强硬，国家机器日趋成熟。", weak:"横征暴敛，镇压圣殿骑士团争议极大。"},
+ {name:"查理五世", years:"1364–1380年在位", period:"王朝时代", title:"法兰西国王 · 贤明者", color:"#3f7f9e",
+  scores:[88,82,86,90,74,84], tags:["贤明者","百年战争转机","图书馆"],
+  deeds:["任用迪盖克兰，收复大片失地","整顿财政与海军","扩建卢浮宫，收藏大量手稿"],
+  quote:"他很少亲自上战场，却把英国人一步步赶出了法国腹地。", quoteFrom:"历史评价（大意）",
+  comment:"百年战争里法国的「回血」国王：不跟英国人硬拼，用蚕食战术收复失地，还爱读书建图书馆，是少有的文人型君主。",
+  strong:"战略耐心与行政能力兼备。", weak:"身体孱弱，成果在他死后迅速流失。"},
+ {name:"查理六世", years:"1380–1422年在位", period:"王朝时代", title:"法兰西国王 · 疯王", color:"#8a9296",
+  scores:[52,58,56,54,60,66], tags:["疯王","阿金库尔惨败","内乱"],
+  deeds:["少年继位，叔父摄政争权","精神失常，政局长期动荡","1415年阿金库尔战役惨败"],
+  quote:"国王疯了，王国就跟着一起疯。", quoteFrom:"后世评价（大意）",
+  comment:"法国历史上最惨的国王之一：精神疾病发作，亲叔叔们争权内斗，英国人趁机打进来，阿金库尔一战法国骑士精锐几乎全灭。",
+  strong:"早年曾有短暂的清明治理。", weak:"疾病导致权力真空，国家几近亡国。"},
+ {name:"查理七世", years:"1422–1461年在位", period:"王朝时代", title:"法兰西国王 · 胜利者", color:"#2e7d6b",
+  scores:[82,74,86,84,66,84], tags:["圣女贞德","收复巴黎","常备军"],
+  deeds:["在贞德协助下于兰斯加冕","1453年基本赶走英国人，结束百年战争","建立常备军与统一税制"],
+  quote:"没有贞德，他可能一辈子只是「布尔日的小国王」。", quoteFrom:"历史评价（大意）",
+  comment:"开局地狱难度：半个法国在英国人手里，自己被讥为「布尔日王」。靠贞德翻盘，靠改革站稳，最后把英国人赶回海峡对岸。",
+  strong:"逆境翻盘，常备军改革影响深远。", weak:"对贞德见死不救，留下千古争议。"},
+ {name:"路易十一", years:"1461–1483年在位", period:"王朝时代", title:"法兰西国王 · 蜘蛛王", color:"#5a4a7a",
+  scores:[90,84,88,90,72,88], tags:["蜘蛛王","统一法国","外交高手"],
+  deeds:["瓦解勃艮第公国，收回大片领地","以联姻、贿赂、外交织网制衡诸侯","扶持工商业与邮驿系统"],
+  quote:"他像蜘蛛一样坐在网中央，等猎物自己送上门。", quoteFrom:"「蜘蛛王」绰号由来",
+  comment:"不爱打仗爱算计的国王。勃艮第的「大胆查理」跟他斗了一辈子，最后死在战场上，遗产大半落入路易之手。法国统一，他功不可没。",
+  strong:"外交与权谋登峰造极，以智取胜。", weak:"多疑阴鸷，贵族与百姓都不喜欢他。"},
+ {name:"查理八世", years:"1483–1498年在位", period:"王朝时代", title:"法兰西国王", color:"#7d8a6a",
+  scores:[72,66,76,68,64,74], tags:["意大利战争","那不勒斯远征"],
+  deeds:["1494年远征意大利，攻占那不勒斯","开启持续数十年的意大利战争","将意大利文艺复兴风尚带回法国"],
+  quote:"他去意大利抢王位，带回来的却是文艺复兴。", quoteFrom:"后世评价（大意）",
+  comment:"个子小、野心大，率军翻越阿尔卑斯山打到那不勒斯，又被联军赶回来。仗没打赢，却把意大利的艺术和建筑带进了法国。",
+  strong:"进取心强，开启法国的意大利情结。", weak:"远征劳民伤财，成果转瞬即逝。"},
+ {name:"路易十二", years:"1498–1515年在位", period:"王朝时代", title:"法兰西国王 · 人民之父", color:"#6a8a5a",
+  scores:[80,82,76,84,68,76], tags:["人民之父","减税","意大利战争"],
+  deeds:["减轻税负，整顿司法","继续意大利战争，占领米兰","与布列塔尼联姻，巩固统一"],
+  quote:"他被臣民称为「人民之父」，在法国国王里是独一份。", quoteFrom:"绰号由来",
+  comment:"难得的好口碑国王：减税、治吏、关心民生。打意大利还是输多赢少，但国内治理给他挣足了民心。",
+  strong:"仁政爱民，财政与司法稳健。", weak:"意大利战事消耗国力，继承安排失败。"},
+ {name:"弗朗索瓦一世", years:"1515–1547年在位", period:"王朝时代", title:"法兰西国王 · 文艺复兴君主", color:"#a04a6e",
+  scores:[84,76,82,84,86,88], tags:["马里尼亚诺","达·芬奇","枫丹白露"],
+  deeds:["1515年马里尼亚诺大捷","邀请达·芬奇定居法国，扶持文艺复兴","修建枫丹白露宫、香波堡，创立法兰西学院前身"],
+  quote:"他把达·芬奇请到法国养老，蒙娜丽莎从此留在了法国。", quoteFrom:"历史掌故",
+  comment:"法国的文艺复兴代言人：打仗、盖宫殿、养艺术家。跟查理五世斗了一辈子，还结盟奥斯曼帝国，被骂「勾结异教徒」，但法国的文化牌面是他打出来的。",
+  strong:"文化 patron 无人能及，王权形象焕然一新。", weak:"对哈布斯堡的战争屡败，财政吃紧。"},
+ {name:"亨利二世", years:"1547–1559年在位", period:"王朝时代", title:"法兰西国王", color:"#8a6b4a",
+  scores:[76,72,80,74,66,72], tags:["收复加来","比武身亡"],
+  deeds:["1558年收复加来，英国在法最后据点","与西班牙签订《卡托-康布雷齐和约》","镇压新教，宗教冲突加剧"],
+  quote:"他在女儿婚礼的比武中被长矛刺穿眼睛，十天后去世。", quoteFrom:"历史记载",
+  comment:"收复加来是大事，死法更是传奇：庆祝婚礼的骑士比武上被刺死，年仅四十。三个儿子相继继位又相继早逝，王朝就此滑向宗教战争。",
+  strong:"收复加来，结束英法领土纠缠。", weak:"宗教政策强硬，埋下内战种子。"},
+ {name:"凯瑟琳·德·美第奇", years:"1560–1574年摄政掌权", period:"王朝时代", title:"王太后 · 摄政", color:"#7a4fa0",
+  scores:[80,68,76,78,78,80], tags:["黑王后","宗教战争","圣巴托罗缪之夜"],
+  deeds:["以摄政身份周旋于天主教与胡格诺派之间","主持多轮和谈与联姻外交","1572年圣巴托罗缪之夜的幕后推手之一"],
+  quote:"她穿了三十年黑衣，法国人叫她「黑王后」。", quoteFrom:"绰号由来",
+  comment:"意大利嫁过来的王后，丈夫死后替三个儿子守江山。宗教战争打了几十年，她在两派之间走钢丝，圣巴托罗缪之夜的大屠杀让她背了几百年骂名。",
+  strong:"政治手腕老练，王朝在内战中未倒。", weak:"屠杀污点难洗，调和终究失败。"},
+ {name:"亨利三世", years:"1574–1589年在位", period:"王朝时代", title:"法兰西国王", color:"#5b8c3e",
+  scores:[68,64,70,66,80,70], tags:["瓦卢瓦末代","三亨利之战"],
+  deeds:["在宗教战争中试图保持王权中立","1588年出逃巴黎，与亨利四世结盟","指定亨利四世为继承人"],
+  quote:"他临死前指定新教徒亨利为继承人，改写了法国命运。", quoteFrom:"历史评价（大意）",
+  comment:"瓦卢瓦王朝的末代国王，文艺青年型君主，偏偏赶上宗教战争最烈的时候。被修士刺杀前把王位传给亨利四世，算他最重要的一笔。",
+  strong:"有文化、有眼光，继承安排顾全大局。", weak:"压不住贵族与巴黎市民，权威扫地。"},
+ {name:"亨利四世", years:"1589–1610年在位", period:"王朝时代", title:"法兰西国王 · 波旁王朝", color:"#2e6da4",
+  scores:[92,88,90,92,88,92], tags:["好国王亨利","南特敕令","一只鸡"],
+  deeds:["结束宗教战争，颁布《南特敕令》保障新教徒","整顿财政、修路架桥、扶持农业","开创波旁王朝"],
+  quote:"巴黎值得一台弥撒。", quoteFrom:"为登基改宗天主教时的话（相传）",
+  comment:"法国人最爱的国王之一。「每个农民锅里都有一只鸡」是他的民生承诺。改宗、和解、搞经济，硬是把打了几十年内战的法国拉回正轨，最后被狂热分子刺杀。",
+  strong:"和解与建设并重，深得民心。", weak:"改宗被新教徒视为背叛，终遭刺杀。"},
+ {name:"路易十三", years:"1610–1643年在位", period:"王朝时代", title:"法兰西国王", color:"#4a6a8a",
+  scores:[78,74,84,80,62,80], tags:["与黎塞留搭档","三十年战争"],
+  deeds:["重用黎塞留，削平贵族叛乱","攻陷拉罗谢尔，打击胡格诺派势力","介入三十年战争，抗衡哈布斯堡"],
+  quote:"他沉默寡言，把舞台让给了黎塞留——这正是他的高明。", quoteFrom:"后世评价（大意）",
+  comment:"九岁继位，性格阴郁，却选对了首相。君臣搭档二十年，把法国从内乱边缘拉成欧洲强权，他本人的功劳常被黎塞留的光芒盖住。",
+  strong:"知人善任，放手让能臣干活。", weak:"性格多疑，与母亲、弟弟长期不和。"},
+ {name:"黎塞留", years:"1624–1642年任首相", period:"王朝时代", title:"首相 · 红衣主教", color:"#c0392b",
+  scores:[94,80,92,90,84,93], tags:["红衣主教","国家理性","法兰西学院"],
+  deeds:["削平贵族与胡格诺派的武装割据","外交上联合新教国家抗衡哈布斯堡","创立法兰西学院，扶持文化"],
+  quote:"我的首要目标，是让国王的权威至高无上，让法国在欧洲举足轻重。", quoteFrom:"政治遗嘱（大意）",
+  comment:"法国历史上最著名的首相。「国家理性」四个字就是他发明的：为了法国利益，天主教主教可以跟新教徒结盟打天主教帝国。现代外交的祖师爷。",
+  strong:"战略眼光与集权手腕都是顶级。", weak:"铁腕镇压，树敌无数，税负沉重。"},
+ {name:"马扎然", years:"1642–1661年任首相", period:"王朝时代", title:"首相 · 红衣主教", color:"#a04a3a",
+  scores:[88,76,86,84,76,86], tags:["投石党之乱","威斯特伐利亚和约"],
+  deeds:["熬过投石党之乱，保住王权","1648年《威斯特伐利亚和约》为法国争得利益","1659年《比利牛斯和约》联姻西班牙"],
+  quote:"投石党把他赶出巴黎两次，他两次都回来了。", quoteFrom:"历史评价（大意）",
+  comment:"黎塞留的接班人，意大利人。内有投石党叛乱，外有西班牙战争，他连哄带骗全熬了过去，还给路易十四留下一个准备好称霸的法国。",
+  strong:"韧性与外交手腕一流，善后高手。", weak:"贪财名声差，激起投石党之乱。"},
+ {name:"路易十四", years:"1643–1715年在位", period:"王朝时代", title:"法兰西国王 · 太阳王", color:"#d4a017",
+  scores:[93,76,90,88,82,96], tags:["太阳王","凡尔赛宫","朕即国家"],
+  deeds:["修建凡尔赛宫，确立绝对君主制","法语成为欧洲外交语言，文化称霸欧洲","多次对外战争扩张疆界"],
+  quote:"朕即国家。", quoteFrom:"相传为路易十四的话（真实性存疑）",
+  comment:"在位七十二年，欧洲君主的模板。凡尔赛宫、古典主义、法语霸权都是他的遗产；但连年战争和废除《南特敕令》也掏空了国库，给孙子辈埋了雷。",
+  strong:"王权与文化影响力登峰造极。", weak:"穷兵黩武，财政赤字，宗教迫害。"},
+ {name:"路易十五", years:"1715–1774年在位", period:"王朝时代", title:"法兰西国王 · 受人爱戴者", color:"#8a7a5a",
+  scores:[68,70,72,66,72,76], tags:["蓬巴杜夫人","七年战争"],
+  deeds:["在位近六十年，洛林并入法国","七年战争败于英国，丢失加拿大等殖民地","晚年试图改革司法与财政"],
+  quote:"我死后，哪管洪水滔天。", quoteFrom:"相传为路易十五的话（大意）",
+  comment:"五岁继位，享乐一生。法国在他手里丢了北美殖民地，财政烂账越积越厚。他不是暴君，只是把问题全留给了曾孙路易十六。",
+  strong:"在位期间法国本土大体安定。", weak:"怠政享乐，改革半途而废，国库空虚。"},
+ {name:"路易十六", years:"1774–1792年在位", period:"王朝时代", title:"法兰西国王 · 断头台", color:"#6a6a7a",
+  scores:[58,62,66,64,66,80], tags:["法国大革命","断头台","锁匠国王"],
+  deeds:["支持美国独立战争，拖垮财政","召开三级会议，触发大革命","1793年被送上断头台"],
+  quote:"我死而无辜，我宽恕我的敌人。", quoteFrom:"临刑前的话（相传）",
+  comment:"人品不坏，命不好。爱修锁、爱打猎，就是不爱也不擅长当国王。财政改革推不动，出逃瓦雷讷又被抓回，最后成为大革命最著名的祭品。",
+  strong:"本性温和，曾试图改革。", weak:"优柔寡断，关键时刻总是选错。"},
+ {name:"丹东", years:"1792–1794年掌权", period:"革命与帝国", title:"司法部长 · 救国委员会", color:"#b75a2a",
+  scores:[84,62,80,72,94,82], tags:["大革命演说家","瓦尔密"],
+  deeds:["1792年组织抗击普奥联军，瓦尔密大捷","推动建立革命法庭与救国委员会","主张宽容，与罗伯斯庇尔决裂"],
+  quote:"要大胆，还要大胆，永远大胆！", quoteFrom:"1792年立法议会演讲",
+  comment:"大革命最有感染力的嗓子。国家危亡时他喊出「大胆」稳住巴黎，后来主张停止恐怖统治，反被罗伯斯庇尔送上断头台。",
+  strong:"演讲煽动力与危机动员能力顶级。", weak:"私生活与贪腐传闻不断，政治上太天真。"},
+ {name:"罗伯斯庇尔", years:"1793–1794年掌权", period:"革命与帝国", title:"救国委员会领袖", color:"#7a3a4a",
+  scores:[82,58,74,80,90,86], tags:["不可腐蚀者","恐怖统治","热月政变"],
+  deeds:["主导救国委员会，推行恐怖统治","废除奴隶制，推动共和历与最高主宰崇拜","1794年热月政变中被处决"],
+  quote:"恐怖不过是正义的、迅速的、严厉的体现。", quoteFrom:"1794年国民公会演讲（大意）",
+  comment:"「不可腐蚀者」本人，清廉到可怕，也偏执到可怕。他用断头台保卫革命，最后自己也死在断头台上，恐怖统治随之结束。",
+  strong:"意志坚定，清廉自律，演讲有力。", weak:"恐怖统治滥杀，众叛亲离。"},
+ {name:"塔列朗", years:"1797–1807年等任外交大臣", period:"革命与帝国", title:"外交大臣 · 维也纳会议", color:"#5a6a4a",
+  scores:[80,74,94,78,86,88], tags:["不倒翁","维也纳会议","外交鬼才"],
+  deeds:["历仕大革命、拿破仑与波旁复辟多朝","1814年维也纳会议为战败的法国争得体面和平","推动政教分离与没收教会财产"],
+  quote:"叛国，不过是日期问题。", quoteFrom:"相传为塔列朗的话（大意）",
+  comment:"法国外交史上的头号不倒翁：主教、革命者、拿破仑的外交大臣、复辟王朝的谈判代表，换了多少老板他都在。维也纳会议上，战败国法国被他谈成了赢家。",
+  strong:"外交手腕与生存智慧无人能及。", weak:"忠诚度为零，贪财好色，名声极差。"},
+ {name:"拿破仑一世", years:"1799–1815年掌权", period:"革命与帝国", title:"第一执政 · 法兰西皇帝", color:"#0055a4",
+  scores:[96,82,97,95,88,98], tags:["拿破仑法典","奥斯特里茨","滑铁卢"],
+  deeds:["颁布《拿破仑法典》，影响全球法律","奥斯特里茨等战役横扫欧洲","改革行政、教育与财政，创立法兰西银行"],
+  quote:"不想当将军的士兵不是好士兵。", quoteFrom:"相传为拿破仑的话",
+  comment:"科西嘉小个子，改写了欧洲地图。法典、行政、教育体系沿用至今，军事才能更是教科书级。可惜野心没有刹车，远征俄国加滑铁卢，一手好牌打到流放孤岛。",
+  strong:"军事、立法、行政全是历史级。", weak:"穷兵黩武，不懂见好就收。"},
+ {name:"路易十八", years:"1815–1824年在位", period:"革命与帝国", title:"法兰西国王 · 波旁复辟", color:"#6a7a8a",
+  scores:[76,74,70,78,74,74], tags:["复辟王朝","1814年宪章"],
+  deeds:["颁布1814年宪章，保留大革命部分成果","在极端保王派与自由派之间走钢丝","1823年出兵西班牙恢复专制"],
+  quote:"他什么都没忘记，也什么都没学会。", quoteFrom:"塔列朗评波旁王朝（大意）",
+  comment:"路易十六的弟弟，流亡二十多年回来当国王。难得的是他比较务实，保留了法典和土地改革，没搞大清算，法国难得喘了口气。",
+  strong:"务实克制，避免了报复性清算。", weak:"靠外国军队复辟，合法性先天不足。"},
+ {name:"查理十世", years:"1824–1830年在位", period:"革命与帝国", title:"法兰西国王", color:"#7a6a5a",
+  scores:[62,66,68,60,66,70], tags:["七月革命","攻占阿尔及尔"],
+  deeds:["赔偿流亡贵族，激怒民众","1830年颁布七月敕令，触发七月革命","任内攻占阿尔及尔，开启殖民阿尔及利亚"],
+  quote:"我宁愿锯木头，也不愿按英国国王的方式统治。", quoteFrom:"相传为查理十世的话（大意）",
+  comment:"路易十八的弟弟，铁杆保王派。一上台就想把时钟拨回1789年之前，结果三天革命就把他赶下了台，波旁正统王朝就此终结。",
+  strong:"攻占阿尔及尔，殖民扩张起步。", weak:"逆潮流而动，六年就把王位作没了。"},
+ {name:"路易-腓力", years:"1830–1848年在位", period:"革命与帝国", title:"法国人的国王 · 七月王朝", color:"#4a7a6a",
+  scores:[78,82,74,80,74,78], tags:["公民国王","七月王朝","工业化起步"],
+  deeds:["以「法国人的国王」自居，实行君主立宪","法国工业化与铁路建设起步","征服阿尔及利亚大部"],
+  quote:"他打着伞、穿着便装上街，像个中产阶级——这正是他的政治形象。", quoteFrom:"后世评价（大意）",
+  comment:"靠革命上台的「公民国王」，奥尔良派。治下经济不错，但选民范围太窄、腐败丑闻不断，1848年革命一来，他提着行李就跑了。",
+  strong:"君主立宪运作十八年，经济有起色。", weak:"只代表大资产阶级，民心基础薄弱。"},
+ {name:"基佐", years:"1847–1848年任首相", period:"革命与帝国", title:"首相 · 历史学家", color:"#5a5a6a",
+  scores:[76,80,78,76,88,78], tags:["发财去吧","教育改革"],
+  deeds:["1833年教育法推动小学普及","长期主导七月王朝外交与内政","拒绝扩大选举权，激化1848年革命"],
+  quote:"发财去吧！", quoteFrom:"基佐对中产阶级的话（相传）",
+  comment:"学者型首相，学问大、口才好，就是太固执。死活不肯扩大选举权，还说出「发财去吧」，1848年革命爆发，他连夜逃往英国。",
+  strong:"学识与演讲俱佳，教育改革有功。", weak:"政治僵化，把王朝带进了沟里。"},
+ {name:"拿破仑三世", years:"1848–1870年掌权", period:"革命与帝国", title:"第二共和国总统 · 第二帝国皇帝", color:"#3a5a8a",
+  scores:[80,86,78,84,76,84], tags:["奥斯曼改造巴黎","普法战争","色当被俘"],
+  deeds:["奥斯曼主持巴黎大改造，奠定现代巴黎格局","推动工业化、铁路与自由贸易","1870年普法战争色当被俘，帝国崩溃"],
+  quote:"帝国即和平。", quoteFrom:"1852年波尔多演讲",
+  comment:"拿破仑的侄子，靠姓当选总统，又政变称帝。搞经济、改巴黎是一把好手，可惜外交军事眼高手低，普法战争把自己打成了俘虏。",
+  strong:"经济与城市建设成绩亮眼。", weak:"军事外交灾难，色当之耻终结帝国。"},
+ {name:"梯也尔", years:"1871–1873年任总统", period:"共和国", title:"第三共和国总统", color:"#6a5a8a",
+  scores:[84,80,76,82,86,84], tags:["镇压巴黎公社","赔款赎国"],
+  deeds:["普法战争后谈判议和，提前还清50亿法郎赔款","镇压巴黎公社","为第三共和国打下最初框架"],
+  quote:"共和国将是保守的，否则它就不存在。", quoteFrom:"梯也尔语",
+  comment:"小个子大能量：战败后跟俾斯麦谈判，借钱还清赔款让德军提前撤走；转身镇压巴黎公社毫不手软。第三共和国的「接生婆」，也是公社的掘墓人。",
+  strong:"财政与谈判能力出众，稳住危局。", weak:"镇压公社血腥，晚年保守。"},
+ {name:"麦克马洪", years:"1873–1879年任总统", period:"共和国", title:"第三共和国总统 · 元帅", color:"#7a6a4a",
+  scores:[72,68,80,66,62,72], tags:["我在此我留下","1877年危机"],
+  deeds:["克里米亚战争名将，攻占马拉科夫塔","1877年解散议会引发宪政危机","危机后确立总统不得对抗议会的惯例"],
+  quote:"我在此，我留下！", quoteFrom:"1855年马拉科夫战役",
+  comment:"军人总统，保王派。1877年他想解散共和派议会，结果选举大败，被迫认输——这一输，法国议会制反而立住了规矩。",
+  strong:"军功显赫，为人正直。", weak:"政治判断差，宪政危机险些翻车。"},
+ {name:"格雷维", years:"1879–1887年任总统", period:"共和国", title:"第三共和国总统", color:"#5a7a6a",
+  scores:[74,72,66,78,70,74], tags:["共和派总统","女婿丑闻下台"],
+  deeds:["确立总统不与国民意愿对抗的惯例","共和派全面掌权，推进世俗化","因女婿勋章丑闻被迫辞职"],
+  quote:"我永远不会与国民意愿作对。", quoteFrom:"1879年就职演说（大意）",
+  comment:"第一位真正共和派总统，把总统权力主动收进笼子，法国从此是议会说了算。可惜女婿倒卖勋章，他被迫辞职，晚节不保。",
+  strong:"奠定议会制惯例，作风简朴。", weak:"被家族丑闻拖下台。"},
+ {name:"儒勒·费里", years:"1880–1885年两任总理", period:"共和国", title:"总理 · 世俗教育之父", color:"#2e6da4",
+  scores:[84,78,82,90,82,86], tags:["免费义务教育","殖民扩张","费里法案"],
+  deeds:["1881–1882年费里法案：小学免费、义务、世俗","推动法国殖民扩张，夺取突尼斯与印度支那","新闻自由法、工会合法化"],
+  quote:"他让法国孩子免费上学，也让法国国旗插遍海外——功过各占一半。", quoteFrom:"后世评价（大意）",
+  comment:"第三共和国的改革引擎：免费义务世俗教育沿用至今，法国的政教分离从他开始。但殖民扩张的账，后人也要跟他算。",
+  strong:"教育改革影响至今，执行力强。", weak:"殖民政策争议大，政敌众多。"},
+ {name:"甘必大", years:"1881–1882年任总理", period:"共和国", title:"总理 · 共和国缔造者", color:"#b75a3a",
+  scores:[86,72,80,84,94,86], tags:["气球逃出巴黎","共和国之父"],
+  deeds:["1870年乘热气球逃出被围巴黎，组织抵抗","巡回演讲宣传共和，扭转民意","短暂组阁，推动改革"],
+  quote:"未来不属于任何人，上帝除外。", quoteFrom:"甘必大语（大意）",
+  comment:"第三共和国的头号功臣：普法战争时坐热气球出城抗战，战后满法国演讲，把共和理念卖给农民。45岁意外去世，法国人惋惜了一百多年。",
+  strong:"演讲与动员能力超群，共和旗帜。", weak:"总理只当了两个多月，英年早逝。"},
+ {name:"卡诺", years:"1887–1894年任总统", period:"共和国", title:"第三共和国总统", color:"#4a6a7a",
+  scores:[74,76,70,76,72,72], tags:["1889年世博会","遇刺身亡"],
+  deeds:["主持1889年巴黎世博会，埃菲尔铁塔落成","任内法俄同盟起步","1894年在里昂被无政府主义者刺杀"],
+  quote:"共和国万岁！", quoteFrom:"相传为卡诺临终语",
+  comment:"工程师出身的总统，任内巴黎世博会大放异彩，埃菲尔铁塔就是那时建的。最后死于刺客刀下，是第三共和国第一位遇刺的总统。",
+  strong:"形象正派，任内国势平稳上升。", weak:"存在感不强，死于安保疏漏。"},
+ {name:"卡西米尔-佩里耶", years:"1894–1895年任总统", period:"共和国", title:"第三共和国总统", color:"#8a8a7a",
+  scores:[66,72,64,68,66,62], tags:["任期最短之一","主动辞职"],
+  deeds:["卡诺遇刺后临危受命","因总统无实权而主动辞职","辞职引发关于总统权力的讨论"],
+  quote:"他当了半年总统就辞职，理由是：这活儿没法干。", quoteFrom:"后世评价（大意）",
+  comment:"富家子弟出身，当总统发现自己只是个盖章的，干脆辞职走人。任期只有六个多月，是法国总统里最「想得开」的一位。",
+  strong:"清醒果断，不恋栈。", weak:"毫无建树，临阵脱逃观感差。"},
+ {name:"福尔", years:"1895–1899年任总统", period:"共和国", title:"第三共和国总统", color:"#7a7a8a",
+  scores:[70,72,74,70,68,68], tags:["法俄同盟","死于任上"],
+  deeds:["1897年访俄，法俄同盟公开化","任内德雷福斯事件爆发","1899年在爱丽舍宫猝死，引发坊间传闻"],
+  quote:"他的死因成了巴黎茶余饭后一百多年的谈资。", quoteFrom:"历史掌故",
+  comment:"皮革商人出身的总统，外交上把法俄同盟做实。死法太有话题性：在爱丽舍宫突然去世，官方说法与民间段子至今各说各话。",
+  strong:"法俄同盟落定，外交有进展。", weak:"德雷福斯事件处理被动。"},
+ {name:"卢贝", years:"1899–1906年任总统", period:"共和国", title:"第三共和国总统", color:"#5a8a7a",
+  scores:[76,74,72,80,70,74], tags:["德雷福斯特赦","政教分离法"],
+  deeds:["特赦德雷福斯，推动事件平反","1905年政教分离法通过","英法协约签订"],
+  quote:"他任内，法国把德雷福斯的冤案和教会的特权一起解决了。", quoteFrom:"后世评价（大意）",
+  comment:"低调务实的总统，任内全是大事：德雷福斯平反、政教分离、英法协约。法国现代世俗国家的模样，就是在他任内定型的。",
+  strong:"大事办得稳，政教分离里程碑。", weak:"个人魅力与存在感偏低。"},
+ {name:"法利埃", years:"1906–1913年任总统", period:"共和国", title:"第三共和国总统", color:"#6a8a8a",
+  scores:[74,76,72,78,70,72], tags:["一战前夜","社会改革"],
+  deeds:["任内通过工人退休金等社会立法","摩洛哥危机中与德国周旋","卸任后安享晚年，口碑平和"],
+  quote:"他是大战前最后一位「太平总统」。", quoteFrom:"后世评价（大意）",
+  comment:"一战前夜的总统，治下法国经济繁荣、社会改革推进。1913年卸任，把即将爆炸的欧洲留给了继任者庞加莱。",
+  strong:"社会立法有进展，政局稳定。", weak:"对战争阴云准备不足。"},
+ {name:"庞加莱", years:"1913–1920年任总统", period:"共和国", title:"第三共和国总统", color:"#3a4a7a",
+  scores:[86,80,88,84,88,86], tags:["神圣同盟","一战总统","凡尔赛和约"],
+  deeds:["一战爆发时号召「神圣同盟」全国团结","任内赢得一战，收复阿尔萨斯-洛林","战后任总理，1923年出兵鲁尔"],
+  quote:"神圣同盟。", quoteFrom:"1914年8月致议会咨文",
+  comment:"一战时的法国总统，洛林人，对德国毫不手软。演讲、法律、财政样样精通，战后还回来当总理收拾烂摊子，是第三共和国的强人代表。",
+  strong:"意志坚定，学识与口才俱佳。", weak:"对德强硬，鲁尔行动争议大。"},
+ {name:"克列孟梭", years:"1917–1920年任总理", period:"共和国", title:"总理 · 老虎", color:"#a03a2a",
+  scores:[92,74,92,82,92,90], tags:["老虎","胜利之父","凡尔赛和约"],
+  deeds:["1917年临危受命，扭转一战颓势","主持巴黎和会，签订《凡尔赛和约》","镇压兵变与罢工，铁腕治国"],
+  quote:"我打仗！我打仗！我打仗！", quoteFrom:"1918年议会演讲",
+  comment:"76岁出山救国，「老虎」克列孟梭。法国打到快崩溃时他接手，硬是撑到胜利，被称为「胜利之父」。对德国的苛刻和约，也埋下了下一场战争的种子。",
+  strong:"危机领导力顶级，意志如铁。", weak:"和约过苛，国内镇压毫不留情。"},
+ {name:"德沙内尔", years:"1920年任总统", period:"共和国", title:"第三共和国总统", color:"#9a8a7a",
+  scores:[68,66,64,70,84,60], tags:["坠车事件","因病辞职"],
+  deeds:["击败克列孟梭当选总统","任内精神状况恶化，坠车事件轰动全国","就任七个月后因病辞职"],
+  quote:"他半夜从总统专列上掉下来，穿着睡衣敲农户的门。", quoteFrom:"1920年坠车事件",
+  comment:"文采出众的总统，可惜精神状态出了问题。半夜从火车上坠落、穿睡衣求助农户的新闻震惊法国，七个月就辞职了。",
+  strong:"演讲与文采出色。", weak:"健康崩溃，任期草草收场。"},
+ {name:"米勒兰", years:"1920–1924年任总统", period:"共和国", title:"第三共和国总统", color:"#6a6a8a",
+  scores:[76,74,78,76,74,72], tags:["首位社会主义者部长","被迫辞职"],
+  deeds:["曾是法国首位入阁的社会主义者","试图扩大总统权力","1924年左翼胜选后被迫辞职"],
+  quote:"他想当强势总统，结果被议会赶了下来。", quoteFrom:"后世评价（大意）",
+  comment:"从社会主义者一路右转到总统，还想学强势总统。1924年左翼联盟胜选，拒绝与他合作，他只能辞职——议会制的规矩再次获胜。",
+  strong:"履历丰富，行政经验足。", weak:"政治立场摇摆，扩权失败。"},
+ {name:"白里安", years:"1909–1932年六任总理", period:"共和国", title:"总理 · 和平缔造者", color:"#4a7a8a",
+  scores:[82,76,92,80,90,84], tags:["洛迦诺公约","诺贝尔和平奖","欧洲合众国"],
+  deeds:["1925年《洛迦诺公约》，法德和解","获诺贝尔和平奖","提出「欧洲合众国」构想，欧盟思想先驱"],
+  quote:"他提前三十年说出了欧盟的构想。", quoteFrom:"后世评价（大意）",
+  comment:"两战之间法国最有远见的外交家：跟德国和解、搞集体安全、提欧洲联合。可惜希特勒上台后，他的和平大厦一夜崩塌。",
+  strong:"外交远见与演讲魅力俱佳。", weak:"和平理想敌不过纳粹崛起。"},
+ {name:"杜梅格", years:"1924–1931年任总统", period:"共和国", title:"第三共和国总统", color:"#7a8a6a",
+  scores:[76,78,74,80,74,74], tags:["首位新教徒总统","任满七年"],
+  deeds:["第三共和国首位新教徒总统","任内经济繁荣，法郎稳定","1934年危机后短暂出任总理救火"],
+  quote:"他是少数安安稳稳干满七年的第三共和国总统。", quoteFrom:"历史定位",
+  comment:"南方新教徒出身，性格随和，任内赶上「疯狂年代」的繁荣。卸任后还被请回来当总理收拾1934年骚乱，口碑一直不错。",
+  strong:"稳重亲和，任内政局平稳。", weak:"大萧条来袭时应对乏力。"},
+ {name:"杜美", years:"1931–1932年任总统", period:"共和国", title:"第三共和国总统", color:"#8a7a6a",
+  scores:[70,74,68,74,70,66], tags:["印度支那总督","遇刺身亡"],
+  deeds:["曾任法属印度支那总督，奠定河内格局","1931年当选总统","1932年被俄国流亡者刺杀"],
+  quote:"就任不到一年，他在书展上被刺客枪杀。", quoteFrom:"历史记载",
+  comment:"殖民地大员出身，总统当了不到一年，在巴黎书展上遇刺身亡。儿子们后来都在一战中阵亡，一家人的命运令人唏嘘。",
+  strong:"行政经验丰富，作风务实。", weak:"任期太短，未及施展。"},
+ {name:"勒布伦", years:"1932–1940年任总统", period:"共和国", title:"第三共和国末任总统", color:"#6a6a6a",
+  scores:[64,62,58,66,64,64], tags:["第三共和国终结","1940年溃败"],
+  deeds:["连任两届，经历大萧条与慕尼黑危机","1940年法国溃败，权力移交贝当","战后低调生活，未受审判"],
+  quote:"他是第三共和国的最后一位总统，共和国在他手里散场。", quoteFrom:"历史定位",
+  comment:"工程师总统，任内法国一步步滑向深渊：经济危机、政治分裂、1940年六周溃败。他把权力交给贝当，第三共和国就此终结。",
+  strong:"为人正派，无个人野心。", weak:"危局中毫无作为，随波逐流。"},
+ {name:"勃鲁姆", years:"1936–1937年任总理", period:"共和国", title:"总理 · 人民阵线", color:"#b03a3a",
+  scores:[84,76,72,88,90,86], tags:["人民阵线","带薪休假","40小时工作制"],
+  deeds:["1936年人民阵线胜选，首位犹太裔总理","推行带薪休假、40小时工作制、集体谈判","二战中被维希政府审判关押"],
+  quote:"他给法国工人放了第一个带薪假期。", quoteFrom:"后世评价（大意）",
+  comment:"法国左翼的标志性人物：带薪休假、每周40小时都是他的遗产，法国人度假的传统从他开始。西班牙内战时不敢援西，是他一生的痛。",
+  strong:"社会改革里程碑，文采与人格魅力俱佳。", weak:"不干涉政策助长法西斯气焰。"},
+ {name:"达拉第", years:"1938–1940年任总理", period:"共和国", title:"总理 · 慕尼黑协定", color:"#7a7a6a",
+  scores:[72,70,66,76,76,72], tags:["慕尼黑协定","宣战总理"],
+  deeds:["1938年签署《慕尼黑协定》，绥靖希特勒","1939年对德宣战","1940年溃败前下台"],
+  quote:"他以为在慕尼黑买到了和平，买到的只是一年时间。", quoteFrom:"后世评价（大意）",
+  comment:"「沃克吕兹的公牛」，看着强硬，慕尼黑却软了。回国时以为会被骂，结果群众欢呼和平——他私下说这帮人真蠢。一年后战争还是来了。",
+  strong:"早年改革有魄力，政治经验丰富。", weak:"慕尼黑绥靖，备战不力。"},
+ {name:"贝当", years:"1940–1944年掌权", period:"共和国", title:"维希法国元首 · 元帅", color:"#5a5a5a",
+  scores:[66,58,52,60,78,78], tags:["凡尔登英雄","维希政权","叛国罪"],
+  deeds:["一战凡尔登战役成名，被誉为「凡尔登的救星」","1940年与德国停战，建立维希政权","战后以叛国罪被判死刑，改判终身监禁"],
+  quote:"我把我自己献给法国，以减轻她的痛苦。", quoteFrom:"1940年6月广播讲话",
+  comment:"法国历史上最复杂的符号：上半场是救国元帅，下半场是通敌元首。维希政权配合纳粹迫害犹太人，让他从民族英雄变成叛国者，至今争议不断。",
+  strong:"一战军功与个人威望无可替代。", weak:"与纳粹合作，晚节尽毁。"},
+ {name:"奥里奥尔", years:"1947–1954年任总统", period:"共和国", title:"第四共和国总统", color:"#5a7a8a",
+  scores:[76,74,72,80,74,74], tags:["第四共和国首任总统","战后重建"],
+  deeds:["第四共和国首位总统","任内战后重建、马歇尔计划落地","推动欧洲煤钢共同体起步"],
+  quote:"他在政府走马灯一样换的年代里，做了七年定海神针。", quoteFrom:"后世评价（大意）",
+  comment:"第四共和国总统，政府换了十几届，他稳坐七年。战后重建、法德和解起步都有他的份，是合格的国家元首型人物。",
+  strong:"稳重公正，调和各派。", weak:"第四共和国体制积弊难返。"},
+ {name:"孟戴斯-弗朗斯", years:"1954–1955年任总理", period:"共和国", title:"总理 · 改革者", color:"#3a6a7a",
+  scores:[84,82,80,86,88,82], tags:["结束印支战争","喝牛奶的总理"],
+  deeds:["1954年日内瓦会议，结束印度支那战争","推动经济现代化与反通胀改革","提倡喝牛奶代替葡萄酒，成一时话题"],
+  quote:"治理，就是选择。", quoteFrom:"孟戴斯-弗朗斯语（大意）",
+  comment:"第四共和国最有能力的总理：七个月结束印支战争、推进改革，雷厉风行。可惜树敌太多，被议会赶下台，法国左翼至今怀念他。",
+  strong:"决断力与改革魄力俱佳。", weak:"政治手腕不够，任期太短。"},
+ {name:"科蒂", years:"1954–1959年任总统", period:"共和国", title:"第四共和国末任总统", color:"#7a8a7a",
+  scores:[72,70,68,76,68,72], tags:["请回戴高乐","第五共和国过渡"],
+  deeds:["1958年阿尔及利亚危机中请戴高乐出山","主持第四到第五共和国的过渡","任内欧洲经济共同体成立"],
+  quote:"他最重要的决定，是把权力交给了戴高乐。", quoteFrom:"后世评价（大意）",
+  comment:"第四共和国的末任总统。1958年国家濒临内战，他请戴高乐回来收拾残局，自己体面退场——这份自知之明，救了法国。",
+  strong:"关键时刻顾全大局，平稳交接。", weak:"第四共和国在他任内走向终结。"},
+ {name:"戴高乐", years:"1944–1946、1958–1969年掌权", period:"第五共和国", title:"临时政府主席 · 第五共和国总统", color:"#0055a4",
+  scores:[94,84,90,90,95,95], tags:["自由法国","第五共和国","六月十八日"],
+  deeds:["1940年伦敦发表「六月十八日」广播，领导自由法国","1958年创立第五共和国，确立强势总统制","结束阿尔及利亚战争，推动法德和解与核威慑"],
+  quote:"法国输掉了一场战役，但法国没有输掉战争。", quoteFrom:"1940年6月18日广播（大意）",
+  comment:"二十世纪法国第一人。亡国时一个人扛起抵抗大旗，战后两次救国，第五共和国的制度至今在用。演讲自带史诗感，法国人选「最伟大的法国人」他常年居首。",
+  strong:"领导力、演讲、战略眼光全是顶级。", weak:"1968年五月风暴应对僵化，晚年固执。"},
+ {name:"德勃雷", years:"1959–1962年任总理", period:"第五共和国", title:"第五共和国首任总理", color:"#4a6a8a",
+  scores:[84,80,78,90,80,84], tags:["第五共和国宪法之父","新法郎"],
+  deeds:["主导起草1958年宪法","推行新法郎与经济稳定计划","处理阿尔及利亚问题"],
+  quote:"第五共和国的宪法，一半是戴高乐的意志，一半是他的手笔。", quoteFrom:"后世评价（大意）",
+  comment:"戴高乐的头号助手，宪法起草人。第五共和国的制度设计他功不可没，经济稳定计划也把法国财政拉回正轨。",
+  strong:"制度设计与执行能力一流。", weak:"对阿尔及利亚立场强硬，与戴高乐渐行渐远。"},
+ {name:"蓬皮杜", years:"1969–1974年任总统", period:"第五共和国", title:"第五共和国总统", color:"#3a5a6a",
+  scores:[84,90,82,86,80,84], tags:["工业化","蓬皮杜中心","病逝任上"],
+  deeds:["推动法国工业化与出口增长","批准英国加入欧共体","规划蓬皮杜艺术中心"],
+  quote:"他把戴高乐的法国，带进了工业现代化的快车道。", quoteFrom:"后世评价（大意）",
+  comment:"银行家出身的总统，务实低调。任内法国经济高速增长，工业布局大扩张。可惜身患重病，1974年在任上去世。",
+  strong:"经济治理出色，沉稳务实。", weak:"文化政策争议，健康拖垮任期。"},
+ {name:"德斯坦", years:"1974–1981年任总统", period:"第五共和国", title:"第五共和国总统", color:"#6a7a9a",
+  scores:[80,84,82,86,88,82], tags:["18岁投票权","堕胎合法化","欧洲货币体系"],
+  deeds:["投票年龄降至18岁，堕胎合法化","与施密特共建欧洲货币体系","推动核电与高铁 TGV 发展"],
+  quote:"你们没有垄断真心。", quoteFrom:"1974年与密特朗电视辩论",
+  comment:"年轻、聪明、现代派。社会改革大刀阔斧，欧洲一体化用力推进。石油危机拖累经济，加上钻石丑闻，1981年连任失败。",
+  strong:"改革魄力与欧洲视野俱佳。", weak:"经济危机应对乏力，形象受损。"},
+ {name:"密特朗", years:"1981–1995年任总统", period:"第五共和国", title:"第五共和国总统", color:"#c03a3a",
+  scores:[88,80,86,88,92,90], tags:["两届十四年","卢浮宫金字塔","马斯特里赫特条约"],
+  deeds:["废除死刑，推行国有化后又转向市场","与科尔推动《马斯特里赫特条约》，欧盟诞生","卢浮宫金字塔等大工程"],
+  quote:"要给时间以时间。", quoteFrom:"密特朗语",
+  comment:"在位十四年，第五共和国最久的总统。左翼上台、废除死刑、欧洲一体化、卢浮宫金字塔——法国的现代面貌有他浓重一笔，政治手腕深不可测。",
+  strong:"战略耐心与欧洲建设功绩卓著。", weak:"经济政策反复，晚年丑闻缠身。"},
+ {name:"罗卡尔", years:"1988–1991年任总理", period:"第五共和国", title:"总理 · 改革派", color:"#b05a4a",
+  scores:[80,82,74,86,84,78], tags:["最低收入保障","新喀里多尼亚协议"],
+  deeds:["创设最低收入保障 RMI","解决新喀里多尼亚危机","推动公共部门改革"],
+  quote:"他是左翼里最懂经济的人，也是最不像政客的人。", quoteFrom:"后世评价（大意）",
+  comment:"社会党改革派，懂经济、讲实话。最低收入保障沿用至今。可惜与密特朗关系微妙，总统梦终究没圆上。",
+  strong:"政策务实，社会改革有实绩。", weak:"政治魅力不足，党内根基浅。"},
+ {name:"希拉克", years:"1995–2007年任总统", period:"第五共和国", title:"第五共和国总统", color:"#2a5a8a",
+  scores:[82,78,84,80,86,84], tags:["反对伊拉克战争","巴黎市长出身","任期改五年"],
+  deeds:["2003年带头反对伊拉克战争，声望大涨","总统任期由七年改为五年","推动环保与文化多样性议题"],
+  quote:"我们的房子正在燃烧，我们却在看别处。", quoteFrom:"2002年约翰内斯堡峰会",
+  comment:"当了十八年巴黎市长，又当十二年总统，法国政坛的不倒翁。反对伊拉克战争是他最高光时刻，国内改革却屡屡被街头抗议逼退。",
+  strong:"亲和力与外交直觉出色。", weak:"改革雷声大雨点小，腐败案缠身。"},
+ {name:"朱佩", years:"1995–1997年任总理", period:"第五共和国", title:"总理 · 改革受挫", color:"#4a6a9a",
+  scores:[78,76,80,82,80,74], tags:["1995年大罢工","希拉克的得力干将"],
+  deeds:["推动社保与退休金改革","引发1995年全国大罢工，被迫让步","1997年议会选举惨败下台"],
+  quote:"他是最能干的总理，也是最不受欢迎的总理。", quoteFrom:"后世评价（大意）",
+  comment:"希拉克最信任的干将，能力公认一流，改革却撞上全国大罢工。1997年提前大选惨败，左翼上台共治，他成了改革失败的代名词。",
+  strong:"行政能力与清廉口碑俱佳。", weak:"沟通生硬，改革时机选得太差。"},
+ {name:"若斯潘", years:"1997–2002年任总理", period:"第五共和国", title:"总理 · 共治政府", color:"#a03a4a",
+  scores:[80,84,76,86,80,78], tags:["35小时工作制","共治五年"],
+  deeds:["推行每周35小时工作制","任内经济增长、失业下降","2002年总统大选首轮出局，震惊法国"],
+  quote:"他治国五年成绩不错，却在2002年大选首轮就被淘汰。", quoteFrom:"历史评价（大意）",
+  comment:"与希拉克共治五年的左翼总理，经济成绩其实不错。2002年大选首轮被极右翼勒庞挤出局，是法国政坛最著名的翻车现场之一。",
+  strong:"治理稳健，经济数据亮眼。", weak:"竞选能力差，左翼票源分散。"},
+ {name:"萨科齐", years:"2007–2012年任总统", period:"第五共和国", title:"第五共和国总统", color:"#2a4a7a",
+  scores:[84,78,84,80,92,82], tags:["工作更多赚得更多","金融危机","重返北约"],
+  deeds:["2008年金融危机中强势应对，主导欧盟协调","法国重返北约军事一体化机构","退休年龄改革与大学自治"],
+  quote:"工作更多，赚得更多。", quoteFrom:"2007年竞选口号",
+  comment:"精力过剩的总统，什么事都要亲自上。金融危机处理获得好评，但风格太张扬、太爱出风头，2012年连任失败，后来还官司缠身。",
+  strong:"行动力与危机处理能力强。", weak:"风格惹争议，改革承诺多打折。"},
+ {name:"奥朗德", years:"2012–2017年任总统", period:"第五共和国", title:"第五共和国总统", color:"#b04a5a",
+  scores:[74,72,76,78,80,74], tags:["同性婚姻合法化","巴黎恐袭","放弃连任"],
+  deeds:["同性婚姻合法化","2015年巴黎恐袭后领导反恐，COP21气候大会","支持率过低，放弃连任竞选"],
+  quote:"改变，就是现在。", quoteFrom:"2012年竞选口号",
+  comment:"「正常总统」的承诺没能兑现：经济低迷、支持率跌到谷底，成为第五共和国首位放弃连任的总统。巴黎恐袭与气候大会是他任内的高光与至暗时刻。",
+  strong:"危机时刻沉稳，社会议题有进展。", weak:"经济与就业成绩差，威信不足。"},
+ {name:"马克龙", years:"2017年至今任总统", period:"第五共和国", title:"第五共和国总统 · 现任", color:"#0055a4",
+  scores:[82,80,86,78,90,84], tags:["39岁当选","黄背心运动","欧洲主权"],
+  deeds:["39岁当选，创第五共和国最年轻总统纪录","推动劳动法、退休金等改革，引发黄背心抗议","倡导欧洲战略自主，主持巴黎奥运会"],
+  quote:"同时……同时……", quoteFrom:"马克龙标志性口头禅「en même temps」",
+  comment:"银行家出身的「同时先生」，想超越左右之争。改革魄力足，欧洲议程推进有力；但黄背心、退休金抗议也显示他的精英形象与民众距离。任期至2027年。",
+  strong:"改革雄心与国际舞台表现突出。", weak:"国内民意分裂，改革阻力巨大。"},
+ {name:"菲利普", years:"2017–2020年任总理", period:"第五共和国", title:"总理", color:"#3a6a8a",
+  scores:[80,80,74,84,82,76], tags:["新冠疫情","稳重"],
+  deeds:["执行马克龙改革议程","2020年新冠疫情初期主持防疫","卸任后回勒阿弗尔任市长，人气不降反升"],
+  quote:"他卸任时支持率比上任时还高，这在法国总理里很少见。", quoteFrom:"后世评价（大意）",
+  comment:"马克龙的第一任总理，沉稳可靠。疫情期间天天开记者会讲数据，口碑大涨。卸任回地方当市长，仍是法国政坛的热门人物。",
+  strong:"沉稳干练，沟通能力强。", weak:"光芒被总统盖住，改革争议背锅。"},
+ {name:"博尔内", years:"2022–2024年任总理", period:"第五共和国", title:"总理 · 第二位女性总理", color:"#7a5a8a",
+  scores:[76,78,72,80,74,70], tags:["退休金改革","强行通过法案"],
+  deeds:["法国历史上第二位女性总理","强行通过退休金改革法案","在无绝对多数议会中艰难执政"],
+  quote:"她在没有多数席位的议会里撑了一年零八个月。", quoteFrom:"历史定位",
+  comment:"工程师出身的女总理，接手的是没有议会多数的烂摊子。退休金改革强行闯关引发全国抗议，最后被马克龙换掉。",
+  strong:"技术官僚的执行力与韧性。", weak:"政治沟通弱，改革代价高昂。"},
+ {name:"阿塔尔", years:"2024年任总理", period:"第五共和国", title:"总理 · 最年轻总理", color:"#4a8a6a",
+  scores:[78,74,72,78,88,70], tags:["34岁总理","沟通高手"],
+  deeds:["34岁出任总理，法国史上最年轻","教育、青年政策出身，沟通能力强","2024年议会选举后辞职"],
+  quote:"他是法国历史上最年轻的总理，上任时只有34岁。", quoteFrom:"历史定位",
+  comment:"马克龙的爱将，口才与镜头感俱佳。34岁当总理创纪录，可惜赶上2024年议会选举失利，半年多就下台。",
+  strong:"沟通与动员能力突出。", weak:"资历浅，任期太短难有实绩。"},
+ {name:"巴尼耶", years:"2024年任总理", period:"第五共和国", title:"总理 · 脱欧谈判代表", color:"#5a6a7a",
+  scores:[74,76,82,76,72,70], tags:["欧盟脱欧谈判","预算被否决下台"],
+  deeds:["曾任欧盟英国脱欧首席谈判代表","2024年组阁，试图削减赤字","预算案被议会否决，成为数十年来首位被倒阁的总理"],
+  quote:"他在布鲁塞尔谈成了脱欧，却在巴黎谈不拢一份预算。", quoteFrom:"后世评价（大意）",
+  comment:"老练的欧洲派政治家，谈判脱欧一战成名。回国当总理想整顿财政，结果预算被左右两翼联手否决，三个月下台。",
+  strong:"谈判经验与欧洲视野一流。", weak:"无议会根基，财政紧缩不得人心。"},
+ {name:"贝鲁", years:"2024–2025年任总理", period:"第五共和国", title:"总理 · 中间派元老", color:"#8a7a4a",
+  scores:[76,74,72,80,84,72], tags:["中间派","四次竞选总统"],
+  deeds:["中间派老将，四次竞选总统","2024年底接任总理，试图稳定政局","推动预算与债务议题讨论"],
+  quote:"他竞选了四次总统，最后以总理身份走进马提尼翁宫。", quoteFrom:"历史定位",
+  comment:"法国中间派的活化石，喊了几十年「超越左右」。2024年底临危受命当总理，面对赤字与分裂议会，能走多远全看各方脸色。",
+  strong:"资历深厚，调和能力强。", weak:"改革魄力与民意基础有限。"}
+];
+
+var state = { main:"拿破仑一世", compareOn:false, compare:"路易十四", period:"全部", dim:0, query:"" };
+function byName(n){ for(var i=0;i<LEADERS.length;i++) if(LEADERS[i].name===n) return LEADERS[i]; }
+function avg(p){ var s=0; p.scores.forEach(function(v){s+=v}); return Math.round(s/p.scores.length); }
+
+/* ---------- grades: E < D < C < B < A < S < SS < SSS < EX ---------- */
+var GRADES = ["E","D","C","B","A","S","SS","SSS","EX"];
+var GRADE_MIN = [0,65,70,75,80,85,90,94,97];
+var GRADE_COLORS = {E:"#8a9296",D:"#7d8a6a",C:"#5b8c3e",B:"#3f7f9e",A:"#2e6da4",S:"#7a4fa0",SS:"#a04a6e",SSS:"#c0392b",EX:"#d63a2f"};
+function gradeIdx(score){ var i=0; for(var k=0;k<GRADES.length;k++){ if(score>=GRADE_MIN[k]) i=k; } return i; }
+function gradeOf(score){ return GRADES[gradeIdx(score)]; }
+function tierVal(score){ return (gradeIdx(score)+1)/GRADES.length*100; }
+function gradeSpan(score){ var g=gradeOf(score); return '<span style="color:'+GRADE_COLORS[g]+'">'+g+'</span>'; }
+(function renderGradeScale(){
+  var html='<span class="gs-label">评级</span>';
+  GRADES.forEach(function(g,i){
+    if(i>0) html+='<span class="gs-arrow">→</span>';
+    html+='<span class="gs'+(g==="EX"?" gs-top":"")+'" style="'+(g==="EX"?"":"color:"+GRADE_COLORS[g])+'">'+g+'</span>';
+  });
+  html+='<span class="gs-label">越往后越厉害</span>';
+  document.getElementById("gradeScale").innerHTML=html;
+})();
+
+/* ---------- leader selector ---------- */
+var leadersEl = document.getElementById("leaders");
+function matchQuery(p){
+  var q = state.query.trim();
+  if(!q) return true;
+  var hay = [p.name, p.title, p.period, p.years, p.deeds.join(" "), p.quote, p.tags.join(" ")].join(" ");
+  return hay.indexOf(q) !== -1;
+}
+function renderLeaders(){
+  leadersEl.innerHTML = "";
+  var list = LEADERS.filter(function(p){ return (state.period==="全部" || p.period===state.period) && matchQuery(p); });
+  document.getElementById("searchCount").textContent =
+    state.query.trim() ? "找到 "+list.length+" 位" : "共 "+LEADERS.length+" 位";
+  if(!list.length){
+    leadersEl.innerHTML = '<div class="no-result"><b>没找到这位领导人</b><br>换个姓名或成就试试，比如「拿破仑」「凡尔赛宫」「戴高乐」「巴黎公社」；也可以先把时期切回「全部」。</div>';
+    return;
+  }
+  list.forEach(function(p){
+    var b=document.createElement("button");
+    b.className="leader-btn"+(p.name===state.main?" active":"")+(state.compareOn&&p.name===state.compare?" compare-active":"");
+    b.style.color = (p.name===state.main||(state.compareOn&&p.name===state.compare)) ? p.color : "";
+    b.setAttribute("aria-pressed", p.name===state.main ? "true":"false");
+    b.innerHTML='<span class="dot" style="background:'+p.color+'"></span><b>'+p.name+'</b><span>'+p.period+' · '+p.title+'</span>';
+    b.onclick=function(){ state.main=p.name; if(state.compare===p.name) state.compare = p.name==="路易十四"?"拿破仑一世":"路易十四"; syncCompareSelect(); renderAll(); };
+    leadersEl.appendChild(b);
+  });
+}
+document.querySelectorAll("[data-period]").forEach(function(chip){
+  chip.onclick=function(){
+    state.period=chip.getAttribute("data-period");
+    document.querySelectorAll("[data-period]").forEach(function(c){c.setAttribute("aria-pressed", c===chip?"true":"false")});
+    renderLeaders();
+  };
+});
+var searchInput=document.getElementById("searchInput"), searchClear=document.getElementById("searchClear");
+searchInput.addEventListener("input",function(){
+  state.query=searchInput.value;
+  searchClear.hidden=!searchInput.value;
+  renderLeaders();
+});
+searchClear.onclick=function(){
+  searchInput.value=""; state.query=""; searchClear.hidden=true;
+  renderLeaders(); searchInput.focus();
+};
+
+/* ---------- radar ---------- */
+var CX=260, CY=225, R=150;
+function point(i,val){
+  var a = -Math.PI/2 + i*Math.PI/3;
+  var r = R*val/100;
+  return [CX+r*Math.cos(a), CY+r*Math.sin(a)];
+}
+function polyPoints(scores){ return scores.map(function(v,i){ var p=point(i,v); return p[0].toFixed(1)+","+p[1].toFixed(1); }).join(" "); }
+var svg=document.getElementById("radar");
+var NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,text){ var e=document.createElementNS(NS,tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(text) e.textContent=text; return e; }
+var gridG=el("g",{}), labelG=el("g",{});
+GRADES.forEach(function(g,i){
+  var v=(i+1)/GRADES.length*100;
+  gridG.appendChild(el("polygon",{points:polyPoints([v,v,v,v,v,v]),fill:"none",stroke:g==="EX"?"var(--accent2)":"var(--line)","stroke-width":g==="EX"?1.6:1,opacity:g==="EX"?.55:1}));
+  var lp=point(0,v);
+  labelG.appendChild(el("text",{x:lp[0]+6,y:lp[1]+4,"font-size":11,"font-weight":700,fill:g==="EX"?"var(--accent2)":"var(--muted)"},g));
+});
+for(var i=0;i<6;i++){
+  var p=point(i,100);
+  gridG.appendChild(el("line",{x1:CX,y1:CY,x2:p[0],y2:p[1],stroke:"var(--line)"}));
+  var lp=point(i,118);
+  var anchor = Math.abs(lp[0]-CX)<12 ? "middle" : (lp[0]>CX ? "start" : "end");
+  labelG.appendChild(el("text",{x:lp[0],y:lp[1]+5,"text-anchor":anchor,"font-size":16,"font-weight":700,fill:"var(--ink)"},DIMS[i]));
+}
+var cmpPoly=el("polygon",{fill:"none","stroke-width":2.4,"stroke-dasharray":"6 4",opacity:0});
+var mainPoly=el("polygon",{fill:"none","stroke-width":2.6});
+var dotsG=el("g",{});
+svg.appendChild(gridG); svg.appendChild(cmpPoly); svg.appendChild(mainPoly); svg.appendChild(dotsG); svg.appendChild(labelG);
+
+var curMain=byName(state.main).scores.map(tierVal), curCmp=byName(state.compare).scores.map(tierVal), animId=null;
+function drawRadar(){
+  var m=byName(state.main), c=byName(state.compare);
+  mainPoly.setAttribute("points",polyPoints(curMain));
+  mainPoly.setAttribute("fill",m.color+"33"); mainPoly.setAttribute("stroke",m.color);
+  cmpPoly.setAttribute("points",polyPoints(curCmp));
+  cmpPoly.setAttribute("fill",c.color+"26"); cmpPoly.setAttribute("stroke",c.color);
+  cmpPoly.setAttribute("opacity",state.compareOn?1:0);
+  dotsG.innerHTML="";
+  curMain.forEach(function(v,i){ var p=point(i,v); dotsG.appendChild(el("circle",{cx:p[0],cy:p[1],r:4.5,fill:m.color,stroke:"var(--panel)","stroke-width":1.6})); });
+  if(state.compareOn) curCmp.forEach(function(v,i){ var p=point(i,v); dotsG.appendChild(el("circle",{cx:p[0],cy:p[1],r:4,fill:c.color,stroke:"var(--panel)","stroke-width":1.6})); });
+  var legend='<span><i style="background:'+m.color+'"></i>'+m.name+'（综合 '+gradeSpan(avg(m))+'）</span>';
+  if(state.compareOn) legend+='<span><i style="background:'+c.color+'"></i>'+c.name+'（综合 '+gradeSpan(avg(c))+'）</span>';
+  document.getElementById("legend").innerHTML=legend;
+}
+function animateRadar(){
+  var fromM=curMain.slice(), fromC=curCmp.slice();
+  var toM=byName(state.main).scores.map(tierVal), toC=byName(state.compare).scores.map(tierVal);
+  var t0=performance.now(), dur=550;
+  if(animId) cancelAnimationFrame(animId);
+  function step(t){
+    var k=Math.min(1,(t-t0)/dur); k=1-Math.pow(1-k,3);
+    curMain=fromM.map(function(v,i){return v+(toM[i]-v)*k});
+    curCmp=fromC.map(function(v,i){return v+(toC[i]-v)*k});
+    drawRadar();
+    if(k<1) animId=requestAnimationFrame(step);
+  }
+  animId=requestAnimationFrame(step);
+}
+
+/* ---------- detail ---------- */
+function renderDetail(){
+  var p=byName(state.main), c=byName(state.compare);
+  var maxI=p.scores.indexOf(Math.max.apply(null,p.scores));
+  var minI=p.scores.indexOf(Math.min.apply(null,p.scores));
+  var bars=DIMS.map(function(d,i){
+    var cmpMark = state.compareOn ? '<span class="bar-cmp" style="left:'+tierVal(c.scores[i])+'%" title="'+c.name+' '+gradeOf(c.scores[i])+'"></span>' : "";
+    return '<div class="bar-row"><span>'+d+'</span><span class="bar-track"><span class="bar-fill" style="display:block;width:'+tierVal(p.scores[i])+'%;background:'+p.color+'"></span>'+cmpMark+'</span><output>'+gradeSpan(p.scores[i])+'</output></div>';
+  }).join("");
+  var deedsHtml=p.deeds.map(function(d){ return '<span class="deed-chip">'+d+'</span>'; }).join("");
+  document.getElementById("detail").innerHTML =
+    '<div class="detail-top"><div><h2 style="color:'+p.color+'">'+p.name+'</h2>'+
+    '<div class="meta">任期 '+p.years+' · '+p.period+' · '+p.title+'</div></div>'+
+    '<div class="score-badge"><b style="color:'+GRADE_COLORS[gradeOf(avg(p))]+'">'+gradeOf(avg(p))+'</b><span>综合评级</span></div></div>'+
+    '<div class="tags">'+p.tags.map(function(t){return '<span class="tag">'+t+'</span>'}).join("")+'</div>'+
+    '<section class="deeds" aria-label="'+p.name+'的代表政策与历史成就"><h3>代表政策 / 历史成就</h3><div class="deeds-list">'+deedsHtml+'</div></section>'+
+    '<blockquote class="quote">'+p.quote+'<small>—— '+p.quoteFrom+'</small></blockquote>'+
+    '<p class="comment">'+p.comment+'</p>'+
+    (state.compareOn?'<p class="cmp-deeds"><b>'+c.name+'的代表政策 / 历史成就</b>　'+c.deeds.join("；")+'</p>':"")+
+    '<div class="bars">'+bars+'</div>'+
+    (state.compareOn?'<p class="dim-note">竖线为 '+c.name+' 的评级位置，条形为 '+p.name+'。</p>':"")+
+    '<div class="verdict"><div><h3>最强项 · '+DIMS[maxI]+' '+gradeSpan(p.scores[maxI])+'</h3><p>'+p.strong+'</p></div>'+
+    '<div><h3>相对短板 · '+DIMS[minI]+' '+gradeSpan(p.scores[minI])+'</h3><p>'+p.weak+'</p></div></div>';
+}
+
+/* ---------- compare ---------- */
+var toggle=document.getElementById("compareToggle"), pick=document.getElementById("comparePick"), sel=document.getElementById("compareSelect");
+function syncCompareSelect(){
+  sel.innerHTML="";
+  LEADERS.forEach(function(p){
+    if(p.name===state.main) return;
+    var o=document.createElement("option"); o.value=p.name; o.textContent=p.name+"（"+p.period+"）";
+    if(p.name===state.compare) o.selected=true;
+    sel.appendChild(o);
+  });
+}
+toggle.onclick=function(){
+  state.compareOn=!state.compareOn;
+  toggle.setAttribute("aria-pressed",state.compareOn?"true":"false");
+  toggle.textContent=state.compareOn?"✕ 关闭对比":"＋ 拉一位来对比";
+  pick.hidden=!state.compareOn;
+  renderAll();
+};
+sel.onchange=function(){ state.compare=sel.value; renderAll(); };
+
+/* ---------- ranking ---------- */
+var dimTabs=document.getElementById("dimTabs");
+DIMS.concat(["综合评级"]).forEach(function(d,i){
+  var b=document.createElement("button");
+  b.className="chip"; b.textContent=d;
+  b.setAttribute("aria-pressed", i===state.dim?"true":"false");
+  b.onclick=function(){ state.dim=i; renderRank(); };
+  dimTabs.appendChild(b);
+});
+function renderRank(){
+  dimTabs.querySelectorAll(".chip").forEach(function(c,i){ c.setAttribute("aria-pressed", i===state.dim?"true":"false"); });
+  var val=function(p){ return state.dim<6 ? p.scores[state.dim] : avg(p); };
+  var sorted=LEADERS.slice().sort(function(a,b){ return val(b)-val(a); });
+  var rank=document.getElementById("rank"); rank.innerHTML="";
+  sorted.forEach(function(p,i){
+    var b=document.createElement("button"); b.className="rank-row";
+    b.innerHTML='<span class="no">'+(i+1)+'</span><b>'+p.name+'</b><span class="rank-track"><span class="rank-fill" style="display:block;width:'+tierVal(val(p))+'%;background:'+p.color+'"></span></span><output>'+gradeSpan(val(p))+'</output>';
+    b.onclick=function(){
+      state.main=p.name;
+      if(state.compare===p.name) state.compare=p.name==="路易十四"?"拿破仑一世":"路易十四";
+      syncCompareSelect(); renderAll();
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+    rank.appendChild(b);
+  });
+}
+
+function renderAll(){ renderLeaders(); animateRadar(); renderDetail(); }
+syncCompareSelect();
+renderAll();
+renderRank();
+</script>
+</body>
+</html>
